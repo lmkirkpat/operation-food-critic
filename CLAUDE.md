@@ -20,8 +20,7 @@ brand new session act like a colleague who already knows what you're working on 
 ## Learning goals
 
 What I want experience in from this project. Each sprint names one, and each review says which
-one the work actually advanced (no quota). [Draft from what I've said so far: confirm or rewrite
-at `/sprint-plan` 1.]
+one the work actually advanced (no quota). Confirmed 2026-10-26.
 
 1. **Building an app end to end:** from an empty repo to something I use every week.
 2. **Design craft:** a beautiful, playful interface with motion and feel, Not Boring-style.
@@ -31,7 +30,9 @@ at `/sprint-plan` 1.]
 
 ## Current state
 
-- **This sprint's goal:** [between sprints: run `/sprint-plan`]
+- **This sprint's goal:** Sprint 1 (`sprints/sprint-1-plan.md`, 2026-10-26 to 2026-11-08):
+  groundwork. Saved restaurants pooled (about 30), stack decided (`decisions/002`), a feature
+  list in `specs/`, and rough mockups of 3+ flows in `design/mockups/`.
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
