@@ -1,6 +1,6 @@
 ---
-name: sprint-review
-description: Close a sprint on this personal project by reviewing what actually happened. Finds the Claude Code and Codex sessions and commits from the sprint's dates, asks which projects belonged to it, and writes sprints/sprint-N-review.md covering the plan check, app progress, when the work happened, where it got stuck, the agent team's runs, the builder tools used, and which learning goal it advanced; then asks five retro questions and saves the answers word for word. Use at the end of every sprint, or when the user says "review my sprint", "close out my sprint", or "/sprint-review".
+name: review-sprint
+description: Close a sprint on this personal project by reviewing what actually happened. Finds the Claude Code and Codex sessions and commits from the sprint's dates, asks which projects belonged to it, and writes sprints/sprint-N-review.md covering the plan check, app progress, when the work happened, where it got stuck, the agent team's runs, the builder tools used, and which learning goal it advanced; then asks five retro questions and saves the answers word for word. Use at the end of every sprint, or when the user says "review my sprint", "close out my sprint", or "/review-sprint".
 ---
 
 # Sprint Review
@@ -206,7 +206,7 @@ Then append this to `sprints/sprint-N-review.md`:
 ### 8. Update CLAUDE.md, then commit
 
 - In CLAUDE.md, add a dated **Progress so far** line for the sprint (goal, met or not, link to the
-  review), and clear **This sprint's goal** to "[between sprints: run `/sprint-plan`]". Change
+  review), and clear **This sprint's goal** to "[between sprints: run `/plan-sprint`]". Change
   nothing else there without asking.
 - Suggest `/capture-lessons` if the sprint taught something that belongs in the playbook, and
   `decisions/001`'s signals if a parallel run tripped one. Suggest; don't run them.

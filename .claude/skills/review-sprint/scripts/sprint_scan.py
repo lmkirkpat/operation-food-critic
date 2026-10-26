@@ -171,7 +171,7 @@ def tool_uses(path, tool="claude"):
                     yield b.get("name", "?")
 
 
-SPRINT_SKILLS = {"sprint-plan", "sprint-review", "learn", "eli5"}
+SPRINT_SKILLS = {"plan-sprint", "review-sprint", "sprint-plan", "sprint-review", "learn", "eli5"}
 # Subagent types that ship with Claude Code. Claude can start these on its own (Explore during a
 # search, for example), so they are listed apart from agents the builder or a plugin defined.
 BUILTIN_AGENTS = {"general-purpose", "Explore", "Plan", "statusline-setup", "claude-code-guide",

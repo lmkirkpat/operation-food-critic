@@ -40,16 +40,17 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
   - Agent team, hooks and Spec Kit set up (`decisions/001`, `.claude/README.md`). Identity probe
     passed on Claude Code 2.1.310; re-run it after each Claude Code update.
 - **Next steps:**
-  1. `/sprint-plan` for sprint 1.
-  2. Pull every saved place out of Notes, Notion, Instagram and Pinterest into one rough file in
+  1. Pull every saved place out of Notes, Notion, Instagram and Pinterest into one rough file in
      `discovery/` (counts per source, what each entry holds). That's the real data the first
      screens must handle, and the first self-test.
-  3. `/side-by-side` with Beli on that real data (user-researcher). Write down what to copy and
+  2. `/side-by-side` with Beli on that real data (user-researcher). Write down what to copy and
      where my pain differs (finding places "in the moment", details of a visit).
-  4. Stack spike (`specs/000-spike-template.md`, `/spike-test`), then a `/decision`: web, iOS
-     or both, and the database. The UI bar (Not Boring-style motion, haptics, sound) weighs on
-     this. Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
-     sections, and `ownership.json` › `addOnly`.
+  3. A general feature list in `specs/` (spec-writer), then rough mockups of at least 3 of its
+     flows in `design/mockups/` (ui-designer). Mockups start only after the list is merged.
+  4. Stack spike (`specs/000-spike-template.md`, `/spike-test`), then `decisions/002`: web, iOS
+     or both, and the database. The feature list and the UI bar (Not Boring-style motion,
+     haptics, sound) weigh on this. Then fill in "Tools and conventions", app-builder's and
+     qa-auditor's "In this repo" sections, and `ownership.json` › `addOnly`.
 - **Where to see it:** nothing to run yet.
 - **Biggest open risk:** that getting saved places *into* the app is painful enough that I
   keep using Notes and Instagram instead. Importing from those sources is the hard part, not
@@ -70,9 +71,10 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 - Meaningful choices get a numbered record in `decisions/` (use `/decision`), written when the
   choice is made, including what was rejected and why.
 - Sprints give me a short-term goal; this isn't a class, so nothing is graded or submitted. Each
-  sprint is 1 to 3 weeks, set in its plan. `/sprint-plan` writes `sprints/sprint-N-plan.md` on day
-  one (committed the same day); `/sprint-review` writes the review and my retro at the end.
-  Close a sprint before planning the next.
+  sprint is 1 to 3 weeks, set in its plan. `/plan-sprint` writes `sprints/sprint-N-plan.md` on day
+  one (committed the same day); `/review-sprint` writes the review and my retro at the end.
+  Close a sprint before planning the next. (Named `plan-sprint`/`review-sprint` so the MSB 341
+  course's user-level `sprint-plan`/`sprint-review` don't shadow them.)
 - Never put real names, emails, or phone numbers in this repo. Anonymize. Restaurant names are
   fine.
 - Test runs that need "no data" point the app's data env var at a temp folder or local

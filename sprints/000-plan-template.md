@@ -1,6 +1,6 @@
 # Sprint N Plan
 
-*Written on day one and committed the same day. `/sprint-plan` fills this in for you.*
+*Written on day one and committed the same day. `/plan-sprint` fills this in for you.*
 
 **Dates:** YYYY-MM-DD to YYYY-MM-DD (1 to 3 weeks)
 
@@ -15,6 +15,6 @@ check, including what will exist at the end.
 
 **Predicted difficulty:** 1 to 5.
 
-<!-- If the plan changes mid-sprint, /sprint-plan adds a dated line here:
+<!-- If the plan changes mid-sprint, /plan-sprint adds a dated line here:
 **Changes:**
 - Mon D: what changed, and why. -->

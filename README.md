@@ -49,9 +49,9 @@ whether a change to a prompt helped or hurt.
 Sprints are short-term goals for a personal project, 1 to 3 weeks each, set in the plan:
 
 ```bash
-/sprint-plan     # day one: goal, dates, learning goal, done looks like; commit the plan
+/plan-sprint     # day one: goal, dates, learning goal, done looks like; commit the plan
 # ...build...
-/sprint-review   # at the end: what happened, then the retro, saved word for word
+/review-sprint   # at the end: what happened, then the retro, saved word for word
 ```
 
 ## Ground rules

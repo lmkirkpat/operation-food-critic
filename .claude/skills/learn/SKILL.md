@@ -280,7 +280,7 @@ Show them the log, then commit only that file:
 git add learning/<file> && git commit -m "Learning log: <section title>"
 ```
 
-Do not push unless they ask. Tell them in one line that `/sprint-review` lists their learning
+Do not push unless they ask. Tell them in one line that `/review-sprint` lists their learning
 sessions, and that `git push` makes the log visible on GitHub. If they stop early, still write
 and commit the log.
 

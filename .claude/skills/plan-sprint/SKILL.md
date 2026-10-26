@@ -1,6 +1,6 @@
 ---
-name: sprint-plan
-description: Start a sprint on this personal project by setting a short-term goal, its length (1 to 3 weeks), and the learning goal it serves, or change the current sprint's plan. Interviews the builder, pushes back on vague, unmeasurable or mis-sized goals, and writes sprints/sprint-N-plan.md; mid-sprint, asks what changed and why, updates the plan with a dated Changes note, and commits it. Use at the start of every sprint, or when the user says "start my sprint", "plan my sprint", "change my plan", "update my sprint plan", or "/sprint-plan".
+name: plan-sprint
+description: Start a sprint on this personal project by setting a short-term goal, its length (1 to 3 weeks), and the learning goal it serves, or change the current sprint's plan. Interviews the builder, pushes back on vague, unmeasurable or mis-sized goals, and writes sprints/sprint-N-plan.md; mid-sprint, asks what changed and why, updates the plan with a dated Changes note, and commits it. Use at the start of every sprint, or when the user says "start my sprint", "plan my sprint", "change my plan", "update my sprint plan", or "/plan-sprint".
 ---
 
 # Sprint Plan
@@ -20,7 +20,7 @@ Find the highest `sprints/sprint-N-plan.md`. If there is none, this is Sprint 1;
   N+1. Go to step 2.
 - **Sprint N has a plan but no review yet:** ask once, "You have a Sprint N plan from <date of its
   first commit>, ending <its end date>. Do you want to change it, or close it with
-  `/sprint-review` first?" If they are changing it, go to **Changing a plan** below. Don't start
+  `/review-sprint` first?" If they are changing it, go to **Changing a plan** below. Don't start
   Sprint N+1 over an open sprint; the review is what makes the next plan better.
 
 ### 2. Read the context
@@ -100,7 +100,7 @@ Write `sprints/sprint-N-plan.md` exactly in this shape, filled in with their ans
 **Predicted difficulty:** N
 ```
 
-The retro doesn't go here. `/sprint-review` puts it at the bottom of the review file.
+The retro doesn't go here. `/review-sprint` puts it at the bottom of the review file.
 
 Also update CLAUDE.md's **This sprint's goal** line to link the plan, with the goal and end date
 in a few words.

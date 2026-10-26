@@ -1,6 +1,6 @@
 # Sprint N Review
 
-*Written by `/sprint-review` at the end of the sprint. Read it before you answer the retro.*
+*Written by `/review-sprint` at the end of the sprint. Read it before you answer the retro.*
 
 **Planned:** [start] to [end] ([N] weeks). **Reviewed:** [date]
 **Sessions reviewed:** [N across M projects]
