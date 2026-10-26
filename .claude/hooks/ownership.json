@@ -1,0 +1,16 @@
+{
+  "about": "Which files each persona may write, from decisions/001. Paths are relative to the repo root. Patterns apply in order and the last match wins; ! takes a path back out. A persona with an empty list writes nothing; a persona that isn't listed writes nothing. The cockpit (main session) isn't restricted. App code lives under product/ (decisions/001); narrow app-builder's row once the stack decision sets the layout.",
+  "agents": {
+    "user-researcher": ["discovery/**", "design/usability-tests/**"],
+    "spec-writer": ["specs/**", ".specify/feature.json"],
+    "ui-designer": ["design/mockups/**", ".mockups/**"],
+    "design-reviewer": [],
+    "app-builder": ["product/**", "!product/evals/**", "specs/*/tasks.md", "specs/*/tasks-*.md"],
+    "reviewer": [],
+    "qa-auditor": []
+  },
+  "addOnly": {
+    "about": "Shared code during a parallel build wave. check-branch.mjs flags a branch that changes or removes an existing file here, unless the cockpit passes --shared-owner for the one branch it named owner. Adding new files is fine. Empty until the stack decision names the shared files (layout, data access, design tokens).",
+    "patterns": []
+  }
+}

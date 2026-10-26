@@ -1,38 +1,108 @@
 # CLAUDE.md
 
-Loaded at the start of every Claude Code session in this repo. Keep it current. It should let
-a brand new session act like a colleague who already knows what you are working on and why.
+Loaded at the start of every Claude Code session in this repo. Keep it current. It should let a
+brand new session act like a colleague who already knows what you're working on and why.
 
-## What I am building
+## What I am working on
 
-- **What it is:** [one sentence]
-- **Who it is for:** [a specific person or segment, see discovery/personas.md]
-- **My role:** [solo builder, or your role on a team]
-- **Why they would use it:** [the problem, in their words]
+- **My role:** Solo builder: discovery, specs, building, design, testing. The main goal is
+  experience developing an app, end to end, with an agent team (`decisions/001`).
+- **What it is:** Operation Food Critic (working name): an app to rate and review restaurants
+  and the dishes I've tried, and to save lists of restaurants to try, all in one place.
+- **Who it is for:** Me first. I'm user #1, and the problem is one I have. Competitors exist
+  (Beli is the closest, "Letterboxd for restaurants"). This is a learning project, so they're a
+  source of ideas to copy or skip, not a reason not to build.
+- **Why I'd use it:** today my places to try are spread across Notes, Notion, Instagram saves and
+  Pinterest boards. It's hard to remember where a place is or find what I'm in the mood for in
+  the moment. I also forget the details of the local spots I've tried. I want one place to pool
+  those lists and note the details I want to remember.
 
 ## Current state
 
-- **This sprint's goal:** [from sprints/sprint-N-plan.md, update each sprint]
-- **Live at:** [URL]
-- **Biggest open risk:** [the thing most likely to make this fail]
+- **This sprint's goal:** [TBD: run `/sprint-plan` for sprint 1, then link `sprints/sprint-1-plan.md`]
+- **Progress so far:**
+  - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
+    (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
+    template is the `template` remote (fetch only, pushes disabled).
+  - Agent team, hooks and Spec Kit set up (`decisions/001`, `.claude/README.md`).
+- **Next steps:**
+  1. `/sprint-plan` for sprint 1.
+  2. Pull every saved place out of Notes, Notion, Instagram and Pinterest into one rough file in
+     `discovery/` (counts per source, what each entry holds). That's the real data the first
+     screens must handle, and the first self-test.
+  3. `/side-by-side` with Beli on that real data (user-researcher). Write down what to copy and
+     where my pain differs (finding places "in the moment", details of a visit).
+  4. Stack spike (`specs/000-spike-template.md`, `/spike-test`), then a `/decision`: web, iOS
+     or both, and the database. The UI bar (Not Boring-style motion, haptics, sound) weighs on
+     this. Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
+     sections, and `ownership.json` › `addOnly`.
+  5. Before the first parallel run: `node .claude/hooks/probe/identity.mjs` (not yet run on
+     Claude Code 2.1.310).
+- **Where to see it:** nothing to run yet.
+- **Biggest open risk:** that getting saved places *into* the app is painful enough that I
+  keep using Notes and Instagram instead. Importing from those sources is the hard part, not
+  rating.
 
 ## How this repo works
 
-- Non-code work is committed as files, same as code. Interviews, experiments, pricing models,
-  and usability findings all live here.
-- Specs go in `specs/` and are written before building. When asked to build something
+- Non-code work is committed as files, same as code. Interviews, experiments, pricing models, and
+  usability findings all live here.
+- Specs go in `specs/` and are written before the work. When asked to build or produce something
   non-trivial, check for its spec first. If there is none, draft one and confirm it before
-  writing code.
-- Meaningful choices get a numbered record in `decisions/`, written when the choice is made,
-  including what was rejected and why.
+  starting. Each spec gets a numbered folder (`specs/NNN-name/spec.md`).
+  - **Build work** uses GitHub Spec Kit: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks`
+    → `/speckit-analyze` → `/speckit-implement`. Project rules are in
+    `.specify/memory/constitution.md`. Always pass `--number` to `/speckit-specify`.
+  - **Non-code specs** (tests, spikes, campaigns) copy `specs/000-spec-template.md` or
+    `specs/000-spike-template.md` instead.
+- Meaningful choices get a numbered record in `decisions/` (use `/decision`), written when the
+  choice is made, including what was rejected and why.
 - Sprint plans and reviews live in `sprints/`. The plan is committed on day one.
-- Never put real names, emails, or phone numbers in this repo. Anonymize.
+- Never put real names, emails, or phone numbers in this repo. Anonymize. Restaurant names are
+  fine.
+- Test runs that need "no data" point the app's data env var at a temp folder or local
+  database. Never move or wipe my real restaurant data.
 
-## Stack and conventions
+## Agent team
 
-- **Stack:** [fill in]
-- **Deploy:** [how a push becomes live]
-- **Testing and style:** [fill in as they emerge]
+- Seven personas in `.claude/agents/`, each owning its own files (`.claude/hooks/ownership.json`).
+  Checkers (reviewer, design-reviewer, qa-auditor) never edit what they check. The main session
+  is the cockpit: it sends work out, hands out every number (spec, decision, migration), merges
+  with `/merge-worktree`, and pushes only when I ask.
+- How to run a parallel job, and the lessons from MSB 341: `.claude/README.md`. In short: push
+  before cutting worktrees, start with one Opus agent and stagger, specs before mockups before
+  builds, one shared-code owner per wave, worktree agents commit as they go, and times come from
+  the clock, never from what agents report.
+- Hooks: `node --test .claude/hooks/test/*.test.mjs`. Log every run in
+  `discovery/usage-notes/parallel-runs.md` while it happens.
+
+## Tools and conventions
+
+- **Stack or tools:** [TBD: from the stack decision. App code goes under `product/`.]
+- **How work ships:** [TBD. Vercel actions ask first (`.claude/settings.json`).]
+- **Testing and style:** [TBD with the stack.] AI features, if any, get an eval set in
+  `product/evals/` (use `/eval-set`). Headless and eval runs pin settings
+  (`--settings '{"outputStyle":"default"}'`).
+- **Edge cases where concepts overlap:** each feature spec lists where the app's concepts overlap
+  (one place on several lists, a dish at a place that closed, a visit with no rating, the same
+  place saved twice from two sources) and tests what each check sees (use `/overlap-audit`).
+
+## Working discipline (definition of done)
+
+Before calling work ready:
+
+- **Green checks.** Type check and the unit tests pass (commands set with the stack).
+- **Regression pass on shared code.** If the change touches code many features depend on (data
+  access, a widely used component, a migration), map the callers and add a test for the
+  user-facing outcome. A leaf change can skip this.
+- **Review the diff.** A quick self-review (`/code-review`), not just "it runs."
+- **Build, don't just type check**, when the change could break only when bundled.
+- **Verify proportional to risk.** Check behavior and layout changes on a screen; a copy tweak
+  needs only the checks.
+- **Format only the files you touched.** Never a whole-repo format.
+- **Commit clean.** One concern per commit, explicit paths staged. Pushing is my call.
+
+"Done" means verified, not "the code is written." `qa-auditor` runs the tool checks.
 
 ## Working with me
 
@@ -42,4 +112,11 @@ a brand new session act like a colleague who already knows what you are working 
 
 ## Voice
 
-Copy that users read sounds like: [2 or 3 adjectives, plus one example line]
+Copy people read sounds like: playful, confident, and a little cheeky, in the spirit of Not
+Boring Software's apps, but never in the way of the task. Example line: "Saved. Future you says
+thanks." [Draft: confirm or replace.]
+
+## Playbook
+
+Lessons and skills from earlier builds: `~/Documents/Projects/builder-playbook`. Run
+`/capture-lessons` at the end of each sprint.

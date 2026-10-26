@@ -1,18 +1,20 @@
-# [What you are building]
+# Operation Food Critic
 
-> One sentence: what this is and who it is for.
+> An app to rate restaurants and dishes and pool every "places to try" list in one place. Built
+> for myself, to learn to build an app end to end.
 
-**Live:** [URL]
-**Built by:** [your name], MSB 341 Product Management, BYU
+**Live:** [not yet]
+**Built by:** Lance Kirkpatrick, MSB 341 Product Management, BYU
 
 ## Context
 
 Fill this in during Sprint 1 and keep it current. Every sprint is read against it.
 
-- **What I am building:**
-- **Who it is for:**
-- **My role:** [solo builder, or your role on a team]
-- **My user:** [the specific person who will use this, and how you reach them]
+- **What I am building:** a place to rate and review restaurants and dishes, and save lists of
+  restaurants to try, replacing lists spread across Notes, Notion, Instagram and Pinterest.
+- **Who it is for:** me first (user #1).
+- **My role:** solo builder, working with an agent team (`.claude/README.md`).
+- **My user:** me. Every week I use it on my own saved places and visits.
 
 If your situation changes, revise this and note what changed. That is normal; a silent
 mismatch between this file and your work is not.
@@ -29,6 +31,8 @@ mismatch between this file and your work is not.
 | `gtm/` | Launch, channels, copy, experiments |
 | `metrics/` | What you measure and what it says |
 | `decisions/` | Numbered records of what you decided and why |
+| `.claude/` | The agent team, its hooks and skills (`.claude/README.md`) |
+| `.specify/` | Spec Kit and the constitution |
 
 Non-code work belongs here too. An interview, a pricing model, a landing page draft, and a
 usability finding are all artifacts, and they get committed like anything else.

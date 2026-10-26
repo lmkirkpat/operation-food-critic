@@ -7,3 +7,13 @@ __pycache__/
 dist/
 build/
 .venv/
+*.log
+
+# Personal Claude settings (shared ones are in .claude/settings.json)
+.claude/settings.local.json
+
+# Agent worktrees (Agent tool isolation)
+.claude/worktrees/
+
+# Throwaway mockups from /mockup (keepers go in design/mockups/)
+.mockups/
