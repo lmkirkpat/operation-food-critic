@@ -13,8 +13,10 @@ sending work out to personas that run in parallel. Facts that shaped this:
 - **Knack's team worked.** Run 2 built shared code plus three features in 96 minutes, against a
   solo estimate of 4 to 5 days, with zero collisions
   (`../lancemk_msb341/discovery/usage-notes/parallel-runs.md`).
-- **The personas didn't carry over to the portfolio site, but the pattern did.** It needed three
-  different roles, and its tool-based QA gate replaced model-judged evals (`portfolio-carry-over.md`).
+- **The portfolio site used the same pattern with different roles.** Its agents came before
+  Knack's team (10-12 vs 10-19), so it isn't a carry-over, but it ran the same owner-and-checker
+  pattern with three roles of its own, and its tool-based QA gate replaced model-judged evals
+  (`../lancemk_msb341/discovery/usage-notes/agent-carry-over.md`).
 - **Knack's hooks key on `agent_type`/`agent_id`**, which Claude Code sends for subagent calls
   only. Subagents share the cockpit's `session_id`, so agent-team-kit's locks can't tell them
   apart (Knack `decisions/008`, probed on 2.1.304; this machine runs 2.1.310, so not re-probed yet).
