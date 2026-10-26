@@ -17,9 +17,21 @@ brand new session act like a colleague who already knows what you're working on 
   the moment. I also forget the details of the local spots I've tried. I want one place to pool
   those lists and note the details I want to remember.
 
+## Learning goals
+
+What I want experience in from this project. Each sprint names one, and each review says which
+one the work actually advanced (no quota). [Draft from what I've said so far: confirm or rewrite
+at `/sprint-plan` 1.]
+
+1. **Building an app end to end:** from an empty repo to something I use every week.
+2. **Design craft:** a beautiful, playful interface with motion and feel, Not Boring-style.
+3. **Data and backend:** modeling places, visits, dishes and lists; storage, sync and import.
+4. **Agentic workflow:** running the agent team in parallel and getting faster with it.
+5. **Shipping:** deploys, testing on real devices, and keeping it working as it grows.
+
 ## Current state
 
-- **This sprint's goal:** [TBD: run `/sprint-plan` for sprint 1, then link `sprints/sprint-1-plan.md`]
+- **This sprint's goal:** [between sprints: run `/sprint-plan`]
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
@@ -56,7 +68,10 @@ brand new session act like a colleague who already knows what you're working on 
     `specs/000-spike-template.md` instead.
 - Meaningful choices get a numbered record in `decisions/` (use `/decision`), written when the
   choice is made, including what was rejected and why.
-- Sprint plans and reviews live in `sprints/`. The plan is committed on day one.
+- Sprints give me a short-term goal; this isn't a class, so nothing is graded or submitted. Each
+  sprint is 1 to 3 weeks, set in its plan. `/sprint-plan` writes `sprints/sprint-N-plan.md` on day
+  one (committed the same day); `/sprint-review` writes the review and my retro at the end.
+  Close a sprint before planning the next.
 - Never put real names, emails, or phone numbers in this repo. Anonymize. Restaurant names are
   fine.
 - Test runs that need "no data" point the app's data env var at a temp folder or local

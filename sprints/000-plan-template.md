@@ -2,21 +2,19 @@
 
 *Written on day one and committed the same day. `/sprint-plan` fills this in for you.*
 
-**Goal:** What will be true in two weeks that is not true now?
+**Dates:** YYYY-MM-DD to YYYY-MM-DD (1 to 3 weeks)
 
-**Why this:** Why is this the right next thing?
+**Goal:** What will be true at the end of this sprint that isn't true now?
 
-**Done looks like:** How will you know the goal was met? Be specific enough that someone else
-could check.
+**Why this:** Why is this the right next thing for the app, or for what you want to learn?
+
+**Learning goal:** Which learning goal in CLAUDE.md does it serve?
+
+**Done looks like:** How will you know the goal was met? Specific enough that someone else could
+check, including what will exist at the end.
 
 **Predicted difficulty:** 1 to 5.
 
----
-
-*Added at the end of the sprint, after reading your review.*
-
-**Actual difficulty:** 1 to 5.
-
-**Why it differed:** One sentence.
-
-**Retro:** Did you hit the goal? If not, what happened? What changes next sprint?
+<!-- If the plan changes mid-sprint, /sprint-plan adds a dated line here:
+**Changes:**
+- Mon D: what changed, and why. -->

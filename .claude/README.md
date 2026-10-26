@@ -52,7 +52,8 @@ day an AI feature is specced.
 | `skills/merge-worktree/` | The cockpit's merge: ownership check, number check, one branch at a time, never pushes |
 | `skills/mockup/` | Throwaway hi-fi HTML mockups in the gitignored `.mockups/` (from agent-team-kit) |
 | `skills/speckit-*` | Spec Kit (`specify init`, v1.0.13) |
-| `skills/sprint-*`, `skills/learn` | MSB 341 course skills |
+| `skills/sprint-plan`, `skills/sprint-review` | Sprints for a personal project: 1 to 3 weeks, learning goals instead of course axes, agent-team stats in each review |
+| `skills/learn` | The MSB 341 course book tutor, kept for concepts that come up while building |
 
 All hooks use Node built-ins only and **fail closed**. If a hook can't read its input, it blocks
 the call and says why. Every `PreToolUse` hook also has `"onFailure": "block"`, so a crash, a

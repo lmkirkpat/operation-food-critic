@@ -1,9 +1,14 @@
 # Sprint N Review
 
-*Written by `/sprint-review` on the last day of the sprint. Read it before you write your retro.*
+*Written by `/sprint-review` at the end of the sprint. Read it before you answer the retro.*
 
-**Window:** [start] to [end]
+**Planned:** [start] to [end] ([N] weeks). **Reviewed:** [date]
 **Sessions reviewed:** [N across M projects]
+**Not visible to this review:** [what you used outside these sessions]
+
+## Against your plan
+
+## App progress
 
 ## When you worked
 
@@ -11,6 +16,24 @@
 
 ## What took the most time
 
-## Axis
+## Agent team
 
-## Against your plan
+## Builder tools you used
+
+## Learning sessions
+
+## Learning goal
+
+---
+
+## Your retro
+
+**Did you hit the goal?**
+
+**What did the report show you?**
+
+**If the plan changed, why?**
+
+**Actual difficulty:**
+
+**What will you change next sprint?**

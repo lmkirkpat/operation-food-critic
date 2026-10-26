@@ -4,7 +4,7 @@
 > for myself, to learn to build an app end to end.
 
 **Live:** [not yet]
-**Built by:** Lance Kirkpatrick, MSB 341 Product Management, BYU
+**Built by:** Lance Kirkpatrick. A personal project, started from the MSB 341 builder template.
 
 ## Context
 
@@ -46,12 +46,12 @@ whether a change to a prompt helped or hurt.
 
 ## Sprints
 
-Each sprint:
+Sprints are short-term goals for a personal project, 1 to 3 weeks each, set in the plan:
 
 ```bash
-/sprint-plan     # day one, then commit the plan
+/sprint-plan     # day one: goal, dates, learning goal, done looks like; commit the plan
 # ...build...
-/sprint-review   # last day, then commit the report and write your retro
+/sprint-review   # at the end: what happened, then the retro, saved word for word
 ```
 
 ## Ground rules
