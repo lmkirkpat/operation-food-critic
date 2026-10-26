@@ -24,7 +24,8 @@ brand new session act like a colleague who already knows what you're working on 
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
     template is the `template` remote (fetch only, pushes disabled).
-  - Agent team, hooks and Spec Kit set up (`decisions/001`, `.claude/README.md`).
+  - Agent team, hooks and Spec Kit set up (`decisions/001`, `.claude/README.md`). Identity probe
+    passed on Claude Code 2.1.310; re-run it after each Claude Code update.
 - **Next steps:**
   1. `/sprint-plan` for sprint 1.
   2. Pull every saved place out of Notes, Notion, Instagram and Pinterest into one rough file in
@@ -36,8 +37,6 @@ brand new session act like a colleague who already knows what you're working on 
      or both, and the database. The UI bar (Not Boring-style motion, haptics, sound) weighs on
      this. Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
      sections, and `ownership.json` › `addOnly`.
-  5. Before the first parallel run: `node .claude/hooks/probe/identity.mjs` (not yet run on
-     Claude Code 2.1.310).
 - **Where to see it:** nothing to run yet.
 - **Biggest open risk:** that getting saved places *into* the app is painful enough that I
   keep using Notes and Instagram instead. Importing from those sources is the hard part, not

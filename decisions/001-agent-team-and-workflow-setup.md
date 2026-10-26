@@ -64,12 +64,16 @@ What it means:
   checked at merge by `/merge-worktree`.
 
 **Rejected:** see options 1, 2 and 4.
-**Still to check:** the identity probe on Claude Code 2.1.310, before the first parallel run.
+**Still to check:** nothing before the first parallel run (the identity probe passed, see below).
 
 ## What would change our mind
 
 - **Probe fails:** if `node .claude/hooks/probe/identity.mjs` fails after an update, then no
   parallel runs until the hooks are fixed. Every hook would otherwise wave subagents through.
+  - *2026-10-26 (Claude Code 2.1.310, headless, $0.42):* all three checks passed. The cockpit's
+    calls carry no identity; the reviewer's carry `agent_type` and `agent_id`; its
+    `SubagentStop` carries the same `agent_id`; all calls share one `session_id`. Clear for the
+    first parallel run.
 - **Ownership too narrow:** if the ownership hook blocks a write the persona legitimately owns
   more than twice in one run, then fix `ownership.json` and this record together.
 - **Bash writes outside a row:** if `check-branch.mjs` finds one at merge, then take Bash from that
