@@ -17,3 +17,6 @@ build/
 
 # Throwaway mockups from /mockup (keepers go in design/mockups/)
 .mockups/
+
+# Raw saved-places spreadsheet (has real names; the anonymized copy is discovery/saved-places.csv)
+Saved_Restaurants.xlsx
