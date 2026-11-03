@@ -47,6 +47,9 @@ and Instagram. This pull says:
 
 - **Way more than I guessed.** 106 places, not about 30. The first screens must handle 100+
   saved places, so search, filters and a map matter early, not later.
+- **I didn't know where my saves were.** I was sure Notes and Pinterest held some; a full pull
+  showed they held none (I've saved there in the past, not now). Not knowing which app holds
+  what is the "spread out, hard to remember" pain itself, seen in my own data.
 - **Instagram is the source.** 85% of places came from it. Apple Notes and Pinterest gave
   nothing: I checked, and neither had restaurants saved, though I'd listed both. That shifts the import
   problem toward Instagram, the hardest source in `import-sources.md` (an export entry is a

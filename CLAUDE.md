@@ -39,22 +39,24 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
     template is the `template` remote (fetch only, pushes disabled).
   - Agent team, hooks and Spec Kit set up (`decisions/001`, `.claude/README.md`). Identity probe
     passed on Claude Code 2.1.310; re-run it after each Claude Code update.
+  - 2026-11-02: saved places pooled (`discovery/saved-places.md`, `.csv`): 106 places, 90 from
+    Instagram, 18 from Notion, none in Notes or Pinterest. An AI pull took about 15 minutes, so
+    a one-time import is cheap; ongoing capture of new Instagram saves is the open part.
 - **Next steps:**
-  1. Pull every saved place out of Notes, Notion, Instagram and Pinterest into one rough file in
-     `discovery/` (counts per source, what each entry holds). That's the real data the first
-     screens must handle, and the first self-test.
-  2. `/side-by-side` with Beli on that real data (user-researcher). Write down what to copy and
-     where my pain differs (finding places "in the moment", details of a visit).
-  3. A general feature list in `specs/` (spec-writer), then rough mockups of at least 3 of its
+  1. `/side-by-side` with Beli on the 106 pooled places (user-researcher). Write down what to
+     copy and where my pain differs (finding places "in the moment", details of a visit).
+  2. A general feature list in `specs/` (spec-writer), then rough mockups of at least 3 of its
      flows in `design/mockups/` (ui-designer). Mockups start only after the list is merged.
-  4. Stack spike (`specs/000-spike-template.md`, `/spike-test`), then `decisions/002`: web, iOS
+  3. Stack spike (`specs/000-spike-template.md`, `/spike-test`), then `decisions/002`: web, iOS
      or both, and the database. The feature list and the UI bar (Not Boring-style motion,
      haptics, sound) weigh on this. Then fill in "Tools and conventions", app-builder's and
      qa-auditor's "In this repo" sections, and `ownership.json` › `addOnly`.
 - **Where to see it:** nothing to run yet.
-- **Biggest open risk:** that getting saved places *into* the app is painful enough that I
-  keep using Notes and Instagram instead. Importing from those sources is the hard part, not
-  rating.
+- **Biggest open risk:** that saving a new place from Instagram, where most of my saves
+  happen, is slower than tapping Instagram's own save, so I keep saving there instead. The
+  one-time backlog import looks cheap (`discovery/saved-places.md`); quick ongoing capture is
+  the hard part, not rating. On iPhone that may need a native app (share sheet,
+  `discovery/import-sources.md`).
 
 ## How this repo works
 
