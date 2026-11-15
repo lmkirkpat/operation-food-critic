@@ -30,9 +30,7 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 
 ## Current state
 
-- **This sprint's goal:** Sprint 1 (`sprints/sprint-1-plan.md`, 2026-10-26 to 2026-11-08):
-  groundwork. Saved restaurants pooled (about 30), stack decided (`decisions/002`), a feature
-  list in `specs/`, and rough mockups of 3+ flows in `design/mockups/`.
+- **This sprint's goal:** [between sprints: run `/plan-sprint`]
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
@@ -42,6 +40,9 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
   - 2026-11-02: saved places pooled (`discovery/saved-places.md`, `.csv`): 106 places, 90 from
     Instagram, 18 from Notion, none in Notes or Pinterest. An AI pull took about 15 minutes, so
     a one-time import is cheap; ongoing capture of new Instagram saves is the open part.
+  - 2026-11-14: Sprint 1 closed (groundwork: pool saves, stack decision, feature list, mockups).
+    Not met: 1 of 4 done (places pooled); the sprint was sidelined for other projects
+    (`sprints/sprint-1-review.md`).
 - **Next steps:**
   1. `/side-by-side` with Beli on the 106 pooled places (user-researcher). Write down what to
      copy and where my pain differs (finding places "in the moment", details of a visit).
