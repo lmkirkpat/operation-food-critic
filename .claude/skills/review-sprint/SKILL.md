@@ -169,7 +169,8 @@ Show the report, then say: "Five quick questions for your retro. Answer in your 
 save them exactly as you write them." Ask one at a time and wait for each answer:
 
 1. **Did you hit the goal?** Yes, partly, or no, and why.
-2. **What did the report show you** that you didn't expect, or wouldn't have noticed yourself?
+2. **What got in the way, or what helped?** The main thing that slowed the project down or sped
+   it up, from the report or from your own week.
 3. **If the plan changed, why?** (Skip it if the plan didn't change.)
 4. **Actual difficulty, 1 to 5,** and why it differed from the difficulty you predicted.
 5. **What will you change next sprint?** One specific thing.
@@ -194,7 +195,7 @@ Then append this to `sprints/sprint-N-review.md`:
 
 **Did you hit the goal?** <answer>
 
-**What did the report show you?** <answer>
+**What got in the way, or what helped?** <answer>
 
 **If the plan changed, why?** <answer>
 
