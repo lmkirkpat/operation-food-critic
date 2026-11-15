@@ -30,7 +30,9 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 
 ## Current state
 
-- **This sprint's goal:** [between sprints: run `/plan-sprint`]
+- **This sprint's goal:** Sprint 2 (`sprints/sprint-2-plan.md`, 2026-11-14 to 2026-12-04):
+  finish the groundwork. Beli write-up, feature list in `specs/`, `decisions/002`, and a commit
+  on 16 of 21 days. Stretch: start mockups.
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
