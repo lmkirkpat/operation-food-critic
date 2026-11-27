@@ -30,7 +30,9 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 
 ## Current state
 
-- **This sprint's goal:** [between sprints: run `/plan-sprint`]
+- **This sprint's goal:** Sprint 3 = MSB 341 Sprint 6 (`sprints/sprint-3-plan.md`, 2026-11-26
+  to 2026-12-10): a clickable Figma wireframe prototype (onboarding, find, log/rate, guidebook),
+  peer-tested in class, then one revision round.
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
