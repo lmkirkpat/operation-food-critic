@@ -30,9 +30,7 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 
 ## Current state
 
-- **This sprint's goal:** Sprint 2 (`sprints/sprint-2-plan.md`, 2026-11-14 to 2026-12-04):
-  finish the groundwork. Beli write-up, feature list in `specs/`, `decisions/002`, and a commit
-  on 16 of 21 days. Stretch: start mockups.
+- **This sprint's goal:** [between sprints: run `/plan-sprint`]
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
@@ -45,6 +43,9 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
   - 2026-11-14: Sprint 1 closed (groundwork: pool saves, stack decision, feature list, mockups).
     Not met: 1 of 4 done (places pooled); the sprint was sidelined for other projects
     (`sprints/sprint-1-review.md`).
+  - 2026-11-27: Sprint 2 closed 7 days early (finish the groundwork: Beli write-up, feature
+    list, `decisions/002`). Partly met: Beli Task 0 recorded; the rest waits until after Sprint 3,
+    which is MSB 341 Sprint 6 (`sprints/sprint-2-review.md`).
 - **Next steps:**
   1. `/side-by-side` with Beli on the 106 pooled places (user-researcher). Write down what to
      copy and where my pain differs (finding places "in the moment", details of a visit).
