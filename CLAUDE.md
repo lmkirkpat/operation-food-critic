@@ -48,9 +48,12 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
   - 2026-11-27: Sprint 2 closed 7 days early (finish the groundwork: Beli write-up, feature
     list, `decisions/002`). Partly met: Beli Task 0 recorded; the rest waits until after Sprint 3,
     which is MSB 341 Sprint 6 (`sprints/sprint-2-review.md`).
+  - 2026-11-27: Figma connector set up (`decisions/002`): official plugin signed in, Full seat,
+    write tools on ui-designer, read-only ones on design-reviewer. No real write tested yet.
 - **Next steps:**
-  1. Figma connector: official Figma plugin (remote MCP, user scope), signed in, `use_figma`
-     write tool confirmed, Figma tools added to ui-designer, recorded in `decisions/002`.
+  1. Finish checking the Figma connector (`decisions/002` "Still to check"): create the Sprint 3
+     file with a real `use_figma` write, and confirm ui-designer, running as a subagent, actually
+     gets the Figma tools.
   2. Flow map and screen list for the four Sprint 3 flows (onboarding, find a restaurant,
      log/rate, guidebook history), then mobile wireframes in Figma (ui-designer, you editing).
      Wireframes come before the feature list this sprint, on purpose.
