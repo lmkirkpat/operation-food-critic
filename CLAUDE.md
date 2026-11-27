@@ -49,14 +49,18 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
     list, `decisions/002`). Partly met: Beli Task 0 recorded; the rest waits until after Sprint 3,
     which is MSB 341 Sprint 6 (`sprints/sprint-2-review.md`).
 - **Next steps:**
-  1. `/side-by-side` with Beli on the 106 pooled places (user-researcher). Write down what to
-     copy and where my pain differs (finding places "in the moment", details of a visit).
-  2. A general feature list in `specs/` (spec-writer), then rough mockups of at least 3 of its
-     flows in `design/mockups/` (ui-designer). Mockups start only after the list is merged.
-  3. Stack spike (`specs/000-spike-template.md`, `/spike-test`), then `decisions/002`: web, iOS
-     or both, and the database. The feature list and the UI bar (Not Boring-style motion,
-     haptics, sound) weigh on this. Then fill in "Tools and conventions", app-builder's and
-     qa-auditor's "In this repo" sections, and `ownership.json` › `addOnly`.
+  1. Figma connector: official Figma plugin (remote MCP, user scope), signed in, `use_figma`
+     write tool confirmed, Figma tools added to ui-designer, recorded in `decisions/002`.
+  2. Flow map and screen list for the four Sprint 3 flows (onboarding, find a restaurant,
+     log/rate, guidebook history), then mobile wireframes in Figma (ui-designer, you editing).
+     Wireframes come before the feature list this sprint, on purpose.
+  3. Wire it into a clickable Figma prototype and submit it for MSB 341 peer testing. Record
+     the partner's feedback in `design/usability-tests/` with the prototype link.
+  4. One revision round on the prototype from that feedback.
+  5. After Sprint 3 (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up,
+     the feature list in `specs/`, then the stack spike and decision (now `decisions/003`).
+     Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
+     sections, and `ownership.json` › `addOnly`.
 - **Where to see it:** nothing to run yet.
 - **Biggest open risk:** that saving a new place from Instagram, where most of my saves
   happen, is slower than tapping Instagram's own save, so I keep saving there instead. The
