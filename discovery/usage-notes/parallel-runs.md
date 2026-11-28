@@ -114,7 +114,7 @@ pages set up with the first real `use_figma` write at 14:41).
 | 1 | ui-designer | `design/mockups/sprint-3/flow-map.md` + Figma flow map | no (no Bash) | 14:43 | 14:48 | 5 min (300 s) | done |
 | 2 | ui-designer (resumed) | Builder's 3 decisions: Lists tab, log via place page, clickable log A/B on Wireframes page | no (no Bash) | 17:50 | 17:57 | 7½ min (449 s) | done |
 | 3 | ui-designer (resumed) | Builder picked log A + "+" straight to log: redraw Log lane, archive B, add clickable "+" entry | no (no Bash) | 18:15 | 18:18 | 3¼ min (194 s) | done |
-| 4 | ui-designer (resumed) | Wireframe the other 14 screens + 6 state frames, wired, 4 starting points; moods guessed (builder decision) | no (no Bash) | 18:20 | 19:12 | 52 min (3130 s), ~28 min of it Figma timeouts | done |
+| 4 | ui-designer (resumed) | Wireframe the other 14 screens + 6 state frames, wired, 4 starting points; moods guessed (builder decision) | no (no Bash) | 18:20 | 19:12 | 52 min (3130 s); lid closed at 18:28, so only ~8 min fully awake | done |
 
 **Guardrails:** ownership hook blocks 0; the only repo file it wrote was `design/mockups/sprint-3/flow-map.md`
 (its row). In Figma it touched only the "Flow map" page, as asked (cockpit checked the page).
@@ -132,11 +132,16 @@ box text is editable through properties.
 nodeIds`. Figma adds a "Flow 1" starting point on its own when a frame gets its first tap link;
 the agent replaced it on retry. Worth knowing for every prototype wiring task.
 
-**Wave 4 surprise:** Figma's server stalled twice: `MCP server "plugin:figma:figma" tool
+**Wave 4 surprise:** the laptop lid closed at 18:28 (power log: clamshell sleep until 21:11),
+eight minutes into the wave. The agent kept going only during brief maintenance wakes, so two
+calls went silent: `MCP server "plugin:figma:figma" tool
 "get_screenshot" sent no response or progress for 582s; aborting.` and `... tool "use_figma"
 sent no response or progress for 1101s; aborting.` The use_figma write had landed anyway (a
 read confirmed it), so a timeout is not proof a write failed: read before retrying. No
-rate-limit errors. The cockpit's own screenshot after hand-back also stalled (>3 min). Figma
+rate-limit errors. The cockpit's own screenshot after hand-back also stalled (533 s), started
+in a brief wake at 19:13 that ended at 19:13:08. Lesson: keep the Mac awake during a long
+agent run (lid open, or `caffeinate -i`), and don't blame the server until the power log is
+checked. Figma
 auto-added "Flow 1" to "Flow 6" starting points; the agent replaced them with four named ones.
 Prototype taps for the tab bar were wired once on the tab-bar component, so every screen picks
 them up.

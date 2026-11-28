@@ -68,9 +68,10 @@ receive the plugin's MCP tools; rate limits on a student seat during a full wire
 - **Rate limits bite:** if a wireframe pass hits Figma MCP rate limits more than once, then batch
   frames into fewer, larger `use_figma` calls, or move the rest of the drawing to the builder.
   *2026-11-27 (Run 2):* no rate limits across ~6 calls. A full wireframe pass is the real test.
-  *2026-11-27 (Run 2, wave 4, the full wireframe pass):* no rate-limit errors, but two server
-  stalls (582 s and 1101 s) cost about 28 of 52 minutes; one stalled write had landed anyway.
-  Not a rate limit, so the decision holds; watch whether stalls repeat on other days.
+  *2026-11-27 (Run 2, wave 4, the full wireframe pass):* no rate-limit errors. Two calls went
+  silent (582 s and 1101 s), but the power log shows the laptop lid closed at 18:28 (clamshell
+  sleep until 21:11), so the stalls were the Mac sleeping, not Figma. One silent write had
+  landed anyway. Points to keeping the decision; the full pass on an awake machine is untested.
 - **Agent frames cost more to fix than to draw:** if the builder spends longer fixing an agent's
   frames than drawing them would take (timed, per screen), then use agents for flow maps and
   copy only.
