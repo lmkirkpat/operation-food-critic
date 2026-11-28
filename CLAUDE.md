@@ -52,12 +52,12 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
     write tools on ui-designer, read-only ones on design-reviewer. Same day: Sprint 3 Figma file
     made (`ErSgLV2wOBzkWg3BxV3HuG`), and ui-designer as a subagent drew the flow map (16 screens,
     4 tabs, `design/mockups/sprint-3/flow-map.md`) and a clickable "Log a visit" path. Decided:
-    one log screen, "+" goes straight to it (parallel-runs Run 2).
+    one log screen, "+" goes straight to it, moods guessed by the app and editable. All 16
+    screens wireframed and wired on the Wireframes page (4 starting points, incl. "Full app").
 - **Next steps:**
-  1. Mobile wireframes in Figma for the rest of the 16 screens on the flow map (ui-designer,
-     you editing). Open spec question: where mood tags come from.
-     Wireframes come before the feature list this sprint, on purpose.
-  2. Wire it into a clickable Figma prototype and submit it for MSB 341 peer testing. Record
+  1. Click through "Full app" yourself and fix what's off (open items in
+     `design/mockups/sprint-3/flow-map.md`: every place opens Asa Ramen, some links unwired).
+  2. Set up the Prototype page for the class and submit it for MSB 341 peer testing. Record
      the partner's feedback in `design/usability-tests/` with the prototype link.
   3. One revision round on the prototype from that feedback.
   4. After Sprint 3 (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up,
