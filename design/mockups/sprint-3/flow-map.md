@@ -1,0 +1,284 @@
+# Sprint 3 flow map and screen list
+
+Written 2026-11-27 by ui-designer, for the Sprint 3 wireframe prototype (`sprints/sprint-3-plan.md`).
+Revised the same day after the builder decided the tab bar, the way into logging and the log
+screen (see "Decisions").
+
+The same map is drawn in Figma on the "Flow map" page (file `ErSgLV2wOBzkWg3BxV3HuG`, node `3:2`).
+The log flow is clickable on the "Wireframes" page, section "Log a visit": flows "Log from +" and
+"Log from a place". The three-step option that wasn't chosen is kept on the "Archive" page.
+
+Phone first, platform still undecided (`decisions/003`, not yet made). Anything that depends on
+the platform is marked **[platform]**.
+
+## What the prototype has to prove in about 10 minutes
+
+A peer who isn't the builder taps through these jobs:
+
+1. Bring in my saved places (onboarding, the hook).
+2. Find a place: "where was that place I saved?" and "what do I feel like?"
+3. Open one of my lists.
+4. Log a visit fast: rating, dishes, a note, before I forget.
+5. Look back at what I've logged (guidebook).
+6. Save a new place from an Instagram post (share sheet, the biggest open risk).
+
+The prototype uses the builder's 106 places as built-in data, so the peer never connects a real
+account. Suggested peer tasks are at the bottom.
+
+## Navigation shell
+
+Four tabs, always visible after onboarding: **Find** | **Lists** | **+ Log** | **Guidebook**.
+
+Two ways into logging, both ending on the one log screen (LOG-2): **"+ Log"** finds the place
+first (LOG-1) and goes straight to LOG-2, and the **Log a visit** button on a place's page (FIND-3)
+opens LOG-2 for that place.
+
+## Flow 1: Onboarding (ON)
+
+The hook is the first import. The aim is to get to "106 places in one place" with as few
+questions as possible, and to only ask the user about entries the app isn't sure of.
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **ON-1 Welcome** | Reads one line of pitch, taps "Bring my saves in" | First launch | ON-2; "Start from scratch" → FIND-1 (empty) |
+| 2 | **ON-2 Pick sources** | Ticks where saves live: Instagram, Notion, Google Maps, a spreadsheet (CSV). Taps "Pull them in" | ON-1 | ON-3; back → ON-1 |
+| 3 | **ON-3 Pulling them in** | Watches places land, counter climbing. Can leave it running | ON-2 | Auto → ON-4 when done; "Keep going in the background" → FIND-1 with a progress pill |
+| 4 | **ON-4 A few to check** | Confirms only the fuzzy matches, one card at a time: saved as "que lo que dominican food", is it **KeLoKe Dominican Restaurant**? Yes / Pick another / Skip. Ends on a summary: "106 places in. Future you says thanks." | ON-3 | "Take me to my places" → FIND-1; "Check later" → FIND-1 with a badge |
+
+Imported Instagram collections and Notion lists ("Date Night in SLC") become lists on the Lists
+tab (LIST-1) as part of the import. No extra step.
+
+**States that matter for the wireframe**
+
+- ON-3 **partway**: "64 of 106 in. Still digging through Instagram." Per-source rows: Notion done
+  (18), Instagram 46 of 90, Google Maps done (1).
+- ON-3 **can't connect**: one source fails ("Instagram's not answering. Try again, or skip it for
+  now."), the others carry on. A failed source never blocks the rest.
+- ON-3 **export is slow**: Instagram and Notion exports can take hours to days
+  (`import-sources.md`). The screen says so and lets the user leave: "Instagram takes its time.
+  We'll ping you when it lands."
+- ON-4 **nothing to check**: skips straight to the summary.
+- ON-4 **one post, many places**: a roundup post ("12 sandwich spots in SLC") shows as one card
+  with 12 places ticked by default (Caputo's Market & Deli, Feldman's Deli, Silverside Deli,
+  Moochie's...).
+
+## Flow 2: Find a restaurant (FIND)
+
+Two ways of asking, on one screen: **recall** ("where was that place?": search by name, even a
+half-remembered one) and **mood** ("what do I feel like?": mood, cuisine, distance). With 100+
+places, search and filters matter from day one (`saved-places.md`).
+
+**Change:** FIND-1 no longer has a "My lists" row. Lists have their own tab now, so the row would
+be a second door to the same place and would push mood and cuisine down the screen. FIND-2 is now
+only for filter results; a list opens as LIST-2.
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **FIND-1 Find** | Types in search ("asa"), or taps a mood chip (Cozy, Quick bite, Date night, Brunch, Sweet tooth), a cuisine, or "Near me" | Find tab; end of onboarding | FIND-2 (filter); FIND-3 (search hit, straight to the place) |
+| 2 | **FIND-2 Results** | Scans matches with distance and the saved note; flips to map; narrows with filter chips (Open now, Under 15 min, Not been yet) | FIND-1 | FIND-3; back → FIND-1 |
+| 3 | **FIND-3 Place** | Sees everything about one place: cuisine, distance, why it was saved ("No reservations; Google waitlist."), where it came from (Notion), lists it's on, past visits. Directions, Add to list, **Log a visit** | FIND-2; FIND-1 search; LIST-2; GB-2 ("Go again"); SH-1 ("Open in app") | **Log a visit → LOG-2** (the second way into logging); Directions **[platform: opens Maps]**; back |
+
+**States that matter**
+
+- FIND-1 **first run, nothing imported** ("Start from scratch"): empty, with two ways forward:
+  "Bring saves in" → ON-2 and "Add a place" (search).
+- FIND-1 **import still running**: progress pill at the top, "64 of 106 in".
+- FIND-2 **no results**: "Nothing Peruvian within 2 miles. Widen to 10?" with one tap to loosen
+  the tightest filter. Never a dead end.
+- FIND-2 **location off**: distance sorting becomes "Turn on location to sort by distance", list
+  falls back to A to Z **[platform: permission prompt]**.
+- FIND-3 **not been yet** vs **been** (shows last visit, rating, top dish) vs **closed or moved**
+  (The Pines: "Temporarily closed, as of Nov 2026", kept, greyed, with a note, not deleted).
+- FIND-3 **several locations** (Holy Taco: Orem and Pleasant Grove): a location switch, nearest
+  first.
+
+## Flow 3: Lists (LIST)
+
+The user's own lists, on their own tab. Most arrive with the import: Instagram collections and
+Notion pages become lists ("Date Night in SLC", 5 places; "Peruvian", 2).
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **LIST-1 My lists** | Scans their lists (name, place count, where it came from: Instagram, Notion, made here). Taps one, or "+ New list" | Lists tab | LIST-2; "+ New list" → name-it sheet (a state of LIST-1, not a screen), then LIST-2 for the new list |
+| 2 | **LIST-2 List detail** | Sees the places on one list: name, cuisine, distance, saved note, been or not. List / map toggle. "Edit" opens a sheet to rename the list or add places (search) | LIST-1 | FIND-3 (tap a place); back → LIST-1 |
+
+Creating, renaming and adding places are sheets over LIST-1 and LIST-2, not screens. They hold one
+field or one search, so a full screen would be overkill. Adding a place to a list from the place
+itself stays on FIND-3 ("Add to list").
+
+**States that matter**
+
+- LIST-1 **no lists yet** (started from scratch, or the import had none): "No lists yet. Make one
+  for date nights, road trips, whatever." with "+ New list".
+- LIST-1 **new-list sheet**: one name field, "Make it" button (pressed, then saving, then done).
+- LIST-2 **empty list** (just made): "Nothing on here yet. Add a place." opens the add sheet.
+- LIST-2 **a closed place on a list**: kept, greyed, marked "Temporarily closed".
+- LIST-2 **one place on several lists**: shows normally on each; FIND-3 lists them all.
+
+## Flow 4: Log a visit (LOG)
+
+Speed beats completeness: the visit is saved the moment there's a rating. Dishes and the note are
+optional and can be added later. The rating is the moment that gets the delight (big tactile
+control, haptic tick per step **[platform]**, a small celebration on save, reduced-motion safe).
+
+**Two ways in, one log screen.** "+ Log" → LOG-1: if location is on, it guesses where you're
+standing and asks you to confirm; if location is off, a search bar opens, you type the name and
+tap the restaurant. Either way you go **straight to LOG-2**. The second way in is the **Log a
+visit** button on a place's page (FIND-3), which opens LOG-2 for that place.
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **LOG-1 Confirm or search** | Location on: "You're at Asa Ramen?" with "Yes, log it" / "Not here" (Not here opens search), plus other saved places nearby (Holy Taco, Carnitas el 7 Machos). Location off: the search bar is open with the keyboard up; type "asa", tap Asa Ramen (saved places first, then "Search everywhere") | + Log tab; GB-1 empty state | LOG-2 for the confirmed or picked place; Cancel → wherever they were |
+| 2 | **LOG-2 Log the visit** | One screen, top to bottom: rate the place (the big control), date (today, tap to change), dishes (each with loved / fine / skip), a note. "Save visit" | LOG-1; FIND-3 "Log a visit"; GB-2 "Edit this visit" | LOG-3 (add a dish); LOG-4 (save); Cancel → asks "Keep this draft?", then back where it started |
+| 3 | **LOG-3 Add a dish** (sheet) | Types a dish ("Gyoza"), taps loved / fine / skip, optional photo **[platform: camera]**. "Add another" or "Done" | LOG-2 | Back to LOG-2 with the dish in the list |
+| 4 | **LOG-4 Logged** | Sees the payoff: "Saved. Future you says thanks." The place's card with its new rating and dish count. "See it in my guidebook" or "Done" | LOG-2 save | GB-2 (this visit); "Done" → back where the log started (FIND-3 in the prototype, now showing the visit) |
+
+**States that matter**
+
+- LOG-1 **location on, guess right** (one tap), **guess wrong** ("Not here" opens search),
+  **location off** (search open from the start), **no match** ("Not in my places" → search all,
+  or "Add it as my own spot").
+- Log screen **Save disabled until there's a rating**; the button says why ("Rate it to save").
+- Log screen **saving**: the button shows it was pressed and is working (spinner in place of the
+  label, fixed width, can't double-tap), then LOG-4.
+- Log screen **draft resumed**: "Picking up where you left off at Asa Ramen" if the app was
+  closed mid-log.
+- Log screen **offline**: saves locally, "Saved on this phone. It'll sync when you're back
+  online."
+- Log screen **a place you've been before**: shows "Last time: 4 of 5, loved the tonkotsu" so
+  this visit adds to the record instead of overwriting it.
+
+### Tap count: via the place page vs direct (the direct flow was chosen)
+
+Counted from the moment the user decides to log, up to the log screen being open:
+
+| Starting point | Via FIND-3 (considered) | **Direct (chosen)** | Difference |
+|---|---|---|---|
+| "+", location on, guess right | 3 taps: +, Yes, Log a visit | **2 taps: +, Yes** | direct saves 1 tap and 1 screen |
+| "+", location off | 3 taps + typing: +, (type), tap result, Log a visit | **2 taps + typing** | direct saves 1 tap and 1 screen |
+| Already on the place page | 1 tap: Log a visit | 1 tap | none |
+
+A rating-only log adds 2 more taps (rate, Save): 4 taps direct from "+", against 5 via FIND-3.
+
+Going via FIND-3 would have given one way into logging and a look at past visits first. The
+builder chose direct (decision B below) because the "just walked out, phone out" moment is the one
+the app promises to make fast. The trade-off to watch: a wrong guess is now caught on LOG-1 and in
+LOG-2's header (the place name is the first line), not on a full place page. If peers log the
+wrong place, add a "Change place" link next to the name on LOG-2 before going back to the detour.
+
+## Flow 5: Guidebook (GB)
+
+The user's own history: every visit, newest first, with what they ate. This is the "I forget the
+details" answer, and the part Beli doesn't do per visit (`insights.md` belief 4, untested).
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **GB-1 Guidebook** | Scrolls visits by month (place, date, rating, dishes as small chips). Sorts or filters: Newest, Top rated, Cuisine. Header line: "7 visits, 16 dishes, 3 cities" | Guidebook tab; LOG-4 | GB-2; empty state "Log your first" → LOG-1 |
+| 2 | **GB-2 Visit** | Reads one visit in full: rating, every dish with its verdict, the note, photos. "Edit this visit", "Go again" (→ the place, where Log a visit starts a new visit) | GB-1; LOG-4 | FIND-3; LOG-2 (edit); back → GB-1 |
+
+"Edit this visit" opens LOG-2 with the visit filled in. A new visit at the same place goes
+through "Go again" → FIND-3 → Log a visit, or "+ Log".
+
+**States that matter**
+
+- GB-1 **empty** (true for everyone right after onboarding, since imports are places to try, not
+  visits): "No visits yet. Your first one goes here." with a button into LOG-1. This is the
+  prototype's natural "before", and the peer sees it fill after the log flow.
+- GB-1 **one visit** (right after the first log): the list isn't a wall yet. Show it warmly, not
+  as a sad short list.
+- GB-2 **visit with only a rating** (no dishes, no note): shows "Add what you ate" as a prompt, not
+  empty headings.
+
+## Extra: Save from Instagram (SH), the biggest open risk
+
+The bar is Instagram's own save: about **2 seconds** from the open post (Beli took 45 s,
+`discovery/usage-notes/beli-2026-10-26.md`). So this is one sheet, over Instagram, with one tap to
+save. It's a single screen in the prototype, shown as a separate entry point on the map.
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **SH-1 Save from a post** (share sheet) | In Instagram, Share → this app. The sheet shows the place it found ("Hide & Seek, Salt Lake City, from @speakeasyhs") with **Save** big and first; "Add to a list" and "Add a note" are optional, below | Instagram share sheet **[platform: needs a native share extension on iPhone; a web app would need a Shortcut or paste box, `import-sources.md`]** | Save → sheet closes, back in Instagram (a quick "Saved" tick); "Open in app" → FIND-3 |
+
+**States that matter**
+
+- SH-1 **found it** (the 2-second path).
+- SH-1 **one post, many places**: "This post has 12 spots" with all ticked, Save all.
+- SH-1 **not sure which place**: two or three candidates to tap, or "Type the name".
+- SH-1 **no place at all** (a pop-up like Uncle Boggy's): "Save it as my own spot" with just a
+  name and note. Beli dead-ends here; we shouldn't.
+- SH-1 **no connection**: "Saved the link. I'll work out the place when you're back online."
+
+## Screen list
+
+**16 screens.** States are drawn as variants of their screen, not counted as screens.
+
+| ID | Name | Flow | Purpose | Key elements |
+|---|---|---|---|---|
+| ON-1 | Welcome | Onboarding | Say what this is in one line and start the import | App name, one-line pitch, "Bring my saves in", "Start from scratch" |
+| ON-2 | Pick sources | Onboarding | Choose where saves live | Source rows with toggles (Instagram, Notion, Google Maps, Spreadsheet), a line on how long each takes, "Pull them in" |
+| ON-3 | Pulling them in | Onboarding | Show progress and let the user leave | Big counter (64 of 106), per-source rows (done / in progress / failed), "Keep going in the background" |
+| ON-4 | A few to check | Onboarding | Confirm only fuzzy matches; end on the payoff | Card: saved text vs matched place, Yes / Pick another / Skip, "3 of 9" counter, summary end state |
+| FIND-1 | Find | Find | Answer "where was it?" and "what do I feel like?" from one screen | Search bar, mood chips, cuisine chips, Near me, recently saved, tab bar (no lists row) |
+| FIND-2 | Results | Find | Scan matches for a filter | Active filter chips, rows (name, cuisine, distance, saved note), list / map toggle, no-results state |
+| FIND-3 | Place | Find | Everything about one place, and the second way into logging | Name, cuisine, distance, why I saved it, source, lists, visits, Directions, Add to list, **Log a visit** |
+| LIST-1 | My lists | Lists | See and open my lists | List rows (name, count, source), "+ New list" (sheet), empty state |
+| LIST-2 | List detail | Lists | The places on one list | Place rows (name, cuisine, distance, saved note, been or not), list / map, Edit (sheet), empty-list state |
+| LOG-1 | Confirm or search | Log | Find the place to log, then go straight to LOG-2 | Location on: "You're at Asa Ramen?", "Yes, log it" / "Not here", nearby saved places. Location off: open search bar, saved-place results, "Search everywhere" |
+| LOG-2 | Log the visit | Log | Capture the visit on one screen | Big rating control, date, dish list with verdicts, "+ Add a dish", note, Save (pressed and saving states) |
+| LOG-3 | Add a dish | Log | Add one dish quickly | Sheet: dish name, loved / fine / skip, optional photo, Add another / Done |
+| LOG-4 | Logged | Log | Reward the save | "Saved. Future you says thanks.", place card with new rating, See it in my guidebook, Done |
+| GB-1 | Guidebook | Guidebook | Look back at every visit | Stats line, sort and filter, visits by month, empty state |
+| GB-2 | Visit | Guidebook | Read one visit in full | Rating, dishes and verdicts, note, photos, Edit this visit, Go again |
+| SH-1 | Save from a post | Share (entry) | Save a place from Instagram as fast as Instagram's own save | Found place, Save (primary), Add to a list, Add a note, many-places and not-sure variants |
+
+## What I cut, and why
+
+- **Sign in / account.** Not needed to test the jobs; adds a screen nobody learns from.
+- **Location permission screen.** Asked in context the first time "Near me" is tapped or "+ Log"
+  wants to guess (system prompt), not as an onboarding step.
+- **Connect-account screens per source** (Instagram data download, Notion sign-in). Built-in data
+  in the prototype; ON-3 stands in for them. Real versions depend on what each export contains
+  (still unverified).
+- **Create, rename and add-to-list as screens.** They're sheets on LIST-1 and LIST-2.
+- **Map as its own screen.** A toggle on FIND-2 and LIST-2.
+- **Photo capture flow.** One optional photo button on LOG-3.
+- **The three-step log (option B: LOG-B1 rate, LOG-B2 dishes, LOG-B3 note).** Built as a
+  clickable option, not chosen (decision C). Kept on the Figma "Archive" page, not deleted.
+- **Edit visit as its own screen.** Reuses the log screen.
+- **Dish browsing** ("best dishes I've had"), stats screen, Beli-style rank-by-comparison,
+  anything social. Good ideas for later, not this test.
+- **Duplicate and closed-place management screens.** Handled as states on ON-4, FIND-3 and LIST-2.
+- **Settings.**
+
+## Decisions
+
+**A. Tab bar: decided by the builder, 2026-11-27.** Four tabs: Find | Lists | + Log | Guidebook.
+Lists get their own tab so a person's own lists are easy to reach and organized. *Was the other
+option:* three tabs with lists inside Find. Consequence: FIND-1 drops its "My lists" row.
+
+**B. Way into logging: decided by the builder, 2026-11-27 (direct).** "+" confirms or searches
+for the place (LOG-1) and goes **straight to LOG-2**: 2 taps from "+" to the log screen. The
+place page's "Log a visit" button stays as the second way in. *Rejected:* "+" landing on FIND-3
+first and logging only from its button (3 taps, one extra screen; tap table above). An earlier
+revision the same day drew that version before the builder settled on direct.
+
+**C. One log screen vs three steps: decided by the builder, 2026-11-27 (one screen).** LOG-2 holds
+rating, dishes and note together, and the visit saves the moment there's a rating; dishes come in
+through the LOG-3 sheet. *Rejected:* three steps (rate → dishes → note), which gave each idea its
+own screen and its own small reward but cost two extra "Next" taps on a full log. Both were built
+as clickable wireframes; option B is kept on the Figma "Archive" page.
+
+Also open, not mine to settle (spec work): where moods come from. FIND-1 shows mood chips, but
+imported places don't carry a mood yet. They'd need tagging (by hand, from the notes, or by AI at
+import). The wireframe assumes they're there.
+
+## Suggested peer test (about 10 minutes)
+
+1. "You've got restaurants saved all over the place. Get them into the app." (ON-1 → ON-4)
+2. "You can't remember the name of the ramen place you saved. Find it." (FIND-1 search → FIND-3)
+3. "It's Friday, you want somewhere cozy for a date. Find one." (FIND-1 mood → FIND-2 → FIND-3,
+   or Lists → Date Night in SLC → LIST-2 → FIND-3; watch which they pick)
+4. "You just ate at Asa Ramen. Log it: you loved the tonkotsu, the gyoza were fine." (+ Log →
+   LOG-1 → LOG-2 → LOG-3 → LOG-2 → LOG-4)
+5. "Next month: what did you have at Asa Ramen?" (GB-1 → GB-2)
+6. "You see a post about Hide & Seek on Instagram. Save it." (SH-1)
