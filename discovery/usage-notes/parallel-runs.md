@@ -114,6 +114,7 @@ pages set up with the first real `use_figma` write at 14:41).
 | 1 | ui-designer | `design/mockups/sprint-3/flow-map.md` + Figma flow map | no (no Bash) | 14:43 | 14:48 | 5 min (300 s) | done |
 | 2 | ui-designer (resumed) | Builder's 3 decisions: Lists tab, log via place page, clickable log A/B on Wireframes page | no (no Bash) | 17:50 | 17:57 | 7½ min (449 s) | done |
 | 3 | ui-designer (resumed) | Builder picked log A + "+" straight to log: redraw Log lane, archive B, add clickable "+" entry | no (no Bash) | 18:15 | 18:18 | 3¼ min (194 s) | done |
+| 4 | ui-designer (resumed) | Wireframe the other 14 screens + 6 state frames, wired, 4 starting points; moods guessed (builder decision) | no (no Bash) | 18:20 | 19:12 | 52 min (3130 s), ~28 min of it Figma timeouts | done |
 
 **Guardrails:** ownership hook blocks 0; the only repo file it wrote was `design/mockups/sprint-3/flow-map.md`
 (its row). In Figma it touched only the "Flow map" page, as asked (cockpit checked the page).
@@ -130,6 +131,15 @@ box text is editable through properties.
 **Wave 2 surprise:** one Figma error, `Error: in set_flowStartingPoints: Found duplicate input
 nodeIds`. Figma adds a "Flow 1" starting point on its own when a frame gets its first tap link;
 the agent replaced it on retry. Worth knowing for every prototype wiring task.
+
+**Wave 4 surprise:** Figma's server stalled twice: `MCP server "plugin:figma:figma" tool
+"get_screenshot" sent no response or progress for 582s; aborting.` and `... tool "use_figma"
+sent no response or progress for 1101s; aborting.` The use_figma write had landed anyway (a
+read confirmed it), so a timeout is not proof a write failed: read before retrying. No
+rate-limit errors. The cockpit's own screenshot after hand-back also stalled (>3 min). Figma
+auto-added "Flow 1" to "Flow 6" starting points; the agent replaced them with four named ones.
+Prototype taps for the tab bar were wired once on the tab-bar component, so every screen picks
+them up.
 
 **Builder's hands-on time:** three short rounds of decisions between waves (tabs, logging
 entry, A vs B), clicking both log options in Present mode. Resuming the same agent kept its
