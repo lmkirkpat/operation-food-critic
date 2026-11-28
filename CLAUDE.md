@@ -49,18 +49,18 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
     list, `decisions/002`). Partly met: Beli Task 0 recorded; the rest waits until after Sprint 3,
     which is MSB 341 Sprint 6 (`sprints/sprint-2-review.md`).
   - 2026-11-27: Figma connector set up (`decisions/002`): official plugin signed in, Full seat,
-    write tools on ui-designer, read-only ones on design-reviewer. No real write tested yet.
+    write tools on ui-designer, read-only ones on design-reviewer. Same day: Sprint 3 Figma file
+    made (`ErSgLV2wOBzkWg3BxV3HuG`), and ui-designer as a subagent drew the flow map (16 screens,
+    4 tabs, `design/mockups/sprint-3/flow-map.md`) and a clickable "Log a visit" path. Decided:
+    one log screen, "+" goes straight to it (parallel-runs Run 2).
 - **Next steps:**
-  1. Finish checking the Figma connector (`decisions/002` "Still to check"): create the Sprint 3
-     file with a real `use_figma` write, and confirm ui-designer, running as a subagent, actually
-     gets the Figma tools.
-  2. Flow map and screen list for the four Sprint 3 flows (onboarding, find a restaurant,
-     log/rate, guidebook history), then mobile wireframes in Figma (ui-designer, you editing).
+  1. Mobile wireframes in Figma for the rest of the 16 screens on the flow map (ui-designer,
+     you editing). Open spec question: where mood tags come from.
      Wireframes come before the feature list this sprint, on purpose.
-  3. Wire it into a clickable Figma prototype and submit it for MSB 341 peer testing. Record
+  2. Wire it into a clickable Figma prototype and submit it for MSB 341 peer testing. Record
      the partner's feedback in `design/usability-tests/` with the prototype link.
-  4. One revision round on the prototype from that feedback.
-  5. After Sprint 3 (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up,
+  3. One revision round on the prototype from that feedback.
+  4. After Sprint 3 (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up,
      the feature list in `specs/`, then the stack spike and decision (now `decisions/003`).
      Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
      sections, and `ownership.json` › `addOnly`.

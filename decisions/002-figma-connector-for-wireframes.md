@@ -62,8 +62,12 @@ receive the plugin's MCP tools; rate limits on a student seat during a full wire
 - **Subagents can't see the tools:** if ui-designer reports the `mcp__plugin_figma_figma__*`
   tools are missing, then run the Figma writes from the cockpit and keep ui-designer on flows
   and screen lists.
+  *2026-11-27 (Run 2, `parallel-runs.md`):* ui-designer had the tools and drew the flow map
+  (node `3:2`) in 3 Figma calls, no errors. The cockpit's own first write (pages) also worked.
+  Points to keeping the decision.
 - **Rate limits bite:** if a wireframe pass hits Figma MCP rate limits more than once, then batch
   frames into fewer, larger `use_figma` calls, or move the rest of the drawing to the builder.
+  *2026-11-27 (Run 2):* no rate limits across ~6 calls. A full wireframe pass is the real test.
 - **Agent frames cost more to fix than to draw:** if the builder spends longer fixing an agent's
   frames than drawing them would take (timed, per screen), then use agents for flow maps and
   copy only.

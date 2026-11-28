@@ -96,3 +96,44 @@ Neither could report time (no clock), as expected.
 no collisions. The limit is evidence strength: all Hunch until the builder runs the Beli script
 and opens real exports.
 
+
+---
+
+### Run 2: first Figma run, Sprint 3 flow map (2026-11-27)
+
+**Goal:** the flow map and screen list for the four Sprint 3 flows, drawn on the Figma "Flow
+map" page. Also tests `decisions/002`: does ui-designer, as a subagent, get the Figma tools?
+
+**Numbers handed out:** none. Figma file `ErSgLV2wOBzkWg3BxV3HuG` (created by the cockpit,
+pages set up with the first real `use_figma` write at 14:41).
+
+**Waves:**
+
+| Wave | Agent | Task | Worktree? | Start | Hand-back | Wall-clock | Outcome |
+|---|---|---|---|---|---|---|---|
+| 1 | ui-designer | `design/mockups/sprint-3/flow-map.md` + Figma flow map | no (no Bash) | 14:43 | 14:48 | 5 min (300 s) | done |
+| 2 | ui-designer (resumed) | Builder's 3 decisions: Lists tab, log via place page, clickable log A/B on Wireframes page | no (no Bash) | 17:50 | 17:57 | 7½ min (449 s) | done |
+| 3 | ui-designer (resumed) | Builder picked log A + "+" straight to log: redraw Log lane, archive B, add clickable "+" entry | no (no Bash) | 18:15 | 18:18 | 3¼ min (194 s) | done |
+
+**Guardrails:** ownership hook blocks 0; the only repo file it wrote was `design/mockups/sprint-3/flow-map.md`
+(its row). In Figma it touched only the "Flow map" page, as asked (cockpit checked the page).
+
+**Quality:** 14 screens plus states, with a cut list and three least-sure decisions (tab bar,
+where logging starts, one log screen vs three). Cockpit screenshot of node `3:2`: no clipped
+text or overlaps. Not yet reviewed by design-reviewer or the builder.
+
+**What broke or surprised:** nothing. The subagent got the `mcp__plugin_figma_figma__*` tools
+from its `tools:` line, and all three of its Figma calls (read, build, screenshot) worked first
+time, with no rate limits. It built two small local components (`Flow/Screen`, `Flow/Link`) so
+box text is editable through properties.
+
+**Wave 2 surprise:** one Figma error, `Error: in set_flowStartingPoints: Found duplicate input
+nodeIds`. Figma adds a "Flow 1" starting point on its own when a frame gets its first tap link;
+the agent replaced it on retry. Worth knowing for every prototype wiring task.
+
+**Builder's hands-on time:** three short rounds of decisions between waves (tabs, logging
+entry, A vs B), clicking both log options in Present mode. Resuming the same agent kept its
+context, so each round's brief was a few lines.
+
+**Verdict:** settles `decisions/002`'s open checks. Five minutes of wall-clock for a flow map
+that would take an hour or more by hand; the open question is how much editing it needs.
