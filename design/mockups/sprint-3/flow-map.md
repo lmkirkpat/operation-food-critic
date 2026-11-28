@@ -1,12 +1,12 @@
 # Sprint 3 flow map and screen list
 
 Written 2026-11-27 by ui-designer, for the Sprint 3 wireframe prototype (`sprints/sprint-3-plan.md`).
-Revised the same day after the builder decided the tab bar, the way into logging and the log
-screen (see "Decisions").
+Revised the same day after the builder decided the tab bar, the way into logging, the log screen
+and how moods work (see "Decisions").
 
 The same map is drawn in Figma on the "Flow map" page (file `ErSgLV2wOBzkWg3BxV3HuG`, node `3:2`).
-The log flow is clickable on the "Wireframes" page, section "Log a visit": flows "Log from +" and
-"Log from a place". The three-step option that wasn't chosen is kept on the "Archive" page.
+All 16 screens are wireframed and clickable on the "Wireframes" page (see "Wireframes in Figma"
+at the bottom). The three-step log option that wasn't chosen is kept on the "Archive" page.
 
 Phone first, platform still undecided (`decisions/003`, not yet made). Anything that depends on
 the platform is marked **[platform]**.
@@ -43,15 +43,15 @@ questions as possible, and to only ask the user about entries the app isn't sure
 | 1 | **ON-1 Welcome** | Reads one line of pitch, taps "Bring my saves in" | First launch | ON-2; "Start from scratch" → FIND-1 (empty) |
 | 2 | **ON-2 Pick sources** | Ticks where saves live: Instagram, Notion, Google Maps, a spreadsheet (CSV). Taps "Pull them in" | ON-1 | ON-3; back → ON-1 |
 | 3 | **ON-3 Pulling them in** | Watches places land, counter climbing. Can leave it running | ON-2 | Auto → ON-4 when done; "Keep going in the background" → FIND-1 with a progress pill |
-| 4 | **ON-4 A few to check** | Confirms only the fuzzy matches, one card at a time: saved as "que lo que dominican food", is it **KeLoKe Dominican Restaurant**? Yes / Pick another / Skip. Ends on a summary: "106 places in. Future you says thanks." | ON-3 | "Take me to my places" → FIND-1; "Check later" → FIND-1 with a badge |
+| 4 | **ON-4 A few to check** | Confirms only the fuzzy matches, one card at a time: saved as "que lo que dominican food", is it **KeLoKe Dominican Restaurant**? Yes / Pick another / Skip. Ends on a summary: "106 places in. Future you says thanks.", which also says "We guessed moods for your places. Fix them any time." | ON-3 | "Take me to my places" → FIND-1; "Check later" → FIND-1 with a badge |
 
 Imported Instagram collections and Notion lists ("Date Night in SLC") become lists on the Lists
 tab (LIST-1) as part of the import. No extra step.
 
 **States that matter for the wireframe**
 
-- ON-3 **partway**: "64 of 106 in. Still digging through Instagram." Per-source rows: Notion done
-  (18), Instagram 46 of 90, Google Maps done (1).
+- ON-3 **partway** (drawn): "64 of 106 in. Still digging through Instagram." Per-source rows:
+  Notion done (18), Instagram 45 of 90, Google Maps done (1).
 - ON-3 **can't connect**: one source fails ("Instagram's not answering. Try again, or skip it for
   now."), the others carry on. A failed source never blocks the rest.
 - ON-3 **export is slow**: Instagram and Notion exports can take hours to days
@@ -74,17 +74,22 @@ only for filter results; a list opens as LIST-2.
 
 | Step | Screen | What the user does | Ways in | Ways out |
 |---|---|---|---|---|
-| 1 | **FIND-1 Find** | Types in search ("asa"), or taps a mood chip (Cozy, Quick bite, Date night, Brunch, Sweet tooth), a cuisine, or "Near me" | Find tab; end of onboarding | FIND-2 (filter); FIND-3 (search hit, straight to the place) |
+| 1 | **FIND-1 Find** | Types in search ("ramen"), or taps a mood (Cozy, Quick bite, Date night, Late night, Brunch, Sweet tooth), a cuisine, or "Near me". Moods filter on the tags the app guessed for each place (decision D); a one-line note says they're guesses | Find tab; end of onboarding | FIND-2 (filter); FIND-3 (search hit, straight to the place) |
 | 2 | **FIND-2 Results** | Scans matches with distance and the saved note; flips to map; narrows with filter chips (Open now, Under 15 min, Not been yet) | FIND-1 | FIND-3; back → FIND-1 |
-| 3 | **FIND-3 Place** | Sees everything about one place: cuisine, distance, why it was saved ("No reservations; Google waitlist."), where it came from (Notion), lists it's on, past visits. Directions, Add to list, **Log a visit** | FIND-2; FIND-1 search; LIST-2; GB-2 ("Go again"); SH-1 ("Open in app") | **Log a visit → LOG-2** (the second way into logging); Directions **[platform: opens Maps]**; back |
+| 3 | **FIND-3 Place** | Sees everything about one place: cuisine, distance, why it was saved ("No reservations; Google waitlist."), where it came from (Notion), lists it's on, past visits. **Moods** (Cozy, Quick bite, Late night), marked as guessed with a sparkle icon and a dashed outline until the user keeps or changes them; "Edit moods" opens a sheet. Directions, Add to list, **Log a visit** | FIND-2; FIND-1 search; LIST-2; GB-2 ("Go again"); SH-1 ("Open in app") | **Log a visit → LOG-2** (the second way into logging); Directions **[platform: opens Maps]**; back |
 
 **States that matter**
 
 - FIND-1 **first run, nothing imported** ("Start from scratch"): empty, with two ways forward:
   "Bring saves in" → ON-2 and "Add a place" (search).
 - FIND-1 **import still running**: progress pill at the top, "64 of 106 in".
-- FIND-2 **no results**: "Nothing Peruvian within 2 miles. Widen to 10?" with one tap to loosen
-  the tightest filter. Never a dead end.
+- FIND-1 **searching** (drawn): "ramen" typed, Asa Ramen as the one match, "Search everywhere".
+- FIND-2 **no results** (drawn): "Nothing Peruvian within 2 miles. Your 2 saved Peruvian spots
+  are in Colorado: The Red Llama (Lone Tree) and Rosario's Peruvian Restaurant (Longmont).
+  Planning a trip?" with "Show them anyway" and "Clear filters". Never a dead end.
+- FIND-3 **Edit moods sheet** (drawn): the place's moods at the top (kept ones solid, a remaining
+  guess still dashed with its sparkle), more moods to add, "+ Make your own mood", Done. Editing a
+  mood confirms it, and confirmed moods lose the guessed mark.
 - FIND-2 **location off**: distance sorting becomes "Turn on location to sort by distance", list
   falls back to A to Z **[platform: permission prompt]**.
 - FIND-3 **not been yet** vs **been** (shows last visit, rating, top dish) vs **closed or moved**
@@ -181,7 +186,7 @@ through "Go again" → FIND-3 → Log a visit, or "+ Log".
 
 **States that matter**
 
-- GB-1 **empty** (true for everyone right after onboarding, since imports are places to try, not
+- GB-1 **empty** (drawn; true for everyone right after onboarding, since imports are places to try, not
   visits): "No visits yet. Your first one goes here." with a button into LOG-1. This is the
   prototype's natural "before", and the peer sees it fill after the log flow.
 - GB-1 **one visit** (right after the first log): the list isn't a wall yet. Show it warmly, not
@@ -218,9 +223,9 @@ save. It's a single screen in the prototype, shown as a separate entry point on 
 | ON-2 | Pick sources | Onboarding | Choose where saves live | Source rows with toggles (Instagram, Notion, Google Maps, Spreadsheet), a line on how long each takes, "Pull them in" |
 | ON-3 | Pulling them in | Onboarding | Show progress and let the user leave | Big counter (64 of 106), per-source rows (done / in progress / failed), "Keep going in the background" |
 | ON-4 | A few to check | Onboarding | Confirm only fuzzy matches; end on the payoff | Card: saved text vs matched place, Yes / Pick another / Skip, "3 of 9" counter, summary end state |
-| FIND-1 | Find | Find | Answer "where was it?" and "what do I feel like?" from one screen | Search bar, mood chips, cuisine chips, Near me, recently saved, tab bar (no lists row) |
+| FIND-1 | Find | Find | Answer "where was it?" and "what do I feel like?" from one screen | Search bar, mood filters (on guessed tags) with a "guessed" note, cuisine chips, Near me, recently saved, tab bar (no lists row) |
 | FIND-2 | Results | Find | Scan matches for a filter | Active filter chips, rows (name, cuisine, distance, saved note), list / map toggle, no-results state |
-| FIND-3 | Place | Find | Everything about one place, and the second way into logging | Name, cuisine, distance, why I saved it, source, lists, visits, Directions, Add to list, **Log a visit** |
+| FIND-3 | Place | Find | Everything about one place, and the second way into logging | Name, cuisine, distance, mood chips (guessed: sparkle icon and dashed outline) with "Edit moods" (sheet), why I saved it, source, lists, visits, Directions, Add to list, **Log a visit** |
 | LIST-1 | My lists | Lists | See and open my lists | List rows (name, count, source), "+ New list" (sheet), empty state |
 | LIST-2 | List detail | Lists | The places on one list | Place rows (name, cuisine, distance, saved note, been or not), list / map, Edit (sheet), empty-list state |
 | LOG-1 | Confirm or search | Log | Find the place to log, then go straight to LOG-2 | Location on: "You're at Asa Ramen?", "Yes, log it" / "Not here", nearby saved places. Location off: open search bar, saved-place results, "Search everywhere" |
@@ -268,9 +273,16 @@ through the LOG-3 sheet. *Rejected:* three steps (rate → dishes → note), whi
 own screen and its own small reward but cost two extra "Next" taps on a full log. Both were built
 as clickable wireframes; option B is kept on the Figma "Archive" page.
 
-Also open, not mine to settle (spec work): where moods come from. FIND-1 shows mood chips, but
-imported places don't carry a mood yet. They'd need tagging (by hand, from the notes, or by AI at
-import). The wireframe assumes they're there.
+**D. Where moods come from: decided by the builder, 2026-11-27 (guessed by the app, editable).**
+The app guesses each place's moods ("Cozy", "Quick bite", "Date night", "Late night"...) from the
+cuisine, the saved note and the source post, at import and on every new save. Guessed moods are
+marked as guesses, with a sparkle icon and a dashed outline, not color alone, until the user
+keeps or changes them. On FIND-3, "Edit moods" opens a sheet to add or remove them. FIND-1's mood
+filters use these tags. ON-4's summary says it in one line: "We guessed moods for your places.
+Fix them any time." *Rejected:* the user tags every place (too slow for 106 places), and no moods
+for now (loses "what do I feel like?", one of the two moments the app has to make fast). Not
+settled here (spec work): how the guess is made, and if it uses AI, its eval set
+(`/eval-set`).
 
 ## Suggested peer test (about 10 minutes)
 
@@ -281,4 +293,42 @@ import). The wireframe assumes they're there.
 4. "You just ate at Asa Ramen. Log it: you loved the tonkotsu, the gyoza were fine." (+ Log →
    LOG-1 → LOG-2 → LOG-3 → LOG-2 → LOG-4)
 5. "Next month: what did you have at Asa Ramen?" (GB-1 → GB-2)
-6. "You see a post about Hide & Seek on Instagram. Save it." (SH-1)
+6. "You see a post about Hide & Seek on Instagram. Save it." (SH-1, from the "Save from
+   Instagram" starting point)
+
+## Wireframes in Figma
+
+Low-fi greyscale, iPhone size (393×852), one section per flow-map lane on the "Wireframes" page.
+Every frame has a caption above it saying what to tap.
+
+| Section | Frames |
+|---|---|
+| Log a visit | LOG-1 (location on), LOG-1 (location off), FIND-3 second way in, LOG-2, LOG-3 sheet, LOG-2 with a second dish, LOG-4, FIND-3 after the visit |
+| Onboarding | ON-1, ON-2, ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary |
+| Find | FIND-1, FIND-1 searching "ramen", FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 with guessed moods, FIND-3 Edit moods sheet |
+| Lists | LIST-1, LIST-2 (Date Night in SLC) |
+| Guidebook | GB-1, GB-1 empty, GB-2 |
+| Save from Instagram | Instagram post (placeholder), SH-1 share sheet, back in Instagram with the "Saved" toast |
+
+**Starting points (Present mode):**
+
+- **Full app:** starts at ON-1, goes through onboarding to FIND-1, then anywhere through the tab bar.
+- **Log from +:** LOG-1 (location on) → LOG-2 → LOG-4.
+- **Log from a place:** FIND-3 → LOG-2 → LOG-4.
+- **Save from Instagram:** the Instagram post → SH-1 → back in Instagram.
+
+**Prototype shortcuts, so a peer isn't surprised:**
+
+- There's one place page (Asa Ramen), so every place row opens it, including Date Night places
+  and Cozy results other than Asa Ramen.
+- ON-3 advances when you tap anywhere; the real screen counts up by itself.
+- Only one list (Date Night in SLC) and one visit (Asa Ramen) open. The other list and visit rows
+  aren't wired.
+- Not wired: the New list and Edit list sheets, "Show them anyway", "Pick another", "Open in app"
+  on SH-1, and the sort chips on GB-1.
+- The log path ends on the Log section's FIND-3 (after the visit), which doesn't show moods. The
+  Find section's FIND-3 does.
+
+**Content:** restaurant names, locations and saved notes come from `discovery/saved-places.md`.
+Invented for the wireframes: the dishes (tonkotsu ramen, gyoza, al pastor tacos, Italian sub,
+cannoli), the visit dates and ratings, the distances (measured from Orem), and the guessed moods.
