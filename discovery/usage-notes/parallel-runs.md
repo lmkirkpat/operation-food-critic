@@ -170,6 +170,7 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 | 3 (parallel) | map agent (resumed) | Map controls: mood chips filter pins, List/Map per mood, zoom in/out, Park City, recenter, Open now / Not been yet. Wires instances only; avatar on map tops comes from the round 3 agent | no | 13:16 | 13:27 | 10½ min (622 s) | done |
 | 4 | round 1-3 agent (resumed) | Editable dishes on the live log and Edit this visit (rename, change or clear verdict, remove); no default verdict anywhere | no | 13:33 | 13:38 | 4½ min (279 s) | done |
 | 5 | round 1-4 agent (resumed) | Dish verdict chips reordered to Skip it · Fine · Loved; bindings read back | no | 13:43 | 13:44 | 45 s | done |
+| 6 | round 1-5 agent (resumed) | Bug from the builder's click-through: "Add a photo" closed the dish sheet (taps fall through to the backdrop). No-op click on every sheet panel | no | 13:45 | 13:46 | 34 s | done (20 sheets; no-op = set unused `proto/noop` var) |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
