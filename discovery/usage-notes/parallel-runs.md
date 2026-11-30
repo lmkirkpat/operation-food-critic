@@ -152,3 +152,36 @@ context, so each round's brief was a few lines.
 
 **Verdict:** settles `decisions/002`'s open checks. Five minutes of wall-clock for a flow map
 that would take an hour or more by hand; the open question is how much editing it needs.
+
+## Run 3: close the Sprint 3 wireframe gaps (2026-11-30)
+
+**Goal:** a place page for every restaurant in the prototype (data from `saved-places.csv` only),
+every list filled, every visit opened, the unwired sheets and buttons linked, and moods on the
+post-log place page. One ui-designer subagent works in Figma; no worktree (it has no Bash).
+
+| Wave | Agent | Task | Worktree | Start | End | Wall-clock | Result |
+|---|---|---|---|---|---|---|---|
+| 1 | ui-designer (fresh) | Close the gaps in the flow map's "Prototype shortcuts" list, plus a mid-run scope addition (fake typing, live log, make and edit lists, full-width tap areas, Guidebook filters) | no (no Bash) | 11:52 | 12:28 | 36 min (2185 s) | done |
+| 1b | same agent (resumed) | Move the Parts frame off the Log section (cockpit caught the overlap in a screenshot) | no | 12:30 | 12:30 | 13 s | done |
+
+`caffeinate -i` is running for the length of the run (Run 2's lesson).
+
+**Result:** 24 place pages from one `WF/Place page` component, a LIST-2 for each of 6 lists,
+3 visit pages, every listed gap wired, and the log, search and lists running on prototype
+variables. 50 tool calls, about 335k subagent tokens. The only repo file it edited was
+`flow-map.md`.
+
+**What broke or surprised:**
+- **Scope added mid-run with SendMessage.** The agent picked it up at its next tool round and
+  folded it in. It replaced its own 18 per-place log screens with one variable-driven log
+  screen, which was a better design than the brief asked for.
+- **Couldn't reproduce "only the centre of the bar works."** The agent found the links already
+  on full-width bars. It fixed the likely causes: bars with no fill (invisible hit areas added)
+  and rows with no link. The builder needs to re-check this on the device where they saw it.
+- **The cockpit's check caught a canvas overlap the agent's own screenshots missed:** the new
+  2400×2000 white Parts frame sat on top of the Log section's L1 footer. The frame looked fine
+  on its own; only the section screenshot showed it. Lesson: screenshot each section, not just
+  the frames inside it, after an agent adds top-level frames.
+- No Figma timeouts this run (`caffeinate -i` running, lid open).
+
+**Not yet verified:** nobody has clicked through it in Present mode yet.
