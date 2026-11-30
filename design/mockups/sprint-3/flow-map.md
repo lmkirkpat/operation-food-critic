@@ -439,6 +439,8 @@ content (all/cozy)` (the pins and their links live in these).
 
 **Starting points (Present mode):**
 
+Prototype link (submitted for MSB 341 peer-test pairing, 2026-11-30): https://www.figma.com/proto/ErSgLV2wOBzkWg3BxV3HuG/?node-id=15-38&starting-point-node-id=15%3A38
+
 - **Full app:** starts at ON-1, goes through onboarding to FIND-1, then anywhere through the tab bar.
 - **Log from +:** LOG-1 (location on) → LOG-2 → LOG-4.
 - **Log from a place:** FIND-3 → LOG-2 → LOG-4.
