@@ -165,6 +165,8 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 | 1b | same agent (resumed) | Move the Parts frame off the Log section (cockpit caught the overlap in a screenshot) | no | 12:30 | 12:30 | 13 s | done |
 | 2 | same agent (resumed) | Round 2: search on LOG-1 + log an unsaved place, more import sources on onboarding, demo log appears in the Guidebook, multi-select cuisine filter | no | 12:41 | 12:48 | 7 min (403 s) | done |
 | 2 (parallel) | ui-designer (fresh) | Map view on the Find tab: List/Map toggle, pins, preview cards. Find section only; no repo edits (flow-map.md owned by the other agent this round) | no | 12:43 | 12:54 | 11 min (646 s) | done |
+| 3 | round 1-2 agent (resumed) | Settings / profile screen, then (queued mid-run) ON-2 switches without overlaid text and cuisine sheet without checkboxes: avatar on Find and Guidebook tops, PROFILE-1, source sheets, preferences, moods, data, about | no | 13:13 | 13:18 | 5½ min (325 s) | done |
+| 3 (parallel) | map agent (resumed) | Map controls: mood chips filter pins, List/Map per mood, zoom in/out, Park City, recenter, Open now / Not been yet. Wires instances only; avatar on map tops comes from the round 3 agent | no | 13:16 | 13:27 | 10½ min (622 s) | done |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
@@ -197,3 +199,13 @@ section), no Figma timeouts. The map agent added 21 pins, 26 preview frames and 
 frame in about 11 minutes. Lesson: one Figma file can take two agents at once if each owns
 whole sections and shared parts (tab bar, variables, components) stay with one of them.
 Nobody has clicked through either round in Present mode yet.
+
+**Round 3 (13:13 to 13:27):** the two agents ran in parallel again, this time with one shared
+edit: the round 3 agent added the "Me" button to the map agent's two map-top components (and
+narrowed their search bar by 46 px), while the map agent was wiring those same tops. The map
+agent was told to wire the instances only and to copy the tops after the avatar landed. It did,
+and all 17 new tops have the button. Its one change to an original top was a prototype setting
+(the chip row scrolls sideways), which it flagged for approval. Queuing two UI fixes to a busy
+agent with SendMessage worked again: it finished the profile screen, then did the fixes in the
+same hand-back. Cockpit screenshots of both map tops and every new section: no overlaps. The map
+agent's round added about 75 frames in 10½ minutes.
