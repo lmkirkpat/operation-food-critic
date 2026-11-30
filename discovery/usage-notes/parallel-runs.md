@@ -140,7 +140,8 @@ sent no response or progress for 1101s; aborting.` The use_figma write had lande
 read confirmed it), so a timeout is not proof a write failed: read before retrying. No
 rate-limit errors. The cockpit's own screenshot after hand-back also stalled (533 s), started
 in a brief wake at 19:13 that ended at 19:13:08. Lesson: keep the Mac awake during a long
-agent run (lid open, or `caffeinate -i`), and don't blame the server until the power log is
+agent run with the lid open (`caffeinate -i` only blocks idle sleep; closing a MacBook lid
+still sleeps it, except in clamshell mode with power and an external display), and don't blame the server until the power log is
 checked. Figma
 auto-added "Flow 1" to "Flow 6" starting points; the agent replaced them with four named ones.
 Prototype taps for the tab bar were wired once on the tab-bar component, so every screen picks
