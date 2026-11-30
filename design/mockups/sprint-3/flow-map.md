@@ -371,7 +371,12 @@ content (all/cozy)` (the pins and their links live in these).
   believable dishes, a note and where to return. Rating dots fill on tap and the label updates
   ("4 of 5 · Really good"). Save stays off ("Rate it to save") until there's a rating. Mood
   chips toggle Guessed → Kept → Off. "+ Add a dish" opens the LOG-3 sheet: tap the name to type
-  it, pick Loved / Fine / Skip, Done, and the dish shows on LOG-2. The note fills in when tapped.
+  it, optionally pick Loved / Fine / Skip (tap the picked one again to clear it), Done, and the
+  dish shows on LOG-2. There's no default verdict: a dish with none shows just its name on LOG-2,
+  the GB-1 "Today" row and GB-2. Tap a dish on LOG-2 to edit it: the sheet opens as "Edit dish"
+  with the name and verdict filled in; change the verdict, tap the name to retype it (it clears,
+  then types again), or "Remove dish" (the row goes and the "+ Add a dish" slot comes back). The
+  dish count and the add-dish slot are recomputed on every Done and Remove. The note fills in when tapped.
   LOG-4 shows the place, rating and dish count. "Done" returns to the place page it started
   from (Asa Ramen goes to the "been" page; logs started from "+" go to Find).
 - **Lists.** Each list's name, places and count are variables. Edit list: tap the name to
@@ -456,7 +461,17 @@ content (all/cozy)` (the pins and their links live in these).
 - ON-2's switches don't change ON-3, which always shows Notion, Instagram and Google Maps.
 - "Paste a link" wasn't added to ON-2: it isn't an on/off source, so it would belong on its own
   screen or in the Save from Instagram flow.
-- Each log offers two dish slots; after two, "+ Add a dish" disappears.
+- Each log offers two dish slots; after two, "+ Add a dish" disappears (remove one to get it
+  back). Each slot has one fixed name per place, so "retyping" types the same name again.
+- Edits in the dish sheet apply as you tap, so closing it by tapping the backdrop keeps them; there's
+  no Cancel.
+- "Edit this visit" opens the live log filled in for every visit. For the visit you just logged,
+  saving again updates its "Today" row and GB-2. For the three drawn visits (Asa Ramen Nov 27,
+  Holy Taco, Caputo's), the edit works on the log screen, but saving creates a new "Today" visit;
+  their drawn GB-1 rows and GB-2 pages don't change.
+- Prototype conditionals in Figma only keep if/else, so every multi-way choice (typing steps,
+  LOG-4 "Done", list counts, cuisine filters, Save) is a run of single "if" checks. Worth knowing
+  before editing those taps by hand.
 - Edit moods sheets show the place's moods all still guessed; tapping chips inside them doesn't
   change anything (the toggles are live on LOG-2 only).
 - LIST-1's "5 lists" line doesn't count up when you make a new list.
