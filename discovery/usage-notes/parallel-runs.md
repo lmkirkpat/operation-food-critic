@@ -172,6 +172,7 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 | 5 | round 1-4 agent (resumed) | Dish verdict chips reordered to Skip it · Fine · Loved; bindings read back | no | 13:43 | 13:44 | 45 s | done |
 | 6 | round 1-5 agent (resumed) | Bug from the builder's click-through: "Add a photo" closed the dish sheet (taps fall through to the backdrop). No-op click on every sheet panel | no | 13:45 | 13:46 | 34 s | done (20 sheets; no-op = set unused `proto/noop` var) |
 | 7 | map agent (resumed) | Find filters: Open now + Not been yet combine; cuisine and distance on the list page; Mood ▾ / Cuisine ▾ dropdown chips on map and list. Suggested a variable-driven rebuild replacing the per-state frames | no | 14:14 | 14:25 | 11 min (incl. a follow-up: filter sheets to filled rows, Find gap closed) | done |
+| 7b | map agent (resumed) | Bug from the builder's click-through: map chips clipped at the bottom (chip bar fixed 33 px with clip on, chips 34 px + border). 8 px padding, hug height, clip off, on both tops | no | 14:29 | 14:29 | 41 s | done |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
