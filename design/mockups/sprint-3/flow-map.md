@@ -74,8 +74,8 @@ only for filter results; a list opens as LIST-2.
 
 | Step | Screen | What the user does | Ways in | Ways out |
 |---|---|---|---|---|
-| 1 | **FIND-1 Find** | Types in search ("ramen"), or taps a mood (Cozy, Quick bite, Date night, Late night, Brunch, Sweet tooth), a cuisine, or "Near me". Moods filter on the tags the app guessed for each place (decision D); a one-line note says they're guesses | Find tab; end of onboarding | FIND-2 (filter); FIND-3 (search hit, straight to the place) |
-| 2 | **FIND-2 Results** | Scans matches with distance and the saved note; flips to map; narrows with filter chips (Open now, Under 15 min, Not been yet) | FIND-1 | FIND-3; back → FIND-1 |
+| 1 | **FIND-1 Find** | Types in search ("ramen"), or taps a mood (Cozy, Quick bite, Date night, Late night, Brunch, Sweet tooth), a cuisine, or "Near me". Moods filter on the tags the app guessed for each place (decision D); a one-line note says they're guesses. A List / Map toggle under search opens the **Find map**: every saved place as a pin, the same mood chips and search on top, a count, zoom and recenter. Tapping a pin shows a preview card (name, cuisine and distance, saved note, two guessed moods, Open); Open goes to FIND-3. Zooming out groups pins into numbered clusters and lists what's off the map | Find tab; end of onboarding | FIND-2 (filter); FIND-3 (search hit, straight to the place) |
+| 2 | **FIND-2 Results** | Scans matches with distance and the saved note; flips to the map (only this filter's places; List returns here); narrows with filter chips (Open now, Under 15 min, Not been yet) | FIND-1 | FIND-3; back → FIND-1 |
 | 3 | **FIND-3 Place** | Sees everything about one place: cuisine, distance, why it was saved ("No reservations; Google waitlist."), where it came from (Notion), lists it's on, past visits. **Moods** (Cozy, Quick bite, Late night), marked as guessed with a sparkle icon and a dashed outline until the user keeps or changes them; "Edit moods" opens a sheet. Directions, Add to list, **Log a visit** | FIND-2; FIND-1 search; LIST-2; GB-2 ("Go again"); SH-1 ("Open in app") | **Log a visit → LOG-2** (the second way into logging); Directions **[platform: opens Maps]**; back |
 
 **States that matter**
@@ -309,7 +309,7 @@ change what's on screen and carry across screens.
 |---|---|
 | Log a visit | LOG-1 (location on, with a "Somewhere else? Search my places" bar under the guess), LOG-1 search (fake typing "a", "as", "asa"), FIND-3 second way in (now with moods), **LOG-2 live** (one screen for every place), LOG-3 static sheet and LOG-2 with gyoza (reference only, out of the click path), LOG-4 (shows the logged place, rating and dish count), FIND-3 after the visit (now with moods), LOG-3 overlay sheets for dish 1 and dish 2, LOG-1 Search everywhere (fake typing "way", "wayback"; Wayback Burgers, not in my places) |
 | Onboarding | ON-1, ON-2 (six sources, each row switches on and off: Instagram, Notion, Google Maps saved lists, Apple Notes, Pinterest, a spreadsheet), ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary, ON-4 Pick another (overlay, search "dominican") |
-| Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway") |
+| Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway"); in the "Find · Map" section: FIND map (all places, 21 pins), FIND map zoomed out (clusters 69 / 22 / 4, "95 of 106"), FIND map Cozy (5 pins), and a pin preview for each pin (21 on the all-places map, 5 on the Cozy map) |
 | Place pages (new) | 24 place pages (instances of `WF/Place page`), each with its own Edit moods sheet (instances of `WF/Edit moods sheet`) |
 | Lists | LIST-1 (live names and counts, plus "Road trip eats" once made), LIST-2 for each of the 6 lists, New list sheet (overlay), Edit list sheet for each list (overlay: rename, remove, add) |
 | Guidebook | GB-1 (with a "Today" row once you log a visit), GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated (the new visit sits in its rating bucket), GB-1 filtered by cuisine (multi-select, one frame for any mix), Cuisine pick sheet (overlay, tick boxes, Done and Clear all), GB-2 for the visit you just logged |
@@ -319,7 +319,10 @@ Parts used to build these, in "Wireframe parts (place pages)" next to the origin
 `WF/Place page` (text properties: Name, Meta, Why I saved it, My visits, Guessed note, Back
 label; exposed mood chips; Third mood on/off), `WF/Edit moods sheet`, `WF/Log screen (live)`,
 `WF/Mood toggle` (Guessed / Kept / Off), `WF/Add button` (+ Add / Added), `WF/Visit (logged
-today)` (the GB-1 row for the visit just logged).
+today)` (the GB-1 row for the visit just logged). The map's parts are in "Wireframe parts (find
+map)": `WF/Map pin`, `WF/Map pin (selected)` (bigger, ringed centre), `WF/Map preview card`
+(text properties: Name, Meta, Note, Mood 1, Mood 2), `WF/Find map top (all/cozy)`, `WF/Find map
+content (all/cozy)` (the pins and their links live in these).
 
 **Place pages and the lists they're on** (all facts from `discovery/saved-places.csv`):
 
@@ -375,6 +378,11 @@ today)` (the GB-1 row for the visit just logged).
   "Clear all" on the sheet does the same. The visit you logged is included when its place is
   Japanese (Asa Ramen, Mensho Ramen, Koyote), Mexican (Holy Taco, Carnitas el 7 Machos, La Casa
   Del Tamal) or Italian (Caputo's, Caffé Molise, Salt & Olive, Màstra).
+- **Find map.** Map toggles on FIND-1 and FIND-2 Cozy; List goes back to the matching list.
+  Each pin opens its own preview frame (the selected pin is drawn bigger); tapping the card opens
+  the place page, tapping the map closes the preview. "−" zooms out to clusters; a cluster, "+"
+  or recenter zooms back in. Cozy on the map goes to the Cozy map. The search bar on the map
+  works like FIND-1's.
 - **Sheets** are full-screen overlays with a dimmed backdrop that closes on tap (the Plugin API
   can't set an overlay to bottom-aligned, so the sheet is drawn at the bottom of a full frame).
 
@@ -410,9 +418,18 @@ today)` (the GB-1 row for the visit just logged).
 - Edit moods sheets show the place's moods all still guessed; tapping chips inside them doesn't
   change anything (the toggles are live on LOG-2 only).
 - LIST-1's "5 lists" line doesn't count up when you make a new list.
-- Not wired: "Search everywhere", Directions, "Change" (date), photos, "Add to a list" and "Add a
-  note" on SH-1, FIND-1's other moods and cuisines, "Near me", Map toggles. The FIND-3 location
-  switch (Holy Taco) and closed-place states aren't drawn.
+- The map pins only places with a page in the prototype (21 on the all-places map, 5 on Cozy);
+  "21 places on the map" counts those. The zoomed-out view shows the real totals from the CSV
+  (95 of 106 in Utah; 11 off the map). Four places with pages sit off the map (The Pub in Cedar
+  City, The Red Llama and Rosario's in Colorado, Olé Churros in Las Vegas). Pin positions are
+  approximate and downtown SLC is spread out so its pins can be tapped. Tapping a low pin shifts
+  the map up, but you can't drag or pinch. The Cozy map shows the same area as the full map, so
+  its top half is empty.
+- Not wired: Directions, "Change" (date), photos, "Add to a list" and "Add a note" on SH-1,
+  FIND-1's other moods and cuisines, "Near me"; on the map, "+", "−" on the Cozy map, the Park
+  City bubble, and the other moods. The FIND-3 location switch (Holy Taco) and closed-place
+  states aren't drawn. The map has no location-off, Peruvian, several-locations, closed-place or
+  "been" preview states.
 - The Edit moods sheet for Asa Ramen is the original (kept and guessed mixed); the others are
   fresh (all guessed).
 - The Log lane's static LOG-3 sheet and "LOG-2 with gyoza" are kept for reference but are out of
