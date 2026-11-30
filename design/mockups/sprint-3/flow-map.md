@@ -301,14 +301,66 @@ settled here (spec work): how the guess is made, and if it uses AI, its eval set
 Low-fi greyscale, iPhone size (393×852), one section per flow-map lane on the "Wireframes" page.
 Every frame has a caption above it saying what to tap.
 
+Updated 2026-11-30: every place, list and visit now opens its own screen. The log, search and
+lists are "live": they run on prototype variables (the "Prototype state" collection), so taps
+change what's on screen and carry across screens.
+
 | Section | Frames |
 |---|---|
-| Log a visit | LOG-1 (location on), LOG-1 (location off), FIND-3 second way in, LOG-2, LOG-3 sheet, LOG-2 with a second dish, LOG-4, FIND-3 after the visit |
-| Onboarding | ON-1, ON-2, ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary |
-| Find | FIND-1, FIND-1 searching "ramen", FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 with guessed moods, FIND-3 Edit moods sheet |
-| Lists | LIST-1, LIST-2 (Date Night in SLC) |
-| Guidebook | GB-1, GB-1 empty, GB-2 |
-| Save from Instagram | Instagram post (placeholder), SH-1 share sheet, back in Instagram with the "Saved" toast |
+| Log a visit | LOG-1 (location on), LOG-1 search (location off, fake typing "a", "as", "asa"), FIND-3 second way in (now with moods), **LOG-2 live** (one screen for every place), LOG-3 static sheet and LOG-2 with gyoza (reference only, out of the click path), LOG-4 (shows the logged place, rating and dish count), FIND-3 after the visit (now with moods), LOG-3 overlay sheets for dish 1 and dish 2 |
+| Onboarding | ON-1, ON-2, ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary, ON-4 Pick another (overlay, search "dominican") |
+| Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway") |
+| Place pages (new) | 24 place pages (instances of `WF/Place page`), each with its own Edit moods sheet (instances of `WF/Edit moods sheet`) |
+| Lists | LIST-1 (live names and counts, plus "Road trip eats" once made), LIST-2 for each of the 6 lists, New list sheet (overlay), Edit list sheet for each list (overlay: rename, remove, add) |
+| Guidebook | GB-1, GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated, GB-1 filtered to Japanese, Mexican and Italian deli, Cuisine pick sheet (overlay) |
+| Save from Instagram | Instagram post (placeholder), SH-1 share sheet, back in Instagram with the "Saved" toast, SH-1 Pick another (overlay) |
+
+Parts used to build these, in "Wireframe parts (place pages)" next to the original parts frame:
+`WF/Place page` (text properties: Name, Meta, Why I saved it, My visits, Guessed note, Back
+label; exposed mood chips; Third mood on/off), `WF/Edit moods sheet`, `WF/Log screen (live)`,
+`WF/Mood toggle` (Guessed / Kept / Off), `WF/Add button` (+ Add / Added).
+
+**Place pages and the lists they're on** (all facts from `discovery/saved-places.csv`):
+
+| Place | Opens from | On lists |
+|---|---|---|
+| Asa Ramen | FIND-1, search, FIND-2 Cozy, LOG-1, GB-2 "Go again" | none (suggested on Edit list sheets) |
+| Holy Taco | FIND-1, Instagram Food, GB-2 "Go again" | Instagram Food |
+| Communal, Guayoyo Cafe, Urban Kitchen | FIND-2 Cozy, Instagram Food | Instagram Food |
+| Màstra Italian Bakery Bistro | FIND-2 Cozy, Future Date Restaurants | Future Date Restaurants (and Instagram Food, not shown) |
+| Meráki Greek Grill, Budda's Bakery & Breakfast | Instagram Food, search "r"/"ra" (Meráki) | Instagram Food |
+| Braza Grill, Caffé Molise, The Engine Room Pub & Bistro, Salt & Olive, La Casa Del Tamal | Date Night in SLC (Braza also from search "ra") | Date Night in SLC |
+| The Red Llama, Rosario's Peruvian Restaurant | Peruvian list, "Show them anyway" | Peruvian |
+| Rouser | Instagram Dates | Instagram Dates |
+| Caputo's Market & Deli | GB-2 "Go again" | Instagram Food (not shown) |
+| Hide & Seek | SH-1 "Open in app", Edit list suggestions | Instagram Food (not shown) |
+| Carnitas el 7 Machos | search "r", Instagram Food suggestion | none |
+| Mensho Ramen, Koyote | search "ram"/"ramen" | Instagram Food (not shown) |
+| Stone Drug, Rowley's Red Barn, The Pub Spirits + Craft Kitchen, Olé Churros | Road trip eats (new list) | Instagram Food (not shown); Road trip eats once added |
+
+**What's live, and how it's faked:**
+
+- **Typing.** Figma can't take text input, so tapping the keyboard (or the field, in sheets)
+  steps through pre-typed states, a few letters at a time; results narrow at each step.
+  FIND-1 types "ramen" (4 taps), LOG-1 types "asa" (3), new list types "Road trip eats" (2),
+  Edit list renames in 2 taps, ON-4 Pick another types "dominican" (2), dish names in LOG-3 (2).
+  Each is a set of boolean variables; opening the screen resets it.
+- **Log screen.** One LOG-2 for every place. Each way in ("Log a visit" on any place page,
+  "Yes, log it", a LOG-1 row, "Edit this visit") sets the place, its guessed moods, two
+  believable dishes, a note and where to return. Rating dots fill on tap and the label updates
+  ("4 of 5 · Really good"). Save stays off ("Rate it to save") until there's a rating. Mood
+  chips toggle Guessed → Kept → Off. "+ Add a dish" opens the LOG-3 sheet: tap the name to type
+  it, pick Loved / Fine / Skip, Done, and the dish shows on LOG-2. The note fills in when tapped.
+  LOG-4 shows the place, rating and dish count. "Done" returns to the place page it started
+  from (Asa Ramen goes to the "been" page; logs started from "+" go to Find).
+- **Lists.** Each list's name, places and count are variables. Edit list: tap the name to
+  rename (shows on LIST-1 and LIST-2), Remove / Undo a place, + Add / Added a suggestion; LIST-2
+  and the count change at once. New list: type the name, add places, "Save list"; it appears on
+  LIST-1 and opens its own LIST-2. Long lists scroll.
+- **Guidebook.** Newest / Top rated swap frames; Cuisine opens a pick sheet; each cuisine shows a
+  filtered GB-1 with a "<cuisine> · Clear" chip that goes back to Newest.
+- **Sheets** are full-screen overlays with a dimmed backdrop that closes on tap (the Plugin API
+  can't set an overlay to bottom-aligned, so the sheet is drawn at the bottom of a full frame).
 
 **Starting points (Present mode):**
 
@@ -319,16 +371,28 @@ Every frame has a caption above it saying what to tap.
 
 **Prototype shortcuts, so a peer isn't surprised:**
 
-- There's one place page (Asa Ramen), so every place row opens it, including Date Night places
-  and Cozy results other than Asa Ramen.
 - ON-3 advances when you tap anywhere; the real screen counts up by itself.
-- Only one list (Date Night in SLC) and one visit (Asa Ramen) open. The other list and visit rows
-  aren't wired.
-- Not wired: the New list and Edit list sheets, "Show them anyway", "Pick another", "Open in app"
-  on SH-1, and the sort chips on GB-1.
-- The log path ends on the Log section's FIND-3 (after the visit), which doesn't show moods. The
-  Find section's FIND-3 does.
+- Typing is tapping: each tap on the keyboard or field adds the next few letters of a fixed
+  query. A peer can't type their own words.
+- Variables persist for the whole Present session. Restarting the prototype resets them (lists
+  back to their imported state, "Road trip eats" gone).
+- Instagram Food shows its 6 nearest places of 90; the count is real, the rest aren't drawn.
+- Only Asa Ramen, Holy Taco and Caputo's have a "been" page or a GB-2; a place you log in the
+  prototype doesn't get a new GB-1 row (GB-1 is fixed at 3 visits).
+- Each log offers two dish slots; after two, "+ Add a dish" disappears.
+- Edit moods sheets show the place's moods all still guessed; tapping chips inside them doesn't
+  change anything (the toggles are live on LOG-2 only).
+- LIST-1's "5 lists" line doesn't count up when you make a new list.
+- Not wired: "Search everywhere", Directions, "Change" (date), photos, "Add to a list" and "Add a
+  note" on SH-1, FIND-1's other moods and cuisines, "Near me", Map toggles. The FIND-3 location
+  switch (Holy Taco) and closed-place states aren't drawn.
+- The Edit moods sheet for Asa Ramen is the original (kept and guessed mixed); the others are
+  fresh (all guessed).
+- The Log lane's static LOG-3 sheet and "LOG-2 with gyoza" are kept for reference but are out of
+  the click path.
 
 **Content:** restaurant names, locations and saved notes come from `discovery/saved-places.md`.
 Invented for the wireframes: the dishes (tonkotsu ramen, gyoza, al pastor tacos, Italian sub,
-cannoli), the visit dates and ratings, the distances (measured from Orem), and the guessed moods.
+cannoli, plus two suggested dishes and a note per place on the live log screen), the visit dates
+and ratings, the distances (measured from Orem), the guessed moods, the renamed list names, and
+the "Road trip eats" list (its four places are real saves on I-15 south).
