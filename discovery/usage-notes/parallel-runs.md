@@ -171,6 +171,7 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 | 4 | round 1-3 agent (resumed) | Editable dishes on the live log and Edit this visit (rename, change or clear verdict, remove); no default verdict anywhere | no | 13:33 | 13:38 | 4½ min (279 s) | done |
 | 5 | round 1-4 agent (resumed) | Dish verdict chips reordered to Skip it · Fine · Loved; bindings read back | no | 13:43 | 13:44 | 45 s | done |
 | 6 | round 1-5 agent (resumed) | Bug from the builder's click-through: "Add a photo" closed the dish sheet (taps fall through to the backdrop). No-op click on every sheet panel | no | 13:45 | 13:46 | 34 s | done (20 sheets; no-op = set unused `proto/noop` var) |
+| 7 | map agent (resumed) | Find filters: Open now + Not been yet combine; cuisine and distance on the list page; Mood ▾ / Cuisine ▾ dropdown chips on map and list. Suggested a variable-driven rebuild replacing the per-state frames | no | 14:14 | 14:25 | 11 min (incl. a follow-up: filter sheets to filled rows, Find gap closed) | done |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
@@ -228,3 +229,14 @@ them back. Lessons:
 - **A Figma API write that "succeeds" can still drop part of what it was given.** Read back what
   matters after writing it, not just the node count.
 The map agent's work used frame swaps, not conditionals, so it isn't affected.
+
+**Round 7 (14:14 to 14:25): the Find filters were rebuilt on variables.** Combinable filters
+can't be done one frame per state (mood × cuisine × distance × two toggles), so the map agent
+replaced 92 per-state frames, 41 captions and 32 parts with one map, one list, three filter
+sheets and two preview overlays. They run on a "Find filters" collection of 155 variables and a
+165-action recompute built only from single-if blocks. It checked combinations by replaying the
+stored logic in code, which is better than a screenshot but still not Present mode. The cockpit's
+screenshot caught one regression against an earlier builder request: the new sheets used
+checkboxes, which the builder had removed from the Guidebook cuisine sheet in round 3. Lesson:
+a fresh agent doesn't know the other agent's design decisions. List the builder's standing UI
+rules in each brief, or keep them in the flow map where both agents read.
