@@ -1,22 +1,34 @@
 # Figma Make build kit: Operation Food Critic
 
 Staged prompts for a coded, working prototype in Figma Make. Paste them **one at a time, in
-order**, and run each prompt's "Check it" before you send the next. Spec: `../flow-map.md`.
-Data: `places.json` (all 106 places), or `places-slim.json` (the 25 places that have a page in
-the Figma prototype) if the full file won't go in.
+order**, and run each "Check it" before you send the next. Make takes at most 2,000 characters
+per message, so every block here is under 1,800. Spec: `../flow-map.md`. Data: `places.json`
+(all 106 places); `places-slim.json` (the 25 places with a page in the Figma prototype) is a
+smaller fallback for the code-view paste.
 
-| Step | What it builds |
+| Part | What it builds |
 |---|---|
-| 1 | Shell, look, tab bar, data store, house rules |
-| 2 | Load the real data (no prompt, just a paste), then a one-line check |
-| 3 | Find: search, results, filters, place page |
-| 4 | Find map |
-| 5 | Log a visit |
+| 1a | Shell: frame, look, tab bar, empty data file |
+| (paste) | You paste `places.json` into code view |
+| 1b | Data store and helpers |
+| 1c | House rules, for every screen from then on |
+| 3a | Find home and search |
+| 3b | Results and combinable filters |
+| 3c | Place page |
+| 4a | Find map: drawing and pins |
+| 4b | Find map: controls and preview |
+| 5a | Log: confirm or search |
+| 5b | Log screen |
+| 5c | Dishes and the Logged screen |
 | 6 | Guidebook |
 | 7 | Lists |
-| 8 | Onboarding and Profile |
-| 9 | Save from Instagram |
+| 8a | Onboarding and starting points |
+| 8b | Profile |
+| 9a | Save from Instagram: post and share sheet |
+| 9b | Save from Instagram: options, saving, roundup post |
 | End | Fix-up prompts, and publishing for the peer test |
+
+(There's no step 2 any more: loading the data happens between 1a and 1b.)
 
 **How it differs from the Figma prototype, on purpose:** real typing everywhere, unlimited
 dishes, filters over all 106 places (so counts are higher than Figma's "21 of 21"), every
@@ -27,154 +39,216 @@ Wayback is one of your real saves.
 
 ---
 
-## Prompt 1: foundation
+## Prompt 1a: shell
 
 ```
-Build a mobile web app in React + TypeScript called "Operation Food Critic": my personal app for pooling restaurants I've saved to try, finding one for my mood, logging visits dish by dish, and keeping a guidebook of where I've been. This step is only the shell, look, data store and house rules; later messages add screens one at a time.
+Build a mobile web app in React + TypeScript called "Operation Food Critic": my app for pooling restaurants I've saved to try, finding one for my mood, logging visits dish by dish, and keeping a guidebook of where I've been. This step is the shell only; later messages add screens.
 
-FRAME: a centred 393×852 phone frame (rounded corners, status bar reading 9:41) on a light grey page. Under 500px wide, drop the frame and fill the viewport. Content scrolls inside; the tab bar and bottom action buttons stay pinned.
+FRAME: a centred 393×852 phone frame (rounded corners, status bar reading 9:41) on a light grey page. Under 500px wide, drop the frame and fill the viewport. Content scrolls inside; the tab bar and bottom buttons stay pinned.
 
-LOOK (greyscale low-fi, close to my wireframes): white background; text #1A1A1A, secondary #6B6B6B; cards #F2F2F2, radius 14; chips are pills with a 1px #8A8A8A outline; primary buttons full width, 52px, #1A1A1A, bold white label, radius 14; secondary buttons white with a 1px dark outline. Inter or system font. Titles 28px bold. Section labels 11px grey caps. Greys only. Icons from lucide-react, never emoji.
+LOOK (greyscale, close to my wireframes): white background; text #1A1A1A, secondary #6B6B6B; cards #F2F2F2, radius 14; chips are pills with a 1px #8A8A8A outline; primary buttons full width, 52px, #1A1A1A, bold white label, radius 14; secondary buttons white with a 1px dark outline. Inter or system font. Titles 28px bold. Section labels 11px grey caps. Greys only. Icons from lucide-react, never emoji.
 
 NAVIGATION: bottom tabs Find (Search icon), Lists (List), Log (Plus in a dark circle, centre), Guidebook (BookOpen); active tab dark and bold. A round 36px "Me" button top right on Find and Guidebook pushes a Profile placeholder with Back. Use a state-based screen stack so Back returns where you came from.
 
-DATA: create src/data/places.json with exactly the stub at the end; I'll replace it with the real file next. Build an in-memory store (React context + useReducer; no backend, no localStorage) seeded from it: places (skip any with share: 1 for now), lists, visits, each place's kept moods, find filters, the log draft. Helpers: distanceLabel(mi) ("0.4 mi", "42 mi", "—" if null); isOpenNow(place) against the fixed clock data.now.time (9:41 AM), where hours = [open, close] in decimal 24h, close may exceed 24, null = unknown; placeById; visitsForPlace. place.lists holds ids from data.lists. Optional fields: locs, status (closed | moved | popup), fig, share.
-
-HOUSE RULES (apply to every screen, now and in every later step):
-1. Picks are shown by a fill: picked = dark fill, bold white label, small Check icon. Never checkboxes, never radio buttons. Single choices use the same filled row.
-2. Bottom sheets slide up over a dimmed backdrop and close ONLY when the backdrop or a button is tapped. Taps inside the panel never close it.
-3. Switches have no On/Off text. On = dark track, knob right. Off = light track with a dark outline, knob left. The whole row toggles.
-4. Whole rows, cards and bars are the tap target, never just their label. At least 44px tall.
-5. Every button that changes something shows the press (scale 0.97) and, if it takes time, a spinner in place of its label at a fixed width, disabled while working (fake it with 600ms).
-6. Moods are guessed by the app. A guessed mood chip has a Sparkles icon and a dashed outline until kept or changed; kept moods are solid. Never colour alone.
-7. Dish verdicts are Skip it · Fine · Loved, in that order. No default verdict: an untagged dish shows only its name. Tapping the picked verdict again clears it.
-8. Respect prefers-reduced-motion: swap slides and bounces for fades.
-9. Copy is playful, confident, a little cheeky, never in the way. Example: "Saved. Future you says thanks."
-10. Invented people only. Never real names, emails or phone numbers.
-
-For now each tab shows its title and "Coming right up." Find's title is "What do I feel like?" with a search field reading "Search my N places" (N from the store).
-
-STUB for src/data/places.json:
-{"now":{"time":9.683,"label":"9:41 AM"},"origin":{"label":"You (south Orem)","lat":40.279,"lng":-111.692},"moods":["Cozy","Quick bite","Date night","Late night","Brunch","Sweet tooth","Treat myself","Group dinner","Solo"],"cuisineGroups":["Japanese"],"lists":[{"id":"ig-food","name":"Instagram Food","from":"Instagram"}],"ratingLabels":["","Not again","Meh","Solid","Really good","Obsessed"],"verdicts":[{"id":"skip","label":"Skip it"},{"id":"fine","label":"Fine"},{"id":"loved","label":"Loved"}],"places":[{"id":"asa-ramen","name":"Asa Ramen","cuisine":"Japanese · Ramen","groups":["Japanese"],"city":"Orem, UT","address":"1120 S State St, Orem, UT 84057","src":["Notion"],"from":"Notion","lists":[],"note":"No reservations; Google waitlist.","google":4.6,"lat":40.277,"lng":-111.6955,"mi":1.2,"moods":["Cozy","Quick bite","Late night"],"hours":[11,21],"fig":1}],"visits":[]}
+DATA: create src/data/places.json containing exactly {"places":[],"visits":[]} and import it. Each tab shows its title and "Coming right up." Find's title is "What do I feel like?".
 ```
 
 **Check it:**
 - The app sits in a phone frame with four tabs; the Log tab is a dark circle with a plus.
 - Tapping each tab switches screens; the active one goes dark and bold.
-- Find reads "Search my 1 places" (the stub); fixing the grammar comes with the real data.
 - "Me" opens a Profile placeholder and Back returns to the tab you were on.
 - No emoji anywhere; icons are line icons.
 
----
+### Now paste the data (no prompt)
 
-## Step 2: load the real data
+Don't ask Make to type the data: a model retyping 50 KB drops or changes rows, and the file is
+far over the 2,000-character message limit anyway.
 
-Don't ask Make to retype the data: a model re-typing 50 KB tends to drop or change rows. Use
-the first of these that works:
+1. **Code view (best).** In Make, open the code view, open `src/data/places.json`, select all,
+   and paste the whole of `places.json` over it. Save.
+2. **Attach the file**, if Make offers attachments in chat, with: "Replace
+   src/data/places.json with this attached file, byte for byte. Don't retype or shorten it."
+3. If the full file won't paste in code view, paste `places-slim.json` instead (25 places).
+   It's also far over 2,000 characters, so it can't go in a chat message either.
 
-1. **Code view (best).** In Make, open the code view, open `src/data/places.json`, select
-   everything, and paste the whole of `places.json` over it. Save.
-2. **Attach the file**, if Make offers file attachments in chat: attach `places.json` with the
-   message: "Replace src/data/places.json with this attached file, byte for byte. Don't retype,
-   reformat or shorten it."
-3. **Chat paste, slim file.** Send "Replace src/data/places.json with exactly this JSON. Don't
-   change a character:" followed by the whole of `places-slim.json` (25 places, about 17 KB).
-
-Then send:
+## Prompt 1b: data store
 
 ```
-The real data is in src/data/places.json. Don't edit that file. Make sure the store reads every top-level key (now, origin, moods, quickMoods, cuisineGroups, quickCuisines, lists, sources, ratingLabels, verdicts, recentlySaved, logGuess, fuzzyChecks, shareDemo, map, places, visits) and that nothing crashes on null city, lat, lng, mi, hours or google (Uncle Boggy's is a pop-up with no address). Fix the count wording: "Search my 105 places", singular when 1.
+Add the data store. src/data/places.json now holds my real data (106 places); never edit, regenerate or reformat it.
+
+Build an in-memory store (React context + useReducer; no backend, no localStorage) seeded from it: places (skip any with share: 1 for now), lists, visits, each place's kept moods, find filters and the log draft. It must read every top-level key: now, origin, moods, quickMoods, cuisineGroups, quickCuisines, lists, sources, ratingLabels, verdicts, recentlySaved, logGuess, fuzzyChecks, shareDemo, map, places, visits.
+
+Helpers: distanceLabel(mi) gives "0.4 mi", "42 mi", or "—" when null. isOpenNow(place) uses the fixed clock data.now.time (9:41 AM); hours = [open, close] in decimal 24h, close may exceed 24, null = unknown. Also placeById and visitsForPlace. place.lists holds ids from data.lists. Optional fields: locs, status (closed | moved | popup), fig, share. Nothing may crash on a null city, lat, lng, mi, hours or google.
+
+Find's search field reads "Search my N places" (N from the store; "place" when 1).
 ```
 
 **Check it:**
 - Find reads "Search my 105 places" (full file) or "Search my 24 places" (slim). Hide & Seek is
   held back for the Instagram demo.
-- Nothing on screen shows "undefined", "NaN" or an empty card.
+- Nothing on screen shows "undefined" or "NaN".
+
+## Prompt 1c: house rules
+
+```
+Remember these rules for every screen from now on:
+1. Picks show as a fill: picked = dark fill, bold white label, small Check icon. Never checkboxes or radio buttons; single choices use the same filled row.
+2. Bottom sheets slide up over a dimmed backdrop and close ONLY on a backdrop tap or a button. Taps inside the panel never close it.
+3. Switches have no On/Off text: on = dark track, knob right; off = light track with a dark outline, knob left. The whole row toggles.
+4. Whole rows, cards and bars are the tap target, never just their label; at least 44px tall.
+5. Every button that changes something shows the press (scale 0.97); if it takes time, a spinner replaces its label at a fixed width and it's disabled while working (fake 600ms).
+6. Moods are guessed by the app. A guessed mood chip has a Sparkles icon and a dashed outline until kept or changed; kept moods are solid. Never colour alone.
+7. Dish verdicts are Skip it · Fine · Loved, in that order. No default: an untagged dish shows only its name. Tapping the picked verdict again clears it.
+8. Respect prefers-reduced-motion: swap slides and bounces for fades.
+9. Copy is playful, confident, a little cheeky, never in the way. Example: "Saved. Future you says thanks."
+10. Invented people only: never real names, emails or phone numbers.
+Apply them to what's built so far.
+```
+
+**Check it:**
+- Nothing new on screen yet; tabs still press with a slight shrink. The rules show up from 3a on.
 
 ---
 
-## Prompt 3: Find, search and filters
+## Prompt 3a: Find home and search
 
 ```
-Step 3: Find. Keep the shell, store, tab bar and house rules exactly as they are; only add Find screens.
+Add the Find screens. Keep everything built so far.
 
-FIND HOME: title "What do I feel like?", Me button, search field, then a List | Map segmented control (Map opens Results in map mode; the map itself comes next step, so show "Map coming next" for now). Quick starts below: MOODS (data.quickMoods chips) with a line "Moods are guessed by the app. Fix them on any place." led by a Sparkles icon; CUISINE (data.quickCuisines); DISTANCE (Near me = under 5 mi, Under 15 min = under 15 mi). Tapping a quick chip clears all filters, sets that one and opens Results. RECENTLY SAVED: cards for data.recentlySaved.
+FIND HOME: title "What do I feel like?", Me button, search field, then a List | Map toggle (Map opens Results in map view; until the map exists, show "Map coming next"). Quick starts: MOODS chips from data.quickMoods, with a line led by a Sparkles icon: "Moods are guessed by the app. Fix them on any place."; CUISINE chips from data.quickCuisines; DISTANCE chips Near me (under 5 mi) and Under 15 min (under 15 mi). A quick chip clears all filters, sets itself and opens Results. Then RECENTLY SAVED: cards for data.recentlySaved.
 
-SEARCH (real typing): filters live as I type, ignoring case and accents, on name, cuisine, city and note. "ramen" finds Asa Ramen, Mensho Ramen and Koyote; "meraki" finds Meráki. Results replace the home content; a row opens the place. Last row: "Search everywhere". Tap it: "Not in your places yet." and a button 'Add "<typed>" as my own spot', which adds a place with that name, city "Somewhere", no moods, and opens it. Clearing the field brings the home back.
+SEARCH (real typing): filters live as I type, ignoring case and accents, on name, cuisine, city and note. "ramen" finds Asa Ramen, Mensho Ramen and Koyote; "meraki" finds Meráki. Results replace the home content; a row opens the place (a placeholder page for now). Last row: "Search everywhere"; tapping it shows "Not in your places yet." and a button 'Add "<typed>" as my own spot' that adds a place with that name, city "Somewhere", no moods, and opens it. Clearing the field brings the home back.
+```
 
-RESULTS: sticky header with Back, "Results", List | Map, and ONE chip bar: Mood ▾, Cuisine ▾, Open now, Not been yet, Distance ▾. The chip bar scrolls sideways with 10px top and bottom padding so no chip is ever clipped. An active chip is filled and names the pick ("Quick bite", "2 moods", "Under 15 mi").
-- Mood ▾ sheet: all 9 moods as full-width rows with counts; pick several; Clear and Done.
-- Cuisine ▾ sheet: data.cuisineGroups rows with counts; pick several; Clear and Done.
-- Distance ▾ sheet: Any, Under 5 mi, Under 15 mi, Under 30 mi; one choice; closes on pick.
+**Check it:**
+- Type "ram": Asa Ramen, Mensho Ramen and Koyote appear as you type.
+- Type "meraki" (no accent): Meráki Greek Grill shows.
+
+## Prompt 3b: Results and filters
+
+```
+Add Results to Find. Keep everything built so far.
+
+RESULTS: sticky header with Back, "Results", List | Map, and ONE chip bar: Mood ▾, Cuisine ▾, Open now, Not been yet, Distance ▾. It scrolls sideways with 10px top and bottom padding so no chip is ever clipped. An active chip is filled and names the pick ("Quick bite", "2 moods", "Under 15 mi").
+- Mood ▾: a sheet with all 9 moods as full-width rows with counts; pick several; Clear and Done.
+- Cuisine ▾: the same, with data.cuisineGroups.
+- Distance ▾: Any, Under 5 mi, Under 15 mi, Under 30 mi; one choice; closes on pick.
 - Open now and Not been yet are toggle chips.
 Filters combine: AND across kinds, OR within a kind. Open now uses isOpenNow. Not been yet hides places with a visit. Keep filter state in the store so List and Map share it.
-List: "12 of 105 places, nearest first", rows by mi (nulls last): name; cuisine · city · distance; the note on one line; a "Been" tag if visited; closed places greyed with "Temporarily closed".
-Nothing matches: "Nothing matches. Loosen a filter?" and a "Clear filters" button.
-
-PLACE: Back, name, cuisine · city · distance, "Open now · until 9 PM" or "Closed now · opens 11 AM", "N locations" if locs. MOODS: chips per house rule 6, plus "Edit moods", a sheet with this place's moods on top (tap to keep or remove), the other moods below to add, Done. Editing confirms a mood, so it loses the guessed mark everywhere. WHY I SAVED IT: note, then "From " + from. ON LISTS: names. MY VISITS: date, "4 of 5", dishes, or "Not been yet." Buttons: Directions (toast "Would open Maps."), Add to list (sheet of lists as filled-when-on rows; toggling updates the place's lists), and Log a visit (primary; next steps wire it, for now a toast "Logging lands next.").
+LIST: "12 of 105 places, nearest first", rows by mi (nulls last): name; cuisine · city · distance; the note on one line; a "Been" tag if visited; closed places greyed with "Temporarily closed". Nothing matches: "Nothing matches. Loosen a filter?" and a "Clear filters" button.
 ```
 
 **Check it:**
-- Type "ram" in search: Asa Ramen, Mensho Ramen and Koyote appear as you type.
 - Quick bite, then Cuisine ▾ Mexican, then Not been yet: Holy Taco drops out, Carnitas stays.
-- Add Open now: Carnitas goes too (it opens at 10). Clear filters brings everything back.
-- Open Asa Ramen, Edit moods, keep Cozy: its dashed outline and sparkle go solid.
-- Tap a heading inside any sheet: the sheet stays open. Tap the dimmed backdrop: it closes.
+- Add Open now: Carnitas goes too (it opens at 10), and the empty state offers Clear filters.
+- Tap a heading inside a sheet: it stays open. Tap the dimmed backdrop: it closes.
+
+## Prompt 3c: Place page
+
+```
+Add the Place page (replace the placeholder). Keep everything built so far.
+
+PLACE: Back, name, cuisine · city · distance, "Open now · until 9 PM" or "Closed now · opens 11 AM", and "N locations" if locs.
+MOODS: chips per house rule 6, plus "Edit moods": a sheet with this place's moods on top (tap to keep or remove) and the other moods below to add; Done. Editing confirms a mood, so it loses the guessed mark everywhere.
+WHY I SAVED IT: the note, then "From " + from. ON LISTS: list names. MY VISITS: date, "4 of 5", dishes; or "Not been yet."
+Buttons: Directions (toast "Would open Maps."); Add to list (a sheet of lists as rows, filled when the place is on them; toggling updates the place's lists); Log a visit (primary; for now a toast "Logging lands next.").
+```
+
+**Check it:**
+- Open Asa Ramen: "Closed now · opens 11 AM", three dashed mood chips, the Nov 27 visit.
+- Edit moods, keep Cozy: its dashed outline and sparkle go solid.
+- Add to list: picking Instagram Food fills the row, and ON LISTS updates behind the sheet.
 
 ---
 
-## Prompt 4: Find map
+## Prompt 4a: Find map, drawing and pins
 
 ```
-Step 4: the Find map. Keep everything from earlier steps. The map is the Map side of Results, under the SAME chip bar and filters, and List | Map switches keep every filter.
+Add the Find map: the Map side of Results, under the SAME chip bar and filters. List | Map keeps every filter.
 
-Draw the map as an SVG, no tiles and no network. Use data.map: start on data.map.default. Each view is a box (n, w, s, e). Project with x = (lng - w) / (e - w) × width and y = (n - lat) / (n - s) × height, so north is up. Draw a light grey background, the roads in data.map.roads as mid-grey polylines (I-15 thicker), Utah Lake as a soft grey ellipse (rLat, rLng), and data.map.labels as small grey text.
+Draw it as an SVG: no tiles, no network. Start on the view data.map.default; each view in data.map.views is a box (n, w, s, e). Project x = (lng - w) / (e - w) × width and y = (n - lat) / (n - s) × height, so north is up. Draw a light grey background, data.map.roads as mid-grey polylines (I-15 thicker), Utah Lake from data.map.lakes as a soft grey ellipse (rLat, rLng), and data.map.labels as small grey text.
 
-PINS: every filtered place whose lat/lng falls inside the view is a dark MapPin icon with a 44px tap area. In the Wasatch Front view, pins closer than 24px merge into a dark circle showing the count; tapping one switches to the view that fits it (Downtown Salt Lake or Utah County). Places outside the view (Colorado, Nevada, Cedar City, the pop-up) aren't drawn; a pill at the bottom says "11 off the map" (live count) and opens a sheet listing them as place rows.
-
-CONTROLS: a count pill top left, "N of M on the map" (N = filtered places in view, M = all places with coordinates in the Wasatch Front box); "+" and "−" buttons on the right step through the views Downtown Salt Lake, Utah County and Wasatch Front; a recentre button (LocateFixed icon) returns to the default; a "You" dot at data.origin.
-
-PREVIEW: tapping a pin enlarges it (ringed) and slides up a card: name, cuisine · distance, the note, two mood chips (guessed style), and an "Open" button to the place. Tapping the map background or another pin swaps or closes it in one tap. If the pin is low on the screen, show the card at the top instead so it never covers the pin.
-
-When filters leave nothing on the map, show the same "Nothing matches. Loosen a filter?" card with Clear filters over the map.
-
-Optional, only if I ask later: a real tile map (Leaflet with OpenStreetMap tiles). It needs network access, so keep the SVG map as the default.
+PINS: each filtered place whose lat/lng is inside the view is a dark MapPin icon with a 44px tap area. In the Wasatch Front view, pins closer than 24px merge into a dark circle showing the count; tapping one switches to the view that fits it (Downtown Salt Lake or Utah County). Places outside the view aren't drawn; a pill at the bottom, "11 off the map" (live count), opens a sheet listing them as place rows.
 ```
 
 **Check it:**
-- Map shows pins along I-15 with Utah Lake; Salt Lake is a numbered cluster in the wide view.
+- The map shows pins along I-15 with Utah Lake; Salt Lake is a numbered cluster.
 - Tap the cluster: it zooms to Downtown Salt Lake and the pins separate.
-- Set Mood ▾ Cozy and Open now on the map, flip to List and back: same filters, same count.
-- Tap a pin, then Open: the place page opens.
 - "11 off the map" lists The Red Llama, Rosario's, Olé Churros, The Pub and the others.
 
----
-
-## Prompt 5: Log a visit
+## Prompt 4b: Find map, controls and preview
 
 ```
-Step 5: logging. Keep everything from earlier steps. One log screen; two ways in.
+Add to the Find map:
 
-CONFIRM OR SEARCH: the Log tab opens "You're at Asa Ramen?" (data.logGuess) with the place's cuisine and distance, a big "Yes, log it" and a "Not here" button. Under them a full-width bar "Somewhere else? Search my places" (Search icon) and NEARBY rows for data.logGuess.nearby. Not here or the bar switches to search: the field focused, typing filters saved places live, then a "Search everywhere" row that offers 'Add "<typed>" as my own spot' (as on Find). Picking any place goes straight to the log screen. Cancel returns to the previous tab. If the Location preference is off (Profile, later), open straight in search.
+CONTROLS: a count pill top left, "N of M on the map" (N = filtered places in view, M = all places with coordinates in the Wasatch Front box). "+" and "−" on the right step through the views Downtown Salt Lake, Utah County and Wasatch Front; a recentre button (LocateFixed icon) returns to the default; a "You" dot at data.origin.
 
-LOG SCREEN: header with the place name and a small "Change" link back to search. If the place has visits: "Last time: 4 of 5, loved the tonkotsu ramen" (latest rating and its first loved dish, lowercased; leave the dish part off if none was loved).
-- RATING: five large square buttons 1 to 5 in a row; tapping fills up to that number; the label reads "4 of 5 · Really good" from data.ratingLabels. A small bounce on tap (reduced motion: none).
-- DATE: "Today" row; Change opens a native date input.
-- MOODS: the place's moods; tapping a chip cycles Guessed → Kept → Off.
-- DISHES: the list, then "+ Add a dish", which opens a sheet: name field (focused), the three verdict buttons Skip it · Fine · Loved (house rule 7), "Add a photo" (toast "Photos come with the real app."), and "Add another" (saves it, clears the sheet) or "Done". Tap a dish to edit it in the same sheet, titled "Edit dish", with "Remove dish". No limit on dishes.
-- NOTE: a multi-line field, placeholder "What do you want to remember?"
-- SAVE pinned at the bottom: disabled with the label "Rate it to save" until there's a rating, then "Save visit"; on tap, spinner (house rule 5), then the Logged screen.
-- Cancel with anything entered asks in a sheet "Keep this draft?" with "Keep it" and "Toss it". A kept draft comes back next time as "Picking up where you left off at Asa Ramen".
+PREVIEW: tapping a pin enlarges it (ringed) and slides up a card: name, cuisine · distance, the note, two guessed mood chips, and "Open" to the place page. Tapping the map or another pin swaps or closes it in one tap. If the pin is low on screen, show the card at the top so it never covers the pin.
 
-LOGGED: "Saved. Future you says thanks." with a quick burst of grey dots (reduced motion: a fade), a card with the place, rating and dish count, "See it in my guidebook" and "Done" (back to where the log started: the place page, or Find).
+When filters leave nothing on the map, show the "Nothing matches. Loosen a filter?" card with Clear filters over it.
 
-SAVING writes a visit {id, placeId, date, rating, dishes [{name, verdict|null}], note} to the top of the store's visits. Kept and Off moods update that place's moods everywhere. The place page now shows the visit under MY VISITS and a "Been" tag in lists. Wire "Log a visit" on the place page to open this log screen for that place.
+Optional, only if I ask later: a real tile map (Leaflet + OpenStreetMap). It needs network access, so keep the SVG map as the default.
 ```
 
 **Check it:**
-- Log tab, "Yes, log it": the log screen for Asa Ramen shows "Last time: 4 of 5, loved the
-  tonkotsu ramen".
+- Set Mood ▾ Cozy and Open now on the map, flip to List and back: same filters, same count.
+- Tap a pin, then Open: the place page opens.
+- "+" and "−" step between the three views; recentre returns to Wasatch Front.
+
+---
+
+## Prompt 5a: Log, confirm or search
+
+```
+Add logging, part 1: finding the place. Keep everything built so far.
+
+The Log tab opens "You're at Asa Ramen?" (data.logGuess) with its cuisine and distance, a big "Yes, log it" and a "Not here" button. Under them, a full-width bar "Somewhere else? Search my places" (Search icon) and NEARBY rows for data.logGuess.nearby.
+
+"Not here" or the bar switches to search: field focused, typing filters my places live, then a "Search everywhere" row offering 'Add "<typed>" as my own spot' (as on Find). Picking any place opens the log screen for it (a placeholder with the place name until the next part). Cancel returns to the previous tab.
+
+If the Location preference is off (Profile, built later), open straight in search.
+```
+
+**Check it:**
+- Log tab: "You're at Asa Ramen?" with Holy Taco and Carnitas under NEARBY.
+- Tap the search bar, type "cap": Caputo's shows; tap it and the placeholder names it.
+
+## Prompt 5b: Log screen
+
+```
+Add the log screen, replacing the placeholder:
+
+HEADER: the place name and a small "Change" link back to search. If the place has visits: "Last time: 4 of 5, loved the tonkotsu ramen" (latest rating and its first loved dish, lowercased; no dish part if none was loved).
+RATING: five large square buttons 1 to 5 in a row; tapping fills up to that number; the label reads "4 of 5 · Really good" from data.ratingLabels. A small bounce on tap.
+DATE: a "Today" row; Change opens a native date input.
+MOODS: the place's moods; tapping a chip cycles Guessed → Kept → Off.
+DISHES: the list, then "+ Add a dish" (wired in the next part).
+NOTE: a multi-line field, placeholder "What do you want to remember?"
+SAVE, pinned at the bottom: disabled and reading "Rate it to save" until there's a rating, then "Save visit". It saves with a spinner (house rule 5).
+CANCEL with anything entered asks in a sheet "Keep this draft?" with "Keep it" and "Toss it". A kept draft returns next time as "Picking up where you left off at Asa Ramen".
+
+SAVING writes a visit {id, placeId, date, rating, dishes [{name, verdict|null}], note} to the top of the store's visits; Kept and Off moods update that place everywhere. Then show a toast "Saved. Future you says thanks." until the next part adds the Logged screen. Wire the place page's "Log a visit" to this screen for that place.
+```
+
+**Check it:**
+- "Yes, log it": the log screen for Asa Ramen shows "Last time: 4 of 5, loved the tonkotsu
+  ramen".
 - Save reads "Rate it to save" and can't be tapped; tap 4 and it becomes "Save visit".
+- Type a note, Cancel: "Keep this draft?" appears; Keep it, then log again: the draft is back.
+
+## Prompt 5c: dishes and Logged
+
+```
+Add to the log screen: dishes and the Logged screen.
+
+"+ Add a dish" opens a sheet: a name field (focused); the verdict buttons Skip it · Fine · Loved (house rule 7: none picked, tap the picked one to clear); "Add a photo" (toast "Photos come with the real app."); "Add another" (saves it and clears the sheet) and "Done". Tapping a dish opens the same sheet as "Edit dish" with "Remove dish". No limit on dishes. An untagged dish shows only its name.
+
+LOGGED (after Save, replacing the toast): "Saved. Future you says thanks." with a quick burst of grey dots (reduced motion: a fade), a card with the place, rating and dish count, then "See it in my guidebook" and "Done" (back to where the log started: the place page, or Find).
+
+After saving, the place page shows the visit at the top of MY VISITS, and lists show its "Been" tag.
+```
+
+**Check it:**
 - Add "Gyoza" with Fine, then tap Fine again: the verdict clears and the row shows just "Gyoza".
 - Tap the sheet's title while adding a dish: the sheet stays open.
 - Save, then Done: Asa Ramen's page lists today's visit at the top of MY VISITS.
@@ -233,55 +307,77 @@ The place page's "Add to list" sheet uses the same data and offers "+ New list" 
 
 ---
 
-## Prompt 8: Onboarding and Profile
+## Prompt 8a: Onboarding
 
 ```
-Step 8: onboarding and Profile. Keep everything from earlier steps. Starting points: on load, read window.location.hash; #find, #log, #guidebook and #share open there with the seeded store; anything else starts on Welcome.
+Add onboarding. Keep everything built so far.
 
-WELCOME: "Operation Food Critic", "Every place you've saved, finally in one spot.", a line "Instagram saves, Notion lists, Maps pins. We'll round them up so you can find them when you're actually hungry.", "Bring my saves in" and a text button "Start from scratch" (empty store; Find then shows "Nothing here yet." with "Bring saves in" and "Add a place").
-
-PICK SOURCES: "Where do your saves live?" with a row per data.sources (label and blurb) and a switch (house rule 3, whole row toggles), on as in the data. "Pull them in".
-
-PULLING THEM IN: a big counter climbing over about 4 seconds to the number of places whose src includes a switched-on source (Hide & Seek still held back), with per-source rows going from "45 of 90" to "Done · 90". Switched-on sources with no places say "Nothing there. Fair enough." Only those places land in the store. "Keep going in the background" goes to Find with a pill "64 of 105 in" that fills and disappears.
-
-A FEW TO CHECK: one card at a time from data.fuzzyChecks: 'You saved (in Notion) "que lo que dominican food". Is it this place?', the matched place (name, cuisine, city, Google rating) and the why line. "Yes, that's it", "Pick another" (a sheet with real-typing search over my places; a pick replaces the match), "Skip this one". A counter "2 of 7". Then: "105 places in. Future you says thanks." and "We guessed moods for your places. Fix them any time." with "Take me to my places".
-
-PROFILE (from Me): Back; "You", "Saving places since Oct 2026. Eating at them, slowly."; live stats: places saved, visits, dishes rated, cities. MY SOURCES: a row per source: "Connected · 91 places · last import Nov 2" or "Not connected. Tap to hook it up."; each opens a sheet with Import again (spinner, then "On it. We'll ping you when it lands."), Disconnect or Connect (flips the row). Instagram's sheet has "Save from Instagram in one tap", which opens the Instagram demo (next step). PREFERENCES: Location (switch; off makes the Log tab open in search), Distance Miles | Km (Km shows every distance × 1.609), Guidebook opens on Newest | Top rated, Guessed moods (switch; off hides the sparkle line on Find). My moods: a sheet with the 9 moods and "+ Make your own mood" (real typing; the new mood appears in every mood picker). "Export my places (CSV)" downloads a real CSV of the store's places. "Send feedback": toast "Would open your mail app." "Start over": a sheet with "Cancel, keep everything" first, then "Yes, delete everything" (empties the store, back to Welcome). At the very bottom, a small "Reset demo" that restores the seed data and returns to Welcome, for handing the phone to the next tester.
+START: on load read window.location.hash; #find, #log, #guidebook and #share open there with the seeded store; anything else starts on Welcome.
+WELCOME: "Operation Food Critic", "Every place you've saved, finally in one spot.", "Instagram saves, Notion lists, Maps pins. We'll round them up so you can find them when you're actually hungry.", "Bring my saves in", and "Start from scratch" (empty store; Find says "Nothing here yet." with "Bring saves in" and "Add a place").
+PICK SOURCES: "Where do your saves live?", a row per data.sources (label, blurb, switch per house rule 3), on as in the data, and "Pull them in".
+PULLING THEM IN: a big counter climbs over about 4 s to the number of places whose src includes a switched-on source (Hide & Seek still held back); per-source rows go from "45 of 90" to "Done · 90"; on sources with no places: "Nothing there. Fair enough." Only those places land in the store. "Keep going in the background" goes to Find with a pill "64 of 105 in" that fills and disappears.
+A FEW TO CHECK: one card at a time from data.fuzzyChecks: 'You saved (in Notion) "que lo que dominican food". Is it this place?', the matched place (name, cuisine, city, Google rating) and the why line; "Yes, that's it", "Pick another" (search sheet, real typing; a pick replaces the match), "Skip this one"; a counter "2 of 7". Then "105 places in. Future you says thanks." and "We guessed moods for your places. Fix them any time." with "Take me to my places".
 ```
 
 **Check it:**
 - Fresh load starts on Welcome; switch Instagram off on Pick sources and pull: Find says 19
   places (18 from Notion, plus Màstra from Google Maps).
-- Reset demo, go through with defaults: 105 places, then 7 checks, then the summary.
+- Reload, go through with defaults: 105 places, then 7 checks, then the summary.
 - "Pick another" on the KeLoKe card: typing "dom" narrows live.
-- Profile, Location off, then the Log tab: it opens straight in search.
+
+## Prompt 8b: Profile
+
+```
+Add the Profile screen (from Me), replacing the placeholder:
+
+Back; "You"; "Saving places since Oct 2026. Eating at them, slowly."; live stats: places saved, visits, dishes rated, cities.
+MY SOURCES: a row per source, "Connected · 91 places · last import Nov 2" or "Not connected. Tap to hook it up." Each opens a sheet: "Import again" (spinner, then "On it. We'll ping you when it lands."), and Disconnect or Connect (flips the row). Instagram's sheet adds "Save from Instagram in one tap", which opens the Instagram demo (#share, built next).
+PREFERENCES: Location (switch; off makes the Log tab open in search); Distance Miles | Km (Km shows every distance × 1.609); Guidebook opens on Newest | Top rated; Guessed moods (switch; off hides the sparkle line on Find).
+MY MOODS: a sheet with the 9 moods and "+ Make your own mood" (real typing; the new mood appears in every mood picker).
+"Export my places (CSV)" downloads a real CSV of the store's places. "Send feedback": toast "Would open your mail app." "Start over": a sheet with "Cancel, keep everything" first, then "Yes, delete everything" (empties the store, back to Welcome). At the very bottom, a small "Reset demo" restores the seed data and returns to Welcome, for handing the phone to the next tester.
+```
+
+**Check it:**
+- Location off, then the Log tab: it opens straight in search.
 - Distance Km: Asa Ramen reads 1.9 km.
+- Guidebook opens on Top rated: the Guidebook tab now opens on Top rated.
+- Reset demo: back on Welcome with the seed data.
 
 ---
 
-## Prompt 9: Save from Instagram
+## Prompt 9a: Save from Instagram, post and share sheet
 
 ```
-Step 9: Save from Instagram, a simulated share sheet. Keep everything from earlier steps. Opens from the #share hash and from Profile > Instagram > "Save from Instagram in one tap". No tab bar on these screens.
+Add Save from Instagram, a simulated share sheet. Keep everything built so far. It opens from #share and from Profile > Instagram. No tab bar on these screens.
 
-INSTAGRAM POST (greyscale fake, clearly not the real app): a top bar with data.shareDemo.handle and a grey avatar circle; a square grey image block with an ImageIcon; icons Heart, MessageCircle, Send, Bookmark (lucide); the caption from data.shareDemo. A second post below it uses data.shareDemo.roundup (handle, caption, "11 places"). A small "Back to the app" link top left.
+POST (a greyscale fake, clearly not the real Instagram): a top bar with data.shareDemo.handle and a grey avatar circle; a square grey image block with an Image icon; Heart, MessageCircle, Send and Bookmark icons; the caption from data.shareDemo. A "Back to the app" link top left.
 
 SHARE: tapping Send slides up a fake iOS share sheet: a row of grey app tiles (Messages, Notes, Mail) with "Food Critic" first and dark. Tapping it opens our sheet over the dimmed post:
-- "Found it." with a card for the place in data.shareDemo.placeId: name, cuisine · city, "From @speakeasyhs's post.", two guessed mood chips (house rule 6) and "Moods guessed from the post. Fix them later."
-- "Save": big, dark, first. Tap: a short spinner, the sheet closes, and a toast over the post: a Check icon and "Saved. Future you says thanks." plus a small "in 2.1 s", the seconds from tapping Send to Save.
-- OPTIONAL, below Save: "Add to a list" (list rows, filled when picked, house rule 1, Instagram Food picked by default), "Add a note" (a text field).
-- "Not it? Pick another" (search sheet with real typing) and "Open in app" (saves, then opens the place page).
-Saving adds Hide & Seek to the store (its share: 1 is lifted), at the top of Recently saved, with from "Saved just now from @speakeasyhs's post", on the picked lists, and the note if typed. Find's count goes from 105 to 106. Sharing it again shows "Already in your places. Nice taste." with "Open in app".
-
-ROUNDUP POST: sharing it shows "This post has 11 spots" with the places as filled rows, all picked. Because they're all already saved, Save all says "All 11 were already in. You're thorough." (no duplicates).
+- "Found it." and a card for data.shareDemo.placeId: name, cuisine · city, "From @speakeasyhs's post.", two guessed mood chips (house rule 6), "Moods guessed from the post. Fix them later."
+- "Save": big, dark, first. Tap: short spinner, the sheet closes, and a toast over the post: a Check icon, "Saved. Future you says thanks." and a small "in 2.1 s" (seconds from tapping Send to Save).
 ```
 
 **Check it:**
 - Open the app URL with `#share`: the fake post shows; Send, then Food Critic, opens our sheet.
 - Tap inside the sheet on its heading: nothing closes. Tap Save: toast with "in N s".
-- Back to the app: Find says "Search my 106 places" and Hide & Seek tops Recently saved.
+
+## Prompt 9b: Save from Instagram, options and saving
+
+```
+Add to the Instagram share sheet:
+- OPTIONAL, below Save: "Add to a list" (list rows, filled when picked per house rule 1; Instagram Food picked by default) and "Add a note" (a text field).
+- "Not it? Pick another" (a search sheet with real typing) and "Open in app" (saves, then opens the place page).
+
+Saving adds Hide & Seek to the store (lift its share: 1): top of Recently saved, from "Saved just now from @speakeasyhs's post", on the picked lists, with the note if typed. Find's count goes from 105 to 106. Sharing it again shows "Already in your places. Nice taste." with "Open in app".
+
+ROUNDUP: a second post below the first, from data.shareDemo.roundup (handle, caption, "11 places"). Sharing it shows "This post has 11 spots" with the places as filled rows, all picked. They're all saved already, so "Save all" says "All 11 were already in. You're thorough." and adds no duplicates.
+```
+
+**Check it:**
+- Back to the app after saving: Find says "Search my 106 places" and Hide & Seek tops Recently
+  saved.
 - Share the same post again: "Already in your places."
-- The roundup post's Save all adds nothing new and says so.
+- The roundup post's Save all adds nothing new and says so. (The slim data has no roundup post.)
 
 ---
 
