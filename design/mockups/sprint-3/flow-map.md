@@ -307,18 +307,19 @@ change what's on screen and carry across screens.
 
 | Section | Frames |
 |---|---|
-| Log a visit | LOG-1 (location on), LOG-1 search (location off, fake typing "a", "as", "asa"), FIND-3 second way in (now with moods), **LOG-2 live** (one screen for every place), LOG-3 static sheet and LOG-2 with gyoza (reference only, out of the click path), LOG-4 (shows the logged place, rating and dish count), FIND-3 after the visit (now with moods), LOG-3 overlay sheets for dish 1 and dish 2 |
-| Onboarding | ON-1, ON-2, ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary, ON-4 Pick another (overlay, search "dominican") |
+| Log a visit | LOG-1 (location on, with a "Somewhere else? Search my places" bar under the guess), LOG-1 search (fake typing "a", "as", "asa"), FIND-3 second way in (now with moods), **LOG-2 live** (one screen for every place), LOG-3 static sheet and LOG-2 with gyoza (reference only, out of the click path), LOG-4 (shows the logged place, rating and dish count), FIND-3 after the visit (now with moods), LOG-3 overlay sheets for dish 1 and dish 2, LOG-1 Search everywhere (fake typing "way", "wayback"; Wayback Burgers, not in my places) |
+| Onboarding | ON-1, ON-2 (six sources, each row switches on and off: Instagram, Notion, Google Maps saved lists, Apple Notes, Pinterest, a spreadsheet), ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary, ON-4 Pick another (overlay, search "dominican") |
 | Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway") |
 | Place pages (new) | 24 place pages (instances of `WF/Place page`), each with its own Edit moods sheet (instances of `WF/Edit moods sheet`) |
 | Lists | LIST-1 (live names and counts, plus "Road trip eats" once made), LIST-2 for each of the 6 lists, New list sheet (overlay), Edit list sheet for each list (overlay: rename, remove, add) |
-| Guidebook | GB-1, GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated, GB-1 filtered to Japanese, Mexican and Italian deli, Cuisine pick sheet (overlay) |
+| Guidebook | GB-1 (with a "Today" row once you log a visit), GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated (the new visit sits in its rating bucket), GB-1 filtered by cuisine (multi-select, one frame for any mix), Cuisine pick sheet (overlay, tick boxes, Done and Clear all), GB-2 for the visit you just logged |
 | Save from Instagram | Instagram post (placeholder), SH-1 share sheet, back in Instagram with the "Saved" toast, SH-1 Pick another (overlay) |
 
 Parts used to build these, in "Wireframe parts (place pages)" next to the original parts frame:
 `WF/Place page` (text properties: Name, Meta, Why I saved it, My visits, Guessed note, Back
 label; exposed mood chips; Third mood on/off), `WF/Edit moods sheet`, `WF/Log screen (live)`,
-`WF/Mood toggle` (Guessed / Kept / Off), `WF/Add button` (+ Add / Added).
+`WF/Mood toggle` (Guessed / Kept / Off), `WF/Add button` (+ Add / Added), `WF/Visit (logged
+today)` (the GB-1 row for the visit just logged).
 
 **Place pages and the lists they're on** (all facts from `discovery/saved-places.csv`):
 
@@ -357,8 +358,23 @@ label; exposed mood chips; Third mood on/off), `WF/Edit moods sheet`, `WF/Log sc
   rename (shows on LIST-1 and LIST-2), Remove / Undo a place, + Add / Added a suggestion; LIST-2
   and the count change at once. New list: type the name, add places, "Save list"; it appears on
   LIST-1 and opens its own LIST-2. Long lists scroll.
-- **Guidebook.** Newest / Top rated swap frames; Cuisine opens a pick sheet; each cuisine shows a
-  filtered GB-1 with a "<cuisine> · Clear" chip that goes back to Newest.
+- **Log tab.** Every Log tab and "+" opens LOG-1 (location on). Its search bar opens the typing
+  search; any result opens the live log for that place. "Search everywhere" types "wayback" and
+  finds Wayback Burgers (a real save from the CSV that isn't drawn anywhere else, treated here as
+  not yet in my places); tapping it logs it.
+- **Onboarding sources.** Each ON-2 row switches on and off (Instagram, Notion and Google Maps on
+  by default; Apple Notes, Pinterest and the spreadsheet off).
+- **The visit you log shows up in the Guidebook.** "Save visit" copies the log into its own
+  guidebook variables, so a later log doesn't change it until that one is saved. GB-1 then shows a
+  "Today" row (place, rating, dish count, dishes with verdicts) and an updated stats line, and
+  tapping it opens a GB-2 with the rating, moods, dishes, verdicts and note. "See it in my
+  guidebook" lands on GB-1. Top rated places it in the right bucket (5, 4, or 3 or lower).
+- **Guidebook filters.** Newest / Top rated swap frames. Cuisine opens a sheet with tick boxes
+  (Japanese, Mexican, Italian); tick any mix and Done shows one filtered GB-1 with visits matching
+  any ticked cuisine and a chip ("Mexican · Clear" or "2 cuisines · Clear") that clears them all.
+  "Clear all" on the sheet does the same. The visit you logged is included when its place is
+  Japanese (Asa Ramen, Mensho Ramen, Koyote), Mexican (Holy Taco, Carnitas el 7 Machos, La Casa
+  Del Tamal) or Italian (Caputo's, Caffé Molise, Salt & Olive, Màstra).
 - **Sheets** are full-screen overlays with a dimmed backdrop that closes on tap (the Plugin API
   can't set an overlay to bottom-aligned, so the sheet is drawn at the bottom of a full frame).
 
@@ -377,8 +393,19 @@ label; exposed mood chips; Third mood on/off), `WF/Edit moods sheet`, `WF/Log sc
 - Variables persist for the whole Present session. Restarting the prototype resets them (lists
   back to their imported state, "Road trip eats" gone).
 - Instagram Food shows its 6 nearest places of 90; the count is real, the rest aren't drawn.
-- Only Asa Ramen, Holy Taco and Caputo's have a "been" page or a GB-2; a place you log in the
-  prototype doesn't get a new GB-1 row (GB-1 is fixed at 3 visits).
+- Only Asa Ramen, Holy Taco and Caputo's have a "been" place page. A place you log gets the
+  "Today" row and its GB-2, but its place page still says "Not been yet".
+- Only the latest log shows in the Guidebook; logging twice replaces the "Today" row. Logging
+  Asa Ramen shows it twice (Today and the drawn Nov 27 visit).
+- The "Today" GB-2 shows the moods as the app guessed them; keeping or dropping a mood on the log
+  screen isn't carried over (those toggles have no variables behind them).
+- The cuisine sheet only offers the three cuisines of the drawn visits. A logged visit at, say, a
+  Peruvian or Thai place can't be filtered for, and it's hidden while a filter is on.
+- The filtered GB-1's top line doesn't count visits ("Visits matching any cuisine you picked").
+- "Search everywhere" always finds Wayback Burgers, whatever was typed before.
+- ON-2's switches don't change ON-3, which always shows Notion, Instagram and Google Maps.
+- "Paste a link" wasn't added to ON-2: it isn't an on/off source, so it would belong on its own
+  screen or in the Save from Instagram flow.
 - Each log offers two dish slots; after two, "+ Add a dish" disappears.
 - Edit moods sheets show the place's moods all still guessed; tapping chips inside them doesn't
   change anything (the toggles are live on LOG-2 only).
