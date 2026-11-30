@@ -134,8 +134,8 @@ visit** button on a place's page (FIND-3), which opens LOG-2 for that place.
 | Step | Screen | What the user does | Ways in | Ways out |
 |---|---|---|---|---|
 | 1 | **LOG-1 Confirm or search** | Location on: "You're at Asa Ramen?" with "Yes, log it" / "Not here" (Not here opens search), plus other saved places nearby (Holy Taco, Carnitas el 7 Machos). Location off: the search bar is open with the keyboard up; type "asa", tap Asa Ramen (saved places first, then "Search everywhere") | + Log tab; GB-1 empty state | LOG-2 for the confirmed or picked place; Cancel → wherever they were |
-| 2 | **LOG-2 Log the visit** | One screen, top to bottom: rate the place (the big control), date (today, tap to change), dishes (each with loved / fine / skip), a note. "Save visit" | LOG-1; FIND-3 "Log a visit"; GB-2 "Edit this visit" | LOG-3 (add a dish); LOG-4 (save); Cancel → asks "Keep this draft?", then back where it started |
-| 3 | **LOG-3 Add a dish** (sheet) | Types a dish ("Gyoza"), taps loved / fine / skip, optional photo **[platform: camera]**. "Add another" or "Done" | LOG-2 | Back to LOG-2 with the dish in the list |
+| 2 | **LOG-2 Log the visit** | One screen, top to bottom: rate the place (the big control), date (today, tap to change), dishes (each with skip / fine / loved), a note. "Save visit" | LOG-1; FIND-3 "Log a visit"; GB-2 "Edit this visit" | LOG-3 (add a dish); LOG-4 (save); Cancel → asks "Keep this draft?", then back where it started |
+| 3 | **LOG-3 Add a dish** (sheet) | Types a dish ("Gyoza"), taps skip / fine / loved, optional photo **[platform: camera]**. "Add another" or "Done" | LOG-2 | Back to LOG-2 with the dish in the list |
 | 4 | **LOG-4 Logged** | Sees the payoff: "Saved. Future you says thanks." The place's card with its new rating and dish count. "See it in my guidebook" or "Done" | LOG-2 save | GB-2 (this visit); "Done" → back where the log started (FIND-3 in the prototype, now showing the visit) |
 
 **States that matter**
@@ -242,7 +242,7 @@ and Guidebook (GB-1 and its states), and pushes PROFILE-1; Back returns to where
 | LIST-2 | List detail | Lists | The places on one list | Place rows (name, cuisine, distance, saved note, been or not), list / map, Edit (sheet), empty-list state |
 | LOG-1 | Confirm or search | Log | Find the place to log, then go straight to LOG-2 | Location on: "You're at Asa Ramen?", "Yes, log it" / "Not here", nearby saved places. Location off: open search bar, saved-place results, "Search everywhere" |
 | LOG-2 | Log the visit | Log | Capture the visit on one screen | Big rating control, date, dish list with verdicts, "+ Add a dish", note, Save (pressed and saving states) |
-| LOG-3 | Add a dish | Log | Add one dish quickly | Sheet: dish name, loved / fine / skip, optional photo, Add another / Done |
+| LOG-3 | Add a dish | Log | Add one dish quickly | Sheet: dish name, skip / fine / loved, optional photo, Add another / Done |
 | LOG-4 | Logged | Log | Reward the save | "Saved. Future you says thanks.", place card with new rating, See it in my guidebook, Done |
 | GB-1 | Guidebook | Guidebook | Look back at every visit | Stats line, sort and filter, visits by month, empty state |
 | GB-2 | Visit | Guidebook | Read one visit in full | Rating, dishes and verdicts, note, photos, Edit this visit, Go again |
@@ -371,7 +371,8 @@ content (all/cozy)` (the pins and their links live in these).
   believable dishes, a note and where to return. Rating dots fill on tap and the label updates
   ("4 of 5 · Really good"). Save stays off ("Rate it to save") until there's a rating. Mood
   chips toggle Guessed → Kept → Off. "+ Add a dish" opens the LOG-3 sheet: tap the name to type
-  it, optionally pick Loved / Fine / Skip (tap the picked one again to clear it), Done, and the
+  it, optionally pick Skip it / Fine / Loved (worst to best, left to right; tap the picked one
+  again to clear it), Done, and the
   dish shows on LOG-2. There's no default verdict: a dish with none shows just its name on LOG-2,
   the GB-1 "Today" row and GB-2. Tap a dish on LOG-2 to edit it: the sheet opens as "Edit dish"
   with the name and verdict filled in; change the verdict, tap the name to retype it (it clears,
