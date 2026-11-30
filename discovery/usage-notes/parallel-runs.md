@@ -163,6 +163,8 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 |---|---|---|---|---|---|---|---|
 | 1 | ui-designer (fresh) | Close the gaps in the flow map's "Prototype shortcuts" list, plus a mid-run scope addition (fake typing, live log, make and edit lists, full-width tap areas, Guidebook filters) | no (no Bash) | 11:52 | 12:28 | 36 min (2185 s) | done |
 | 1b | same agent (resumed) | Move the Parts frame off the Log section (cockpit caught the overlap in a screenshot) | no | 12:30 | 12:30 | 13 s | done |
+| 2 | same agent (resumed) | Round 2: search on LOG-1 + log an unsaved place, more import sources on onboarding, demo log appears in the Guidebook, multi-select cuisine filter | no | 12:41 | 12:48 | 7 min (403 s) | done |
+| 2 (parallel) | ui-designer (fresh) | Map view on the Find tab: List/Map toggle, pins, preview cards. Find section only; no repo edits (flow-map.md owned by the other agent this round) | no | 12:43 | 12:54 | 11 min (646 s) | done |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
@@ -185,3 +187,13 @@ variables. 50 tool calls, about 335k subagent tokens. The only repo file it edit
 - No Figma timeouts this run (`caffeinate -i` running, lid open).
 
 **Not yet verified:** nobody has clicked through it in Present mode yet.
+
+**Round 2 (12:41 to 12:54):** two ui-designer agents ran in parallel on the same Figma file for
+the first time. The resumed one did round 2 (Log, Onboarding, Guidebook sections, variables,
+`flow-map.md`); a fresh one built the Find map in a new "Find · Map" section. They were kept
+apart by section and by giving `flow-map.md` to one owner: the map agent handed back a paste-in
+and the cockpit merged it. No conflicts, no overlaps on the canvas (cockpit screenshot of each
+section), no Figma timeouts. The map agent added 21 pins, 26 preview frames and its own parts
+frame in about 11 minutes. Lesson: one Figma file can take two agents at once if each owns
+whole sections and shared parts (tab bar, variables, components) stay with one of them.
+Nobody has clicked through either round in Present mode yet.
