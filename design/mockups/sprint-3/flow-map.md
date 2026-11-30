@@ -321,7 +321,7 @@ change what's on screen and carry across screens.
 |---|---|
 | Log a visit | LOG-1 (location on, with a "Somewhere else? Search my places" bar under the guess), LOG-1 search (fake typing "a", "as", "asa"), FIND-3 second way in (now with moods), **LOG-2 live** (one screen for every place), LOG-3 static sheet and LOG-2 with gyoza (reference only, out of the click path), LOG-4 (shows the logged place, rating and dish count), FIND-3 after the visit (now with moods), LOG-3 overlay sheets for dish 1 and dish 2, LOG-1 Search everywhere (fake typing "way", "wayback"; Wayback Burgers, not in my places) |
 | Onboarding | ON-1, ON-2 (six sources, each row switches on and off: Instagram, Notion, Google Maps saved lists, Apple Notes, Pinterest, a spreadsheet), ON-3, ON-3 partway (64 of 106), ON-4, ON-4 summary, ON-4 Pick another (overlay, search "dominican") |
-| Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway"); in the "Find · Map" section: FIND map (all places, 21 pins), FIND map zoomed out (clusters 69 / 22 / 4, "95 of 106"), FIND map Cozy (5 pins), and a pin preview for each pin (21 on the all-places map, 5 on the Cozy map) |
+| Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway"); in the "Find · Map" section: FIND map (all places, 21 pins), FIND map zoomed out (clusters 69 / 22 / 4, "95 of 106"), FIND map Cozy (5 pins), and a pin preview for each pin (21 on the all-places map, 5 on the Cozy map); in "Find · Map · moods": a FIND-2 list and map per mood (Quick bite, Date night, Late night, Brunch, Sweet tooth), Open now and Not been yet maps for all six moods (Late night · Open now is an empty state), and a pin preview for every place on a mood map; in "Find · Map · zoom": the Utah County close-up (11 pins and previews) and Park City (4 pins) |
 | Place pages (new) | 24 place pages (instances of `WF/Place page`), each with its own Edit moods sheet (instances of `WF/Edit moods sheet`) |
 | Lists | LIST-1 (live names and counts, plus "Road trip eats" once made), LIST-2 for each of the 6 lists, New list sheet (overlay), Edit list sheet for each list (overlay: rename, remove, add) |
 | Guidebook | GB-1 (with a "Today" row once you log a visit), GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated (the new visit sits in its rating bucket), GB-1 filtered by cuisine (multi-select, one frame for any mix), Cuisine pick sheet (overlay; a picked row turns dark with a bold label and a check; Done and Clear all), GB-2 for the visit you just logged |
@@ -414,6 +414,17 @@ content (all/cozy)` (the pins and their links live in these).
   the place page, tapping the map closes the preview. "−" zooms out to clusters; a cluster, "+"
   or recenter zooms back in. Cozy on the map goes to the Cozy map. The search bar on the map
   works like FIND-1's.
+- **Map filters and zoom.** Every mood chip on the map (Cozy, Quick bite, Date night, Late night,
+  Brunch, Sweet tooth; the chip row scrolls sideways) opens that mood's map with the chip filled,
+  a count ("9 Quick bite places") and its own pin previews; tap the chip again to clear. Each
+  mood has a FIND-2 list with List / Map both ways, and FIND-1's mood chips open those lists.
+  "Open now" (hours guessed from Google, at 9:41 AM) and "Not been yet" (hides Asa Ramen, Holy
+  Taco, Caputo's) narrow a mood map further; Late night · Open now is the empty state ("Too
+  early for late night.", "Show them anyway"). "+" on the all-places map opens a Utah County
+  close-up (11 pins); "−" from any mood map goes to the clusters; the Park City bubble opens Park
+  City (4 places, previews say "Not in the prototype yet"); recenter returns to that view's
+  default. Places per mood: Cozy 5, Quick bite 9, Date night 9, Late night 5, Brunch 4, Sweet
+  tooth 4.
 - **Sheets** are full-screen overlays with a dimmed backdrop that closes on tap (the Plugin API
   can't set an overlay to bottom-aligned, so the sheet is drawn at the bottom of a full frame).
 
@@ -454,11 +465,14 @@ content (all/cozy)` (the pins and their links live in these).
   (95 of 106 in Utah; 11 off the map). Four places with pages sit off the map (The Pub in Cedar
   City, The Red Llama and Rosario's in Colorado, Olé Churros in Las Vegas). Pin positions are
   approximate and downtown SLC is spread out so its pins can be tapped. Tapping a low pin shifts
-  the map up, but you can't drag or pinch. The Cozy map shows the same area as the full map, so
-  its top half is empty.
+  the map up, but you can't drag or pinch.
+- Map filters: opening hours are made up and "now" is always 9:41 AM. Only one of Open now or Not
+  been yet at a time. Closing a preview, or tapping List, drops Open now / Not been yet. "−" from
+  a mood map loses the mood. "+" only works on the all-places map (Utah County is the closest
+  zoom). Park City's moods and distances are invented and its places have no pages. On the mood
+  lists only the mood chip works. To switch from one mood to another, clear the first.
 - Not wired: Directions, "Change" (date), photos, "Add to a list" and "Add a note" on SH-1,
-  FIND-1's other moods and cuisines, "Near me"; on the map, "+", "−" on the Cozy map, the Park
-  City bubble, and the other moods. The FIND-3 location switch (Holy Taco) and closed-place
+  FIND-1's cuisines, "Near me". The FIND-3 location switch (Holy Taco) and closed-place
   states aren't drawn. The map has no location-off, Peruvian, several-locations, closed-place or
   "been" preview states.
 - The Edit moods sheet for Asa Ramen is the original (kept and guessed mixed); the others are
