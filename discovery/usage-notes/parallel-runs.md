@@ -168,6 +168,7 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 | 2 (parallel) | ui-designer (fresh) | Map view on the Find tab: List/Map toggle, pins, preview cards. Find section only; no repo edits (flow-map.md owned by the other agent this round) | no | 12:43 | 12:54 | 11 min (646 s) | done |
 | 3 | round 1-2 agent (resumed) | Settings / profile screen, then (queued mid-run) ON-2 switches without overlaid text and cuisine sheet without checkboxes: avatar on Find and Guidebook tops, PROFILE-1, source sheets, preferences, moods, data, about | no | 13:13 | 13:18 | 5½ min (325 s) | done |
 | 3 (parallel) | map agent (resumed) | Map controls: mood chips filter pins, List/Map per mood, zoom in/out, Park City, recenter, Open now / Not been yet. Wires instances only; avatar on map tops comes from the round 3 agent | no | 13:16 | 13:27 | 10½ min (622 s) | done |
+| 4 | round 1-3 agent (resumed) | Editable dishes on the live log and Edit this visit (rename, change or clear verdict, remove); no default verdict anywhere | no | 13:33 | 13:38 | 4½ min (279 s) | done |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
@@ -210,3 +211,18 @@ and all 17 new tops have the button. Its one change to an original top was a pro
 agent with SendMessage worked again: it finished the profile screen, then did the fixes in the
 same hand-back. Cockpit screenshots of both map tops and every new section: no overlaps. The map
 agent's round added about 75 frames in 10½ minutes.
+
+**Round 4 (13:33 to 13:38), and a bug hidden since round 1:** while adding editable dishes, the
+agent found that Figma's prototype conditionals keep only **if / else**. Any third branch it had
+written lost its condition, with no error. That had silently broken FIND-1 and LOG-1 typing, LOG-4
+"Done", the list counts in Edit and New list, the Top rated bucket and cuisine tagging on Save,
+"Go again" on the just-logged visit, and the multi-select cuisine Done. All of these had been
+reported as working in rounds 1 to 3. It rewrote each as a run of single "if" checks and read
+them back. Lessons:
+- **A screenshot can't check prototype logic.** Every cockpit check today was a screenshot, and
+  none could have caught this. The agents' "read the links back" checks only covered links, not
+  conditions. Variable-driven taps need a Present-mode click-through (or a read-back of every
+  conditional's branches) before they're called done.
+- **A Figma API write that "succeeds" can still drop part of what it was given.** Read back what
+  matters after writing it, not just the node count.
+The map agent's work used frame swaps, not conditionals, so it isn't affected.
