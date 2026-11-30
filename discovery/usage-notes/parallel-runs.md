@@ -169,6 +169,7 @@ post-log place page. One ui-designer subagent works in Figma; no worktree (it ha
 | 3 | round 1-2 agent (resumed) | Settings / profile screen, then (queued mid-run) ON-2 switches without overlaid text and cuisine sheet without checkboxes: avatar on Find and Guidebook tops, PROFILE-1, source sheets, preferences, moods, data, about | no | 13:13 | 13:18 | 5½ min (325 s) | done |
 | 3 (parallel) | map agent (resumed) | Map controls: mood chips filter pins, List/Map per mood, zoom in/out, Park City, recenter, Open now / Not been yet. Wires instances only; avatar on map tops comes from the round 3 agent | no | 13:16 | 13:27 | 10½ min (622 s) | done |
 | 4 | round 1-3 agent (resumed) | Editable dishes on the live log and Edit this visit (rename, change or clear verdict, remove); no default verdict anywhere | no | 13:33 | 13:38 | 4½ min (279 s) | done |
+| 5 | round 1-4 agent (resumed) | Dish verdict chips reordered to Skip it · Fine · Loved; bindings read back | no | 13:43 | 13:44 | 45 s | done |
 
 `caffeinate -i` is running for the length of the run (Run 2's lesson).
 
