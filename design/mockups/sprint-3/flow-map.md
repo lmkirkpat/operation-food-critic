@@ -433,6 +433,9 @@ content (all/cozy)` (the pins and their links live in these).
   tooth 4.
 - **Sheets** are full-screen overlays with a dimmed backdrop that closes on tap (the Plugin API
   can't set an overlay to bottom-aligned, so the sheet is drawn at the bottom of a full frame).
+  Only the dimmed area closes a sheet: each sheet's panel has a harmless tap of its own (it sets
+  the unused `proto/noop` variable), so tapping a heading, the handle, empty space or
+  "+ Add a photo" inside a sheet does nothing instead of falling through and closing it.
 
 **Starting points (Present mode):**
 
