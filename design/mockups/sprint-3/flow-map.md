@@ -213,6 +213,18 @@ save. It's a single screen in the prototype, shown as a separate entry point on 
   name and note. Beli dead-ends here; we shouldn't.
 - SH-1 **no connection**: "Saved the link. I'll work out the place when you're back online."
 
+## Extra: Profile and settings (PROFILE), added 2026-11-30
+
+No fifth tab. A small round "Me" button sits at the top right of Find (FIND-1 and both map tops)
+and Guidebook (GB-1 and its states), and pushes PROFILE-1; Back returns to wherever it was opened.
+
+| Step | Screen | What the user does | Ways in | Ways out |
+|---|---|---|---|---|
+| 1 | **PROFILE-1 Profile & settings** (one scrolling screen) | Sees "You" and the stats (106 places saved, visits, dishes rated, cities); checks which sources are connected and when they last imported; flips preferences (Location, Distance miles/km, Guidebook opens on Newest/Top rated, Guessed moods); opens My moods; exports a CSV or starts over; sends feedback | "Me" button on Find and Guidebook | Source sheet; My moods sheet; Start over sheet; Back |
+| 2 | **Source sheet** (one per source) | "Import again", "Disconnect" or "Connect"; on Instagram, "Save from Instagram in one tap" explains the share sheet | PROFILE-1 source row | Done; the Instagram row opens the Save from Instagram flow |
+| 3 | **My moods sheet** | Sees the 9 moods the app guesses from; "+ Make your own mood" | PROFILE-1 | Done |
+| 4 | **Start over sheet** (destructive confirm) | "Cancel, keep everything" first, then "Yes, delete everything" | PROFILE-1 | Either closes the sheet in the prototype |
+
 ## Screen list
 
 **16 screens.** States are drawn as variants of their screen, not counted as screens.
@@ -312,8 +324,13 @@ change what's on screen and carry across screens.
 | Find | FIND-1, FIND-1 searching (fake typing "r" → "ramen", results narrow), FIND-2 Cozy, FIND-2 no results (Peruvian), FIND-3 Asa Ramen, FIND-3 Edit moods sheet (Asa Ramen), FIND-2 Peruvian at any distance ("Show them anyway"); in the "Find · Map" section: FIND map (all places, 21 pins), FIND map zoomed out (clusters 69 / 22 / 4, "95 of 106"), FIND map Cozy (5 pins), and a pin preview for each pin (21 on the all-places map, 5 on the Cozy map) |
 | Place pages (new) | 24 place pages (instances of `WF/Place page`), each with its own Edit moods sheet (instances of `WF/Edit moods sheet`) |
 | Lists | LIST-1 (live names and counts, plus "Road trip eats" once made), LIST-2 for each of the 6 lists, New list sheet (overlay), Edit list sheet for each list (overlay: rename, remove, add) |
-| Guidebook | GB-1 (with a "Today" row once you log a visit), GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated (the new visit sits in its rating bucket), GB-1 filtered by cuisine (multi-select, one frame for any mix), Cuisine pick sheet (overlay, tick boxes, Done and Clear all), GB-2 for the visit you just logged |
+| Guidebook | GB-1 (with a "Today" row once you log a visit), GB-1 empty, GB-2 Asa Ramen, GB-2 Holy Taco, GB-2 Caputo's, GB-1 Top rated (the new visit sits in its rating bucket), GB-1 filtered by cuisine (multi-select, one frame for any mix), Cuisine pick sheet (overlay; a picked row turns dark with a bold label and a check; Done and Clear all), GB-2 for the visit you just logged |
 | Save from Instagram | Instagram post (placeholder), SH-1 share sheet, back in Instagram with the "Saved" toast, SH-1 Pick another (overlay) |
+| Profile (new) | PROFILE-1 Profile & settings (scrolls), source sheets for Instagram, Notion, Google Maps saved lists, Apple Notes, Pinterest and a spreadsheet (overlays), My moods sheet (overlay), Start over confirm (overlay) |
+
+The "Me" profile button (`WF/Profile button`) sits top right on FIND-1, GB-1, GB-1 empty, GB-1 Top
+rated, GB-1 filtered, and inside `WF/Find map top (all)` and `WF/Find map top (cozy)`, so every
+map frame has it.
 
 Parts used to build these, in "Wireframe parts (place pages)" next to the original parts frame:
 `WF/Place page` (text properties: Name, Meta, Why I saved it, My visits, Guessed note, Back
@@ -366,14 +383,28 @@ content (all/cozy)` (the pins and their links live in these).
   finds Wayback Burgers (a real save from the CSV that isn't drawn anywhere else, treated here as
   not yet in my places); tapping it logs it.
 - **Onboarding sources.** Each ON-2 row switches on and off (Instagram, Notion and Google Maps on
-  by default; Apple Notes, Pinterest and the spreadsheet off).
+  by default; Apple Notes, Pinterest and the spreadsheet off). The switch has no text label: dark
+  track with the knob on the right is on, light outlined track with the knob on the left is off.
+  The whole row is the tap target. The profile's switches are the same.
+- **Profile.** The "Me" button pushes PROFILE-1; Back returns. Visits and dishes count up after
+  you save a log (3 → 4 visits; 5 → 5, 6 or 7 dishes). Source rows show connected (with place
+  count and "last import Nov 2") or not connected; each opens its sheet, where Connect /
+  Disconnect flips the row and "Import again" shows "On it. We'll ping you…". Instagram's sheet
+  links "Save from Instagram in one tap" to the Instagram post that starts the share flow.
+  Preferences toggle (Location, Guessed moods) and switch segments (Miles / Km, Newest / Top
+  rated). Two of them change the app: "Guidebook opens on: Top rated" makes the Guidebook tab
+  open Top rated, and Location off makes the Log tab open straight into the typing search.
+  My moods: "+ Make your own mood" adds "Patio weather" and the row says "1 of your own". Export
+  shows a toast (tap to dismiss); "Send feedback" shows a line that it would open mail; Start over
+  asks first, with Cancel on top.
 - **The visit you log shows up in the Guidebook.** "Save visit" copies the log into its own
   guidebook variables, so a later log doesn't change it until that one is saved. GB-1 then shows a
   "Today" row (place, rating, dish count, dishes with verdicts) and an updated stats line, and
   tapping it opens a GB-2 with the rating, moods, dishes, verdicts and note. "See it in my
   guidebook" lands on GB-1. Top rated places it in the right bucket (5, 4, or 3 or lower).
-- **Guidebook filters.** Newest / Top rated swap frames. Cuisine opens a sheet with tick boxes
-  (Japanese, Mexican, Italian); tick any mix and Done shows one filtered GB-1 with visits matching
+- **Guidebook filters.** Newest / Top rated swap frames. Cuisine opens a sheet of cuisine rows
+  (Japanese, Mexican, Italian); a picked row turns dark with a white bold label and a check icon,
+  so it isn't shown by colour alone. Pick any mix and Done shows one filtered GB-1 with visits matching
   any ticked cuisine and a chip ("Mexican · Clear" or "2 cuisines · Clear") that clears them all.
   "Clear all" on the sheet does the same. The visit you logged is included when its place is
   Japanese (Asa Ramen, Mensho Ramen, Koyote), Mexican (Holy Taco, Carnitas el 7 Machos, La Casa
@@ -432,6 +463,13 @@ content (all/cozy)` (the pins and their links live in these).
   "been" preview states.
 - The Edit moods sheet for Asa Ramen is the original (kept and guessed mixed); the others are
   fresh (all guessed).
+- Profile: the stats only count up for the latest log (always "4 visits"); places saved (106) and
+  cities (2) never change. Profile sources are separate from ON-2's switches, and Disconnect
+  doesn't remove that source's places. Distance (miles/km) and Guessed moods switch but change
+  nothing else. "Make your own mood" always adds "Patio weather" (no typing). Export, "Yes,
+  delete everything" and "Send feedback" only show a response; nothing is exported, deleted or
+  sent. PROFILE-1 has no tab bar (it's a pushed screen; Back is the way out). The "Me" button
+  isn't on GB-2, FIND-2/3 or the list screens.
 - The Log lane's static LOG-3 sheet and "LOG-2 with gyoza" are kept for reference but are out of
   the click path.
 
