@@ -88,7 +88,8 @@ stays in the family: weight or width, never a second typeface.
 - Stacked cards and keys: 10px apart; 20px above a section label.
 - **Backgrounds run behind the status bar.** The status bar is transparent; each screen's
   background (or a plate's accent) starts at the top of the frame, above the Dynamic Island.
-  Over accent, status bar text is `on-accent`. Content starts below it (54px).
+  Over accent, status bar text is `on-accent`. Content starts 68px from the top of the frame (the 54px status bar plus 14px), on every
+  screen, from one shared top-inset value.
 - Screens with thumb tabs keep a 30px strip on the right for them: the content column ends
   46px from the edge, and the tabs start below the chip bar.
 
@@ -169,7 +170,7 @@ The same screens and copy as `flow-map.md` and the Make build. What changes visu
 | **Log: confirm** | Plate reading "YOU'RE AT" over "ASA RAMEN"; "Yes, log it" primary, "Not here" key, then nearby entry rows. |
 | **Log** | Plate; "Last time" line; the dial; the readout; Today row; mood keys; dishes with Skip it · Fine · Loved as small keys; note; "STAMP IT" primary (disabled reads "RATE IT TO SAVE"). |
 | **Logged** | The L stamp lands (scale 1.6 → 1, fade in, 220ms ease-out, one 8ms vibration), then "SAVED. FUTURE YOU SAYS THANKS." as a screen title and a small line "Entry 009 now has 2 visits and 4 dishes." Buttons: "See it in my guidebook" (key), "Done" (primary). |
-| **Guidebook** | Title "GUIDEBOOK", the stat strip, Newest | Top rated as two keys, "Cuisine ▾" key; month section labels; each visit as a raised card (10px apart): place name and "27 Nov · Tonkotsu loved, gyoza fine" on the left, the S stamp on the right, where stamps sit on entry rows. |
+| **Guidebook** | Title "GUIDEBOOK", the stat strip, Newest | Top rated as two keys, "Cuisine ▾" key; month section labels; each visit as a raised card (10px apart): place name and "27 Nov · Tonkotsu loved, gyoza fine" on the left, an M stamp (54px) on the right in a 64px column. |
 | **Guidebook, empty** | A dashed 150px circle where the stamp would go: "Your first stamp goes here." with "Log a visit". |
 | **Visit** | Plate ("Visit · 27 Nov 2026" over the name); the M stamp beside "Really good" and "Visit 1 · Orem"; "WHAT I ATE" with the verdict word in `accent` for Loved and `ink-2` otherwise; "NOTE". Bottom: "Edit this visit" key, "Go again" primary. |
 | **My lists** | Title "LISTS"; each list as a chapter: number (1, 2, 3...), "CHAPTER 1 · INSTAGRAM" small label, the list name, the count on the right. "+ New list" key. |

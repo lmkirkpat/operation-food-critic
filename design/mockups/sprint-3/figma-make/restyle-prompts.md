@@ -46,7 +46,7 @@ Radii allowed: 10, 12, 14, 22 (sheet tops), round. No pills.
 
 TAB BAR: paper background, top hairline in rule, inactive ink-2, active accent and bold. The Log tab is a 40px raised accent key with a white Plus, centred inside its slot; nothing rises above the bar's top line.
 
-LAYOUT: 16px side gutters on every screen; nothing touches the frame edge. 10px between stacked cards. Backgrounds run up behind the status bar.
+LAYOUT: 16px side gutters on every screen; nothing touches the frame edge. 10px between stacked cards. Backgrounds run up behind the status bar; content starts 68px from the top.
 ```
 
 **Check it:**
@@ -176,7 +176,7 @@ LOGGED: replace the grey dot burst with the L stamp landing in the centre: it st
 ```
 Restyle the Guidebook and Visit. Keep sorting, filters, editing and copy.
 
-GUIDEBOOK: title "GUIDEBOOK", the stat strip (visits, dishes, cities; live, and filtered by Cuisine as before), then Newest | Top rated as two keys side by side (the active one filled) and the Cuisine ▾ key. Month names and Top rated buckets are section labels. Each visit is a raised card (radius 12, 10px gap between cards): the place name (entry-name style) and "27 Nov · Tonkotsu loved, gyoza fine" (dishes joined, verdict lowercased; untagged dishes are just the name), and an S stamp on the RIGHT in a 40px column, as on entry rows. "Today" replaces the date for today's visits.
+GUIDEBOOK: title "GUIDEBOOK", the stat strip (visits, dishes, cities; live, and filtered by Cuisine as before), then Newest | Top rated as two keys side by side (the active one filled) and the Cuisine ▾ key. Month names and Top rated buckets are section labels. Each visit is a raised card (radius 12, 10px gap between cards): the place name (entry-name style) and "27 Nov · Tonkotsu loved, gyoza fine" (dishes joined, verdict lowercased; untagged dishes are just the name), and an M stamp (54px) on the RIGHT in a 64px column. "Today" replaces the date for today's visits.
 EMPTY: a 150px dashed accent circle where a stamp would be, "Your first stamp goes here." and a "Log a visit" primary button.
 ONE VISIT: keep "One down. Plenty to go."
 
@@ -252,7 +252,7 @@ Layout fixes on every screen. Change only spacing and backgrounds.
 
 GUTTERS: every screen's content has 16px padding left and right. Titles, section labels, body text, search fields, keys, cards and buttons all sit inside it; nothing touches the frame edge. Full-width bands (plates, the Welcome cover, sheet backgrounds, the tab bar) still run edge to edge, but their text keeps the 16px inset. Stacked cards and keys have 10px gaps.
 
-STATUS BAR: the status bar (9:41 and the Dynamic Island) is transparent and sits on top of the screen. Each screen's own background starts at the very top of the frame, behind it: paper on normal screens; accent on the Welcome cover and on screens that start with a plate, so the teal runs up past the island. Over accent, the status bar text and icons are on-accent. Content starts below the status bar (54px). Sticky headers fill behind the status bar with their own background while scrolling.
+STATUS BAR: the status bar (9:41 and the Dynamic Island) is transparent and sits on top of the screen. Each screen's own background starts at the very top of the frame, behind it: paper on normal screens; accent on the Welcome cover and on screens that start with a plate, so the teal runs up past the island. Over accent, the status bar text and icons are on-accent. Content starts 68px from the top of the frame (54px status bar plus 14px), set by one shared variable. Sticky headers fill behind the status bar with their own background while scrolling.
 ```
 
 **F2: the Log tab and the log screen**
@@ -269,7 +269,7 @@ The region thumb tabs on Find and Results cover content. Give them their own str
 
 **F4: Guidebook cards, stamps and the cover line**
 ```
-GUIDEBOOK: each visit is a raised card (radius 12) with 10px between cards and 20px above each month or Top rated label. Inside the card: the place name and the date and dishes line on the left, and the S stamp on the RIGHT, in a 40px column, vertically centred, matching where stamps sit on entry rows. Nothing else on the Guidebook changes.
+GUIDEBOOK: each visit is a raised card (radius 12) with 10px between cards and 20px above each month or Top rated label. Inside the card: the place name and the date and dishes line on the left, and the M stamp (54px) on the RIGHT, in a 64px column, vertically centred. Nothing else on the Guidebook changes.
 
 WELCOME: the small line "UTAH COUNTY & BEYOND · 1ST EDITION" is on-accent (#F6F4EE), not grey. No grey text anywhere on the teal cover.
 ```
@@ -319,4 +319,16 @@ Entry numbers come from each place's position in places.json (1-based, padded to
 **It rebuilt the app and lost earlier screens or behaviour:**
 ```
 This is a restyle. Restore what you removed, then change only styles and the components I named, touching only the files they need.
+```
+
+**Thumb tabs still cover keys on Find** (seen 2026-11-30: padding reached the list but not the
+toggle or mood grid):
+```
+On Find home and Results, put every content block (search field, List | Map toggle, mood grid, cuisine and distance keys, sections, entry rows) inside one wrapper with padding-right 46px, so nothing extends under the 30px tab strip. The header band stays full width.
+```
+
+**A colour fix reports done but still renders the old colour** (seen 2026-11-30 on the Welcome
+edition line):
+```
+The line "<text>" still renders <colour>. Find the rule that wins (a later class, opacity, or a shared label style) and make its computed colour <hex> at opacity 1.
 ```
