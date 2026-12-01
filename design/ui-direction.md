@@ -139,16 +139,26 @@ Each of the three has one job.
 
 ### The rating dial
 
-Replaces the five square buttons on the log screen.
+Replaces the five square buttons on the log screen. A stove knob: the ridges make the turn
+visible and invite a grip (picked 2026-12-01 from six options, `.mockups/knob-options.html`).
 
-- A 140px knob (off-white with a soft radial highlight, 1px `rule` outline, 7px `edge` below)
-  in a 186px area, with the numbers 1 to 5 around it at -120°, -60°, 0°, 60°, 120°.
-- Pointer: a 6×22px `accent` bar at the knob's top edge.
-- **Unrated:** the knob points straight down (180°), the numbers are `ink-2`, and the readout
-  says "Turn to rate". Save stays disabled ("Rate it to save").
+- **Area:** 200px square. The knob is 124px, centred.
+- **Grip:** the knob's outer ring is fluted: `repeating-conic-gradient` of `#E4DDCD` and `card`
+  in 5deg bands, under a soft white highlight at 35% 25%. Outline 1px `rule`, 6px `edge` below,
+  plus a soft 0 12px 18px shadow. The flutes turn with the knob, so the turn is always visible.
+- **Cap:** a smooth disc inset 14px on the knob (radial highlight `card` to `#ECE6D8`, 1px `rule`
+  outline, a small inner shadow at the bottom). On it, the pointer: a 4×30px `accent` line,
+  rounded, from 7px inside the cap's top edge toward the centre, like an engraved stove mark.
+- **Scale:** a printed ring of ticks, fixed (it doesn't turn), 74px from the centre: a minor tick
+  every 12° from -120° to 120° (1.5×6px, `edge`) and a major tick at each stop (2×10px, `ink-2`).
+  Ticks up to the current rating turn `accent`. The numbers 1 to 5 sit 92px out, at -120°,
+  -60°, 0°, 60°, 120°.
+- **Unrated:** the knob points straight down (180°), no ticks lit, the numbers are `ink-2`, and
+  the readout says "Turn to rate". Save stays disabled ("Rate it to save").
 - **Drag:** turning follows the finger directly, no animation while held, clamped to the
   ±120° arc. Crossing into a new stop's range (±30° around it) ticks: the readout updates, the
-  number turns `accent`, and the phone vibrates for 8ms where supported.
+  number and the ticks up to it turn `accent`, the knob dips 1.5px for 70ms (a click you can
+  see), and the phone vibrates for 8ms where supported.
 - **Release or tap a number:** springs to that stop (320ms, `cubic-bezier(.34,1.4,.64,1)`,
   a small overshoot).
 - **Keyboard and screen readers:** `role="slider"`, value 1 to 5, `aria-valuetext` "4, Really
@@ -193,7 +203,7 @@ Count, don't judge:
 
 - Accent hues: exactly 1 (teal). Thumb tab colours appear only on thumb tabs.
 - Radii: only 10, 12, 14, 22 and round.
-- Emoji in UI: 0. Gradients: only the dial knob's highlight.
+- Emoji in UI: 0. Gradients: only the dial knob (its highlight and flutes).
 - One label per intent ("Log a visit" everywhere, not "Add a visit" on one screen).
 - Every rating mark has its words as the accessible name.
 - Text contrast 4.5:1 or better, including `ink-2` on `paper` and white on each thumb tab.
