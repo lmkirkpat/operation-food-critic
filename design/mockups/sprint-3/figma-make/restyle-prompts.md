@@ -77,7 +77,7 @@ Rules 2, 4, 6, 7, 8, 9 and 10 stay as they are. Rule 6's guessed mood chip is no
 ```
 Add shared components and use them where each screen asks for them in later messages. Keep everything built so far.
 
-ENTRY NUMBER: every place has a stable number = its position in places.json, padded to 3 digits ("009"). New places added in the app get the next number. It never changes with filters.
+ENTRY NUMBER: every place has a stable number = its save order, padded to 3 digits (001 = oldest save). The data has no save dates, so build a stand-in order once at load: sort by an FNV-1a hash of id, then move data.recentlySaved to the end in reverse. Places saved in the app get the next number. Never changes with filters.
 
 ENTRY ROW (replaces place rows on Results and lists): a grid of 30px | 1fr | auto. Left: the entry number, 18px, 800, stretch 65%, accent. Middle: name (15.5px, 700, stretch 90%, one line, ellipsis), then "cuisine · city" and the note in 12px ink-2, one line each. Right: the distance (12.5px, 600, ink-2) and, if visited, a small stamp under it. A 1px rule line between rows. Whole row tappable, min 44px. Closed places at 50% opacity with "Temporarily closed".
 
@@ -90,7 +90,7 @@ STAT STRIP: one raised card split in three equal cells by rule lines; each a num
 
 **Check it:**
 - Nothing obvious changes yet, except anywhere Make already swapped in the new row.
-- Ask Make "What is Asa Ramen's entry number?" It should say 009 with the full data, or 003 with the slim data.
+- Ask Make "What is Asa Ramen's entry number?" It should be the highest number (105 with the full data), since it's the newest save.
 
 ## Prompt R4: Find and Results
 
@@ -117,7 +117,7 @@ Regions by city: Utah County = Orem, Provo, Pleasant Grove, American Fork, Lehi,
 ```
 Restyle the Place page. Keep every section, sheet and button behaviour.
 
-TOP: a plate: "Entry 009 · Orem · 1.2 mi" (number, city, distance) above the place name. Under the plate: "cuisine", then the open-now line.
+TOP: a plate: "Entry 105 · Orem · 1.2 mi" (number, city, distance) above the place name. The plate stays fixed; only the body between it and the action bar scrolls. Back sits top left on its own row above the entry line. Under the plate: "cuisine", then the open-now line.
 MOODS: guessed and kept mood keys (rule 6) and an "Edit moods" key.
 PICTOGRAMS: a row of small facts, each a 16px accent Lucide icon followed by a 12px ink label, shown only when true:
 - Moon "Open late" if hours close at 22 or later.
@@ -129,7 +129,7 @@ BOTTOM, pinned: Directions and Add to list as keys side by side, then "LOG A VIS
 ```
 
 **Check it:**
-- Asa Ramen: teal plate "Entry 009 · Orem · 1.2 mi", three dashed moods, a 4 stamp under MY VISITS.
+- Asa Ramen: teal plate "Entry 105 · Orem · 1.2 mi", three dashed moods, a 4 stamp under MY VISITS.
 - Asa Ramen shows no pictograms (its note says "No reservations", and it closes at 9).
 - Hide & Seek (after saving it) shows "Open late" and "Takes reservations"; Holy Taco shows
   "2 locations".
@@ -163,7 +163,7 @@ Restyle the rest of logging. Keep every behaviour.
 CONFIRM: a plate reading "YOU'RE AT" above "ASA RAMEN"; "Yes, log it" primary, "Not here" key, the "Somewhere else?" bar as a search-style field, NEARBY as entry rows.
 LOG SCREEN: a plate with the entry line and place name (keep the Change link, in on-accent). Then the Last time line, the dial, Today, mood keys, DISHES (each dish row with Skip it, Fine, Loved as small keys, 10.5px), the note field (card, radius 12), and the save button now reads "STAMP IT" (disabled: "RATE IT TO SAVE").
 DISH SHEET: paper sheet, radius 22 top corners, a 36x5 handle; verdict keys; "Add another" key and "Done" primary.
-LOGGED: replace the grey dot burst with the L stamp landing in the centre: it starts at scale 1.6 and opacity 0, then goes to scale 1 and opacity 0.92 in 220ms cubic-bezier(.23,1,.32,1), with one navigator.vibrate(8). Below it: "SAVED. FUTURE YOU SAYS THANKS." in screen-title style and a 13px line "Entry 009 now has 2 visits and 4 dishes." (live counts for that place). Buttons: "See it in my guidebook" key, "Done" primary. Reduced motion: the stamp fades in.
+LOGGED: replace the grey dot burst with the L stamp landing in the centre: it starts at scale 1.6 and opacity 0, then goes to scale 1 and opacity 0.92 in 220ms cubic-bezier(.23,1,.32,1), with one navigator.vibrate(8). Below it: "SAVED. FUTURE YOU SAYS THANKS." in screen-title style and a 13px line "Entry 105 now has 2 visits and 4 dishes." (live counts for that place). Buttons: "See it in my guidebook" key, "Done" primary. Reduced motion: the stamp fades in.
 ```
 
 **Check it:**
@@ -176,7 +176,7 @@ LOGGED: replace the grey dot burst with the L stamp landing in the centre: it st
 ```
 Restyle the Guidebook and Visit. Keep sorting, filters, editing and copy.
 
-GUIDEBOOK: title "GUIDEBOOK", the stat strip (visits, dishes, cities; live, and filtered by Cuisine as before), then Newest | Top rated as two keys side by side (the active one filled) and the Cuisine ▾ key. Month names and Top rated buckets are section labels. Each visit is a raised card (radius 12, 10px gap between cards): the place name (entry-name style) and "27 Nov · Tonkotsu loved, gyoza fine" (dishes joined, verdict lowercased; untagged dishes are just the name), and an M stamp (54px) on the RIGHT in a 64px column. "Today" replaces the date for today's visits.
+GUIDEBOOK: title "GUIDEBOOK", the stat strip (visits, dishes, cities; live, and filtered by Cuisine as before), then Newest | Top rated as two keys side by side (the active one filled) and the Cuisine ▾ key. Month names and Top rated buckets are section labels. Each visit is a raised card (radius 12, 10px gap between cards): the entry number on the left (entry-row style, 34px column), the place name (entry-name style) and "27 Nov · Tonkotsu loved, gyoza fine" (dishes joined, verdict lowercased; untagged dishes are just the name), and an M stamp (54px) on the RIGHT in a 64px column. "Today" replaces the date for today's visits.
 EMPTY: a 150px dashed accent circle where a stamp would be, "Your first stamp goes here." and a "Log a visit" primary button.
 ONE VISIT: keep "One down. Plenty to go."
 
@@ -313,7 +313,7 @@ A stamp only shows when the place has at least one visit in the store, and it sh
 
 **Entry numbers change when I filter:**
 ```
-Entry numbers come from each place's position in places.json (1-based, padded to 3 digits), computed once when the store loads and stored on the place. Never number by position in the filtered list.
+Entry numbers are save order (see R3), computed once when the store loads and stored on the place. Never number by position in the filtered list.
 ```
 
 **It rebuilt the app and lost earlier screens or behaviour:**

@@ -86,6 +86,8 @@ stays in the family: weight or width, never a second typeface.
   edge. Full-width bands (plates, the Welcome cover, the tab bar) run edge to edge, but their
   text keeps the 16px inset.
 - Stacked cards and keys: 10px apart; 20px above a section label.
+- **Back is top left,** on its own row above the entry line and title: ChevronLeft plus "Back",
+  44px tap area, `on-accent` on plates and `accent` on paper. Never on the right.
 - **Backgrounds run behind the status bar.** The status bar is transparent; each screen's
   background (or a plate's accent) starts at the top of the frame, above the Dynamic Island.
   Over accent, status bar text is `on-accent`. Content starts 68px from the top of the frame (the 54px status bar plus 14px), on every
@@ -124,11 +126,11 @@ Each of the three has one job.
 | Component | Spec |
 |---|---|
 | **Entry row** | Grid: number (30px column) · name over "cuisine · city" and the note (one line, ellipsis) · distance and S stamp on the right. Hairline `rule` between rows. Whole row is the tap target, 44px minimum. Closed places at 50% opacity with "Temporarily closed". |
-| **Entry number** | The place's position in `places.json`, three digits ("009"). Stable: it never changes when filters change, so "the Orem one, 009" means something. Places added in the app get the next number. |
+| **Entry number** | Save order, three digits: 001 is the oldest save. Stable: it never changes with filters or sorting, so "number 104" keeps meaning Holy Taco. The demo data has no save dates, so the prototype uses a fixed stand-in order (a hash of each id, with the recent saves last); a real import should use real save dates. Places saved in the app get the next number. Shown on entry rows, Guidebook cards, the Place and Log plates, and the Logged line. |
 | **Thumb tabs** | Three tabs pinned to the right edge of Find and Results, below the header: Utah County, Salt Lake, Farther. 22px wide, vertical text, rounded on the left only. Tapping one sets a Region filter (shown as an active key in the chip bar: "Salt Lake" with an X icon); tapping it again clears it. |
 | **Key / chip** | Raised key as above, 32px tall in chip bars, label 12px/600. Guessed moods: no fill, 1.5px dashed `ink-2` outline, Sparkles icon (house rule 6, unchanged). |
 | **Stat strip** | One raised card split in three: number over label ("3 visits", "5 dishes", "2 cities"). |
-| **Plate** | Full-width `accent` band at the top of the Place, Log and Visit screens: small line ("Entry 009 · Orem · 1.2 mi") over the place name as a screen title in `on-accent`. |
+| **Plate** | Full-width `accent` band at the top of the Place, Log and Visit screens: small line ("Entry 105 · Orem · 1.2 mi") over the place name as a screen title in `on-accent`. |
 | **Slip** | A card with a dashed top edge, like a tear-out page: used for onboarding's fuzzy-match cards and the Instagram share sheet. |
 | **Rating dial** | See below. |
 | **Sheet** | `paper` background, 22px top corners, a 36×5 handle, dimmed backdrop; closes only on the backdrop or a button (house rule 2). |
@@ -166,11 +168,11 @@ The same screens and copy as `flow-map.md` and the Make build. What changes visu
 | **Find** | Title "FIND", search, a row of mood keys under the label "WHAT DO I FEEL LIKE?", cuisine keys, then "NEAREST" as entry rows (all places, nearest first). Thumb tabs on the right. Recently saved stays, as entry rows. |
 | **Results** | Header and chip bar as built, restyled as keys; rows are entry rows; thumb tabs stay. |
 | **Find map** | `paper` ground, roads `#CFC9BC`, Utah Lake `#D5E3E2`, labels `ink-2`. Pins are `accent` MapPins; clusters are `accent` circles with `on-accent` counts; the selected pin gets a 3px `paper` ring and a 2px `accent` ring. The preview card is a raised card. |
-| **Place** | Plate; guessed mood keys and "Edit moods"; the pictogram row with labels; "WHY I SAVED IT", "FROM", "ON LISTS", "MY VISITS" (each visit with an S stamp). Bottom: Directions and Add to list as keys side by side, "LOG A VISIT" primary. |
+| **Place** | Plate, fixed at the top (only the body scrolls, between the plate and the pinned action bar); guessed mood keys and "Edit moods"; the pictogram row with labels; "WHY I SAVED IT", "FROM", "ON LISTS", "MY VISITS" (each visit with an S stamp). Bottom: Directions and Add to list as keys side by side, "LOG A VISIT" primary. |
 | **Log: confirm** | Plate reading "YOU'RE AT" over "ASA RAMEN"; "Yes, log it" primary, "Not here" key, then nearby entry rows. |
 | **Log** | Plate; "Last time" line; the dial; the readout; Today row; mood keys; dishes with Skip it · Fine · Loved as small keys; note; "STAMP IT" primary (disabled reads "RATE IT TO SAVE"). |
-| **Logged** | The L stamp lands (scale 1.6 → 1, fade in, 220ms ease-out, one 8ms vibration), then "SAVED. FUTURE YOU SAYS THANKS." as a screen title and a small line "Entry 009 now has 2 visits and 4 dishes." Buttons: "See it in my guidebook" (key), "Done" (primary). |
-| **Guidebook** | Title "GUIDEBOOK", the stat strip, Newest | Top rated as two keys, "Cuisine ▾" key; month section labels; each visit as a raised card (10px apart): place name and "27 Nov · Tonkotsu loved, gyoza fine" on the left, an M stamp (54px) on the right in a 64px column. |
+| **Logged** | The L stamp lands (scale 1.6 → 1, fade in, 220ms ease-out, one 8ms vibration), then "SAVED. FUTURE YOU SAYS THANKS." as a screen title and a small line "Entry 105 now has 2 visits and 4 dishes." Buttons: "See it in my guidebook" (key), "Done" (primary). |
+| **Guidebook** | Title "GUIDEBOOK", the stat strip, Newest | Top rated as two keys, "Cuisine ▾" key; month section labels; each visit as a raised card (10px apart): entry number on the left, place name and "27 Nov · Tonkotsu loved, gyoza fine" on the left, an M stamp (54px) on the right in a 64px column. |
 | **Guidebook, empty** | A dashed 150px circle where the stamp would go: "Your first stamp goes here." with "Log a visit". |
 | **Visit** | Plate ("Visit · 27 Nov 2026" over the name); the M stamp beside "Really good" and "Visit 1 · Orem"; "WHAT I ATE" with the verdict word in `accent` for Loved and `ink-2` otherwise; "NOTE". Bottom: "Edit this visit" key, "Go again" primary. |
 | **My lists** | Title "LISTS"; each list as a chapter: number (1, 2, 3...), "CHAPTER 1 · INSTAGRAM" small label, the list name, the count on the right. "+ New list" key. |
