@@ -1,0 +1,322 @@
+# Figma Make restyle kit: Travel Guide
+
+Staged prompts that restyle the finished greyscale Make build (`prompts.md`, through 9b) into
+the chosen direction. The visual spec is `../../../ui-direction.md`; read it if a prompt and
+the screen disagree. Paste one at a time, in order, and run each "Check it" before the next.
+Every block is under 1,800 characters (Make's limit is 2,000).
+
+| Part | What it changes |
+|---|---|
+| R1 | Theme: fonts, colour tokens, raised keys, buttons |
+| R2 | House rules, updated for the new look |
+| R3 | Shared pieces: entry rows, numbers, stamps, plates, stat strip |
+| R4 | Find and Results, with thumb tabs and the Region filter |
+| R5 | Place page with pictograms |
+| R6 | The rating dial |
+| R7 | Log confirm, dishes and the Logged stamp |
+| R8 | Guidebook and Visit |
+| R9 | Lists |
+| R10 | Onboarding and Profile |
+| R11 | Map and Save from Instagram |
+| F1 to F4 | Round 2 fixes for the first pass (already folded into R1 to R10) |
+| End | Fix-ups |
+
+Restyle only: no prompt here changes data, flows or copy unless it says so. If Make starts
+rebuilding screens, use the last fix-up.
+
+---
+
+## Prompt R1: theme
+
+```
+Restyle the whole app. Change only styles and shared components; keep every screen, flow, copy and data as they are.
+
+FONT: load Archivo from Google Fonts with the width axis (Archivo:wdth,wght@62..125,400..900) and use it everywhere.
+Screen titles: 32px, weight 800, line-height 0.95, font-stretch 75%, uppercase, colour accent.
+Section labels: 12px, 800, stretch 85%, uppercase, accent.
+Body 14px/1.45 weight 400; small text 12px. Buttons 16px, 800, stretch 85%, uppercase.
+
+COLOURS (CSS variables, used everywhere instead of greys):
+paper #F6F4EE (app background), card #FFFDF8, ink #1C2733 (text), ink-2 #5F6872 (secondary), rule #DCD8CE (hairlines), edge #CDC7B8, accent #1D6470, accent-deep #11434B, on-accent #F6F4EE, danger #A33A2A (destructive only).
+Accent is the ONLY colour: active picks, primary buttons, entry numbers, section labels, the active tab. No other hues, no gradients.
+
+KEYS: every chip, secondary button and tappable card becomes a raised key: card fill, radius 10 (cards 12), box-shadow 0 0 0 1px rule, 0 3px 0 edge. On press-in (80ms) it moves down 2px and the edge shrinks to 1px; no scale. An active or picked key: accent fill, on-accent label, edge accent-deep.
+PRIMARY BUTTON: 50px, radius 14, accent fill, on-accent label, 4px accent-deep edge, presses down 3px.
+Radii allowed: 10, 12, 14, 22 (sheet tops), round. No pills.
+
+TAB BAR: paper background, top hairline in rule, inactive ink-2, active accent and bold. The Log tab is a 40px raised accent key with a white Plus, centred inside its slot; nothing rises above the bar's top line.
+
+LAYOUT: 16px side gutters on every screen; nothing touches the frame edge. 10px between stacked cards. Backgrounds run up behind the status bar.
+```
+
+**Check it:**
+- The whole app is warm paper and navy ink with deep teal as the only colour.
+- Headings are tall, narrow capitals; chips look like raised keys and dip when pressed.
+- No screen lost content or behaviour.
+
+## Prompt R2: house rules, updated
+
+```
+Update the house rules; they replace the old wording for rules 1, 3 and 5. Apply them to every screen built so far.
+1. Picks show as a fill: picked = accent fill, on-accent bold label, small Check icon. Never checkboxes or radio buttons.
+3. Switches: on = accent track, knob right; off = card track with a 1.5px ink-2 outline, knob left. Knob is card with a 2px edge underside. The whole row toggles.
+5. Every button that changes something shows the press (moves down 2 to 3px, edge shrinks). If it takes time, a spinner replaces its label at a fixed width and it's disabled while working.
+New 11. One accent colour only. Greys are the warm family (ink-2, rule, edge); never cool greys.
+New 12. Motion: keys 80ms; sheets slide in 280ms ease-out and out in 200ms; tabs and Back don't animate. Under prefers-reduced-motion everything is a fade.
+New 13. Contrast at least 4.5:1 for all text. Nothing below 12px except tab labels.
+Rules 2, 4, 6, 7, 8, 9 and 10 stay as they are. Rule 6's guessed mood chip is now: no fill, 1.5px dashed ink-2 outline, Sparkles icon.
+```
+
+**Check it:**
+- Mood ▾ sheet: picked rows are teal with a check.
+- Profile switches are teal when on.
+- A guessed mood on Asa Ramen is dashed with a sparkle; kept ones are raised keys.
+
+## Prompt R3: shared pieces
+
+```
+Add shared components and use them where each screen asks for them in later messages. Keep everything built so far.
+
+ENTRY NUMBER: every place has a stable number = its position in places.json, padded to 3 digits ("009"). New places added in the app get the next number. It never changes with filters.
+
+ENTRY ROW (replaces place rows on Results and lists): a grid of 30px | 1fr | auto. Left: the entry number, 18px, 800, stretch 65%, accent. Middle: name (15.5px, 700, stretch 90%, one line, ellipsis), then "cuisine · city" and the note in 12px ink-2, one line each. Right: the distance (12.5px, 600, ink-2) and, if visited, a small stamp under it. A 1px rule line between rows. Whole row tappable, min 44px. Closed places at 50% opacity with "Temporarily closed".
+
+STAMP (shows MY rating; only for places I've visited, latest visit): a circle with an accent border and the number in Archivo 800, rotated -12deg, opacity 0.92, mix-blend-mode multiply. Sizes: S 28px (2px border, 11px number), M 54px (3px border, 22px), L 150px (5px double border; place name, number at 44px, date). Accessible name "Rated 4 of 5, Really good" (label from data.ratingLabels).
+
+PLATE: a full-width accent band at the top of a screen: a 12px line in #D6E6E4 above the title in on-accent, screen-title style.
+
+STAT STRIP: one raised card split in three equal cells by rule lines; each a number (22px, 800, stretch 70%, ink) over its label (11px ink-2).
+```
+
+**Check it:**
+- Nothing obvious changes yet, except anywhere Make already swapped in the new row.
+- Ask Make "What is Asa Ramen's entry number?" It should say 009 with the full data, or 003 with the slim data.
+
+## Prompt R4: Find and Results
+
+```
+Restyle Find and Results with the shared components. Keep search, filters, map, behaviour and copy.
+
+FIND HOME: title "FIND" (keep the Me button). Search field: card fill, radius 12, 1px rule outline, Search icon. Section label "WHAT DO I FEEL LIKE?" over the mood keys (with their Lucide icons: Zap Quick bite, Coffee Cozy, Heart Date night, Moon Late night, Egg Brunch, CakeSlice Sweet tooth), the sparkle line under them, then cuisine keys. Then "RECENTLY SAVED" and a new "NEAREST" section: entry rows for all places, nearest first (nulls last).
+
+RESULTS: same header and chip bar, chips as keys; rows are entry rows; "12 of 105 places, nearest first" as a section label.
+
+THUMB TABS on Find home and Results: three tabs pinned to the right edge below the header, 22px wide, vertical text 11px/800 uppercase white, rounded on the left only, 3px apart: UTAH COUNTY (#1D6470), SALT LAKE (#8F6A1C), FARTHER (#6D5A8C). These two colours are allowed ONLY here. The tabs sit in their own 30px strip: on these screens the content column ends 30px + 16px from the right edge, so tabs never cover the header, chips, keys or rows. Tabs start below the chip bar.
+Tapping a tab sets a REGION filter (in the store, combined with the others by AND) and opens Results; it shows in the chip bar as an active key with the region name and an X icon that clears it. Tapping the same tab again clears it.
+Regions by city: Utah County = Orem, Provo, Pleasant Grove, American Fork, Lehi, Highland, Spanish Fork, Santaquin, Saratoga Springs, Sundance. Salt Lake = Salt Lake City, South Salt Lake, Murray, Holladay, Cottonwood Heights, Sandy, Draper, Riverton, South Jordan, West Jordan, West Valley City. Farther = everything else, including no city.
+```
+
+**Check it:**
+- Find shows numbered entries under NEAREST: Holy Taco, Carnitas, Asa Ramen with a 4 stamp.
+- Tap SALT LAKE: Results shows only Salt Lake places and a "Salt Lake" key with an X.
+- Add Quick bite: both filters apply. Flip to Map: still both.
+- Tap FARTHER: Denver, Las Vegas, Park City and Cedar City places show.
+
+## Prompt R5: Place page
+
+```
+Restyle the Place page. Keep every section, sheet and button behaviour.
+
+TOP: a plate: "Entry 009 · Orem · 1.2 mi" (number, city, distance) above the place name. Under the plate: "cuisine", then the open-now line.
+MOODS: guessed and kept mood keys (rule 6) and an "Edit moods" key.
+PICTOGRAMS: a row of small facts, each a 16px accent Lucide icon followed by a 12px ink label, shown only when true:
+- Moon "Open late" if hours close at 22 or later.
+- CalendarCheck "Takes reservations" if the note mentions reservations, OpenTable, Toast or Resy, but NOT if it says "No reservations".
+- MapPinned "N locations" if locs.
+Never show pictograms anywhere else in the app.
+SECTIONS: section labels WHY I SAVED IT, FROM, ON LISTS, MY VISITS. Each visit is a row with an S stamp on the left, then "27 Nov · Really good" and its dishes in 12px ink-2. "Not been yet." when there are none.
+BOTTOM, pinned: Directions and Add to list as keys side by side, then "LOG A VISIT" as the primary button.
+```
+
+**Check it:**
+- Asa Ramen: teal plate "Entry 009 · Orem · 1.2 mi", three dashed moods, a 4 stamp under MY VISITS.
+- Asa Ramen shows no pictograms (its note says "No reservations", and it closes at 9).
+- Hide & Seek (after saving it) shows "Open late" and "Takes reservations"; Holy Taco shows
+  "2 locations".
+
+## Prompt R6: the rating dial
+
+```
+On the log screen, replace the five rating squares with a RATING DIAL. Keep saving, drafts and labels as they are.
+
+LOOK: a 186px square area; a 140px round knob centred in it (background radial-gradient at 35% 30% from #FFFDF8 to #E6E0D1, 1px rule outline, box-shadow 0 7px 0 edge plus a soft 0 12px 20px shadow). A 6x22px accent bar at the knob's top edge is the pointer. The numbers 1 to 5 sit around it at -120, -60, 0, 60 and 120 degrees (0 = top), 84px from the centre, 14px/800, ink-2; the current one turns accent. Under it, the readout: the rating label (21px, 800, stretch 85%).
+
+UNRATED: knob points down (180deg), readout "Turn to rate", Save disabled ("Rate it to save").
+DRAG (pointer events, touch-action none): the knob follows the finger angle with no transition, clamped to -120..120. Entering a new stop's range (within 30deg) updates the readout and calls navigator.vibrate(8) if available. On release it springs to the nearest stop: transform 320ms cubic-bezier(.34,1.4,.64,1).
+TAP a number (each a 44px button): spring to it.
+ACCESSIBILITY: role="slider", aria-valuemin 1, aria-valuemax 5, aria-valuenow, aria-valuetext "4, Really good"; arrow keys step, Home/End go to 1/5.
+Reduced motion: no overshoot, it just moves.
+Editing a visit starts the dial at that visit's rating.
+```
+
+**Check it:**
+- Open the log for Asa Ramen: the knob points down and Save says "Rate it to save".
+- Drag the knob clockwise: the label runs Not again, Meh, Solid, Really good, Obsessed, then it springs to a stop on release.
+- Tap 5: it springs to 5; Save enables.
+- Tab to the dial and use arrow keys: it steps.
+
+## Prompt R7: log confirm, dishes and Logged
+
+```
+Restyle the rest of logging. Keep every behaviour.
+
+CONFIRM: a plate reading "YOU'RE AT" above "ASA RAMEN"; "Yes, log it" primary, "Not here" key, the "Somewhere else?" bar as a search-style field, NEARBY as entry rows.
+LOG SCREEN: a plate with the entry line and place name (keep the Change link, in on-accent). Then the Last time line, the dial, Today, mood keys, DISHES (each dish row with Skip it, Fine, Loved as small keys, 10.5px), the note field (card, radius 12), and the save button now reads "STAMP IT" (disabled: "RATE IT TO SAVE").
+DISH SHEET: paper sheet, radius 22 top corners, a 36x5 handle; verdict keys; "Add another" key and "Done" primary.
+LOGGED: replace the grey dot burst with the L stamp landing in the centre: it starts at scale 1.6 and opacity 0, then goes to scale 1 and opacity 0.92 in 220ms cubic-bezier(.23,1,.32,1), with one navigator.vibrate(8). Below it: "SAVED. FUTURE YOU SAYS THANKS." in screen-title style and a 13px line "Entry 009 now has 2 visits and 4 dishes." (live counts for that place). Buttons: "See it in my guidebook" key, "Done" primary. Reduced motion: the stamp fades in.
+```
+
+**Check it:**
+- Log Asa Ramen at 5 with one dish: the big stamp lands with a 5 and today's date.
+- The line under it counts this place's visits and dishes correctly.
+- Cancel with something entered still asks "Keep this draft?" in a paper sheet.
+
+## Prompt R8: Guidebook and Visit
+
+```
+Restyle the Guidebook and Visit. Keep sorting, filters, editing and copy.
+
+GUIDEBOOK: title "GUIDEBOOK", the stat strip (visits, dishes, cities; live, and filtered by Cuisine as before), then Newest | Top rated as two keys side by side (the active one filled) and the Cuisine ▾ key. Month names and Top rated buckets are section labels. Each visit is a raised card (radius 12, 10px gap between cards): the place name (entry-name style) and "27 Nov · Tonkotsu loved, gyoza fine" (dishes joined, verdict lowercased; untagged dishes are just the name), and an S stamp on the RIGHT in a 40px column, as on entry rows. "Today" replaces the date for today's visits.
+EMPTY: a 150px dashed accent circle where a stamp would be, "Your first stamp goes here." and a "Log a visit" primary button.
+ONE VISIT: keep "One down. Plenty to go."
+
+VISIT: a plate ("Visit · 27 Nov 2026" above the place name). Then an M stamp next to the rating label ("Really good", entry-name style) and "Visit 1 · Orem" (which visit this is at that place). Section WHAT I ATE: each dish with its verdict word on the right, accent for Loved, ink-2 otherwise. Section NOTE. The "Add what you ate" dashed card stays for empty visits. Bottom: "Edit this visit" key and "Go again" primary, side by side.
+```
+
+**Check it:**
+- Guidebook: the stat strip reads 3, 5, 2, then NOVEMBER with Asa Ramen's 4 stamp.
+- Top rated: stamps sit under "5 of 5" and "4 of 5" labels.
+- Open the Asa Ramen visit: a medium 4 stamp beside "Really good", Tonkotsu ramen's "Loved" in teal.
+
+## Prompt R9: Lists
+
+```
+Restyle Lists. Keep every behaviour, count and sheet.
+
+MY LISTS: title "LISTS", the "5 lists" line in ink-2. Each list is a chapter row: a big chapter number on the left (its position, 1, 2, 3..., 22px, 800, stretch 65%, accent), then a small label "CHAPTER 1 · INSTAGRAM" (11px, 800, uppercase, accent; "MADE HERE" for new lists), the list name in entry-name style, and the live place count on the right in ink-2. "+ New list" is a key under the rows. The empty state copy stays.
+LIST: a plate ("Chapter 2 · 5 places" above the list name), then Edit as a key and List | Map as two keys. Places as entry rows (with numbers and stamps). The empty-list copy stays.
+EDIT LIST sheet: paper sheet; "Remove" and "+ Add" are small keys; "Added" is a filled key with a Check.
+```
+
+**Check it:**
+- Lists shows Chapter 1 Instagram Food 89 (90 after the share demo), Chapter 2 Date Night in SLC 5.
+- Open Date Night in SLC: a plate "Chapter 2 · 5 places" and numbered entry rows.
+- Make "Road trip eats": it gets the next chapter number and "MADE HERE".
+
+## Prompt R10: onboarding and Profile
+
+```
+Restyle onboarding and Profile. Keep every step, count and behaviour.
+
+WELCOME (a guidebook cover): full accent background, on-accent text. Small caps line "UTAH COUNTY & BEYOND · 1ST EDITION" (11px, 700, letter-spacing .08em, on-accent). Title "THE PLACES YOU SAVED" (46px, 800, stretch 68%, line 0.92, uppercase). A 56x3px paper rule. Keep the existing sentence under it in #D6E6E4. Buttons: "Bring my saves in" with paper fill and accent label (edge #B9C9C6); "Start from scratch" as an outline key (1px #8FB3B0, on-accent text, no fill).
+PICK SOURCES: title "WHERE DO YOUR SAVES LIVE?", rows with the new switches.
+PULLING THEM IN: the counter as a 64px number, 800, stretch 65%, accent; each source row gets a 4px accent progress bar on a rule track.
+A FEW TO CHECK: each card is a SLIP: a card with radius 4, a 2px dashed ink-2 line along its top edge like a torn page, and the counter "2 of 7" as a section label. "Yes, that's it" is primary.
+
+PROFILE: title "YOU", the stats as a stat strip, MY SOURCES and PREFERENCES as section labels over rows with the new switches. "Start over" and "Yes, delete everything" use danger #A33A2A text; nothing else uses it.
+```
+
+**Check it:**
+- A fresh load shows a teal cover with tall capitals.
+- Pulling them in: a big teal counter, thin teal bars filling.
+- The fuzzy-match cards have a dashed top edge.
+
+## Prompt R11: map and Save from Instagram
+
+```
+Restyle the Find map and the Instagram share sheet. Keep every behaviour.
+
+MAP: background paper; roads #CFC9BC (I-15 thicker); Utah Lake #D5E3E2; labels ink-2, 11px. Pins: accent MapPin icons. Clusters: accent circles with on-accent bold counts. The selected pin gets a 3px paper ring and a 2px accent ring. The count pill, zoom keys and recentre button are raised keys. The preview card is a raised card (radius 12) with an "Open" primary button.
+
+INSTAGRAM POST: leave it greyscale; it isn't our app.
+OUR SHEET: paper, radius 22 top corners, a handle. The found place sits on a SLIP (as in onboarding): a small label "FOUND IT · NEW ENTRY", the name (20px, 700, stretch 80%), "cuisine · city · distance", the guessed mood keys. Then "SAVE" primary, and "Add to a list" and "Add a note" as keys side by side. The fake iOS share tiles stay grey, except "Food Critic", which is an accent tile with a white BookOpen icon.
+TOAST after saving: a card with an S stamp holding a Check icon, "Saved. Future you says thanks." and the "in 2.1 s" line in ink-2.
+"Already in your places" and the roundup sheet use the same slip and keys.
+```
+
+**Check it:**
+- Map: teal pins on warm paper, a teal cluster for Salt Lake.
+- `#share`: the post is grey; our sheet is paper with a slip and a teal SAVE.
+- After saving, the toast shows a small stamp with a check.
+
+---
+
+## Round 2: fixes from the first pass
+
+Found on 2026-11-30 after R1 to R11 ran. Paste these four into the current build, in order. The
+original prompts above now include them, so a fresh run doesn't need them.
+
+**F1: gutters and the status bar**
+```
+Layout fixes on every screen. Change only spacing and backgrounds.
+
+GUTTERS: every screen's content has 16px padding left and right. Titles, section labels, body text, search fields, keys, cards and buttons all sit inside it; nothing touches the frame edge. Full-width bands (plates, the Welcome cover, sheet backgrounds, the tab bar) still run edge to edge, but their text keeps the 16px inset. Stacked cards and keys have 10px gaps.
+
+STATUS BAR: the status bar (9:41 and the Dynamic Island) is transparent and sits on top of the screen. Each screen's own background starts at the very top of the frame, behind it: paper on normal screens; accent on the Welcome cover and on screens that start with a plate, so the teal runs up past the island. Over accent, the status bar text and icons are on-accent. Content starts below the status bar (54px). Sticky headers fill behind the status bar with their own background while scrolling.
+```
+
+**F2: the Log tab and the log screen**
+```
+Fix the Log tab. It sits inside the tab bar like the other three tabs: the bar is 64px tall plus the home-indicator space, and the Log tab is a 40px raised accent key with a white Plus, centred in its slot. Nothing rises above the bar's top line; remove any offset, negative margin or floating position.
+
+The log screen, the Logged screen, onboarding and Save from Instagram are full-screen tasks: hide the tab bar on them. The log screen keeps its Close (X) top left, which returns to the tab you came from, and its STAMP IT button pinned at the bottom above the home indicator. Nothing on the log screen is covered by, or covers, the tab bar.
+```
+
+**F3: thumb tabs overlap**
+```
+The region thumb tabs on Find and Results cover content. Give them their own strip: on these two screens the content column ends 46px from the right edge (30px for the tabs plus the 16px gutter), and that includes the title, Me button, search field, mood and cuisine keys, chip bar and entry rows. The tabs stay pinned to the right edge of the frame (they don't scroll with the list), start below the sticky header and chip bar, and never sit on top of any text or control. Keep their look, colours and filter behaviour exactly as they are.
+```
+
+**F4: Guidebook cards, stamps and the cover line**
+```
+GUIDEBOOK: each visit is a raised card (radius 12) with 10px between cards and 20px above each month or Top rated label. Inside the card: the place name and the date and dishes line on the left, and the S stamp on the RIGHT, in a 40px column, vertically centred, matching where stamps sit on entry rows. Nothing else on the Guidebook changes.
+
+WELCOME: the small line "UTAH COUNTY & BEYOND · 1ST EDITION" is on-accent (#F6F4EE), not grey. No grey text anywhere on the teal cover.
+```
+
+**Check it:**
+- Find, Lists, Guidebook and Profile: a clear margin on the left of every title, row and card.
+- Welcome and any plate: teal runs up behind 9:41 and the island; the time is light.
+- The + sits level inside the tab bar. Tap it: the log screen has no tab bar and nothing is cut off.
+- Find and Results: the thumb tabs sit in their own strip; scroll and filter and nothing slides under them.
+- Guidebook: separate cards with gaps, stamps on the right.
+- Welcome: the top line reads clearly in light text.
+
+---
+
+## If Make gets it wrong
+
+**A second accent crept in** (blue links, green success, a red badge):
+```
+House rule 11 is broken. Replace every colour except the CSS variables paper, card, ink, ink-2, rule, edge, accent, accent-deep, on-accent and danger. The three thumb-tab colours are allowed on the thumb tabs only. Success and links use accent; only destructive actions use danger.
+```
+
+**Keys look flat or scale instead of pressing down:**
+```
+Keys are raised: box-shadow 0 0 0 1px var(--rule), 0 3px 0 var(--edge). On :active and pointer-down they translateY(2px) with box-shadow 0 0 0 1px var(--rule), 0 1px 0 var(--edge), 80ms. Never scale. Use one shared Key component everywhere.
+```
+
+**Condensed headings show as normal width:**
+```
+Archivo must be the variable font with the width axis: load https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap and set font-stretch on titles (75%), numbers (65%), names (90%). If font-stretch is ignored, use font-variation-settings "wdth" 75 instead.
+```
+
+**The dial jumps instead of following the finger, or scrolls the page:**
+```
+While dragging the dial: touch-action none on the dial area, setPointerCapture on pointerdown, compute the angle with Math.atan2(dx, -dy), clamp to -120..120, and set the rotation with no CSS transition. Add the 320ms spring transition back only on release.
+```
+
+**Stamps show for places I haven't been to:**
+```
+A stamp only shows when the place has at least one visit in the store, and it shows the latest visit's rating. Places without visits show nothing in that spot.
+```
+
+**Entry numbers change when I filter:**
+```
+Entry numbers come from each place's position in places.json (1-based, padded to 3 digits), computed once when the store loads and stored on the place. Never number by position in the filtered list.
+```
+
+**It rebuilt the app and lost earlier screens or behaviour:**
+```
+This is a restyle. Restore what you removed, then change only styles and the components I named, touching only the files they need.
+```
