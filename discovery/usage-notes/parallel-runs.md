@@ -271,3 +271,17 @@ no worktree), applying `real-mode-prompts.md` RM0 to RM6, RM8a and RM8b as code 
 dependency, which needs the builder's OK. One commit per prompt; type check and build after
 each. The agent has no browser, so on-screen checks are the cockpit's after it hands back.
 app-builder's ownership row gained `prototypes/**` first.
+
+**22:41, scope change:** the builder approved Leaflet (`leaflet`, `react-leaflet`,
+`@types/leaflet`). RM7a and RM7b were sent to the running agent as a follow-up message, to do
+after RM8b.
+
+**Finished:** the agent's commits ran 22:40 to 23:10 (clock, from git), 13 commits, RM0 to RM8b
+then RM7a/b. Type check and build pass. Cockpit screen check in Chrome (23:16): Demo
+unchanged (9:41, 105 places, drawn map 94 of 94); Real mode loads 106 places with the real clock.
+Found and fixed in the cockpit (one commit): CARTO tiles now need a key (they return a watermark
+tile with a 200, so the agent's headless check and the 4 s fallback both missed it); the "You"
+marker swallowed taps on the cluster beside it; two buttons faded by a specificity clash
+inherited from Make. Lessons: a tile server can "succeed" with an error image, so look at a
+tile, not the status code. An agent with no browser can't catch tap-target overlaps. Left
+open: the street map is about 55 px taller than its space, so the first tap scrolls it.
