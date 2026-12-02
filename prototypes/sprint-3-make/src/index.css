@@ -7171,7 +7171,7 @@ button.app-toast-action {
 }
 
 .street-map .leaflet-tile-pane {
-  filter: sepia(0.25) saturate(0.8) brightness(1.02);
+  filter: grayscale(0.55) sepia(0.3) saturate(0.85) brightness(1.04);
 }
 
 .street-map .leaflet-control-attribution {
@@ -7231,6 +7231,8 @@ button.app-toast-action {
 .street-you {
   border: 0;
   background: transparent;
+  /* Decorative: never catch a tap meant for a pin or cluster underneath. */
+  pointer-events: none;
 }
 
 .street-you-dot {
@@ -7283,4 +7285,16 @@ button.app-toast-action {
   color: var(--ink-2);
   font-size: 12px;
   font-weight: 600;
+}
+
+/* Fix-ups for two rules Make wrote that lose a specificity clash: the shared
+   :is(...) chip and key rules include ".plain-chip-row span" and ".view-toggle button",
+   which outrank single-class rules. These restore what the restyle asked for. */
+.results-plate-actions .compact-view-toggle button:not(.picked) {
+  background: transparent;
+}
+
+.map-canvas .off-map-button {
+  background: var(--accent);
+  color: var(--on-accent);
 }

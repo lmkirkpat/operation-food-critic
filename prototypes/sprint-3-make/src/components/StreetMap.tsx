@@ -9,9 +9,12 @@ import type { Place } from "../store/types";
 import type { FindMapProps } from "./FindMap";
 import { MapPreviewCard, OffMapSheet } from "./MapParts";
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+// OpenStreetMap's own tiles: free with attribution, light use only
+// (https://operations.osmfoundation.org/policies/tiles/). CARTO's free basemaps now
+// return an "API KEY REQUIRED" watermark tile with a 200, so they can't be used keyless.
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION =
-  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>';
+  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 /** Pins closer than this on screen merge into a cluster. */
 const CLUSTER_PX = 32;
 /** No tile by then (offline, or blocked): fall back to the drawn map. */
@@ -269,8 +272,7 @@ export default function StreetMap({
           <TileLayer
             url={TILE_URL}
             attribution={ATTRIBUTION}
-            subdomains="abcd"
-            detectRetina
+            maxZoom={19}
             eventHandlers={{
               tileload: () => {
                 tileLoadedRef.current = true;
