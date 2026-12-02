@@ -5,7 +5,7 @@
     "spec-writer": ["specs/**", ".specify/feature.json"],
     "ui-designer": ["design/mockups/**", ".mockups/**"],
     "design-reviewer": [],
-    "app-builder": ["product/**", "!product/evals/**", "specs/*/tasks.md", "specs/*/tasks-*.md"],
+    "app-builder": ["product/**", "!product/evals/**", "prototypes/**", "specs/*/tasks.md", "specs/*/tasks-*.md"],
     "reviewer": [],
     "qa-auditor": []
   },

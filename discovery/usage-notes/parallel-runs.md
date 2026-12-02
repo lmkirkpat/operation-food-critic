@@ -262,3 +262,12 @@ need a Present-mode check. No magnetic pull while held, one stop per drag (left 
 down, right half turns up). Archivo has no width axis in the file, so the dial uses plain
 ExtraBold. Side effects: the log screen's Content now scrolls (the dial adds 129px), and
 rating 1 now reads "Not again" instead of the old "Never again" in the shared label variable.
+
+## 2026-12-01: real-mode kit as code, in the exported prototype (one app-builder subagent)
+
+**22:37, started:** one background app-builder (Opus) on `main` (nothing else running, so
+no worktree), applying `real-mode-prompts.md` RM0 to RM6, RM8a and RM8b as code in
+`prototypes/sprint-3-make/` (`decisions/004`). RM7a/b held back: they add Leaflet, a new
+dependency, which needs the builder's OK. One commit per prompt; type check and build after
+each. The agent has no browser, so on-screen checks are the cockpit's after it hands back.
+app-builder's ownership row gained `prototypes/**` first.
