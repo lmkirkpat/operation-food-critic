@@ -286,7 +286,11 @@ SCALE (fixed, doesn't turn), 74px from the centre: a tick every 12deg from -120 
 CLICK: each time the rating changes while dragging, the knob dips 1.5px for 70ms, then returns.
 ```
 
-**F6: magnetic stops** (added 2026-12-01; R6 above now includes it)
+**F6: magnetic stops** (added 2026-12-01; R6 above now includes it). Applied to the current
+build by hand on 2026-12-01, because the Make AI credits ran out after F5 (version 38): in
+`src/components/LogScreen.tsx`, `setFromPointer` now calls
+`setAngle(ratingAngles[stopIndex] + (clampedAngle - ratingAngles[stopIndex]) * 0.4)` instead of
+`setAngle(clampedAngle)`. Don't paste F6 into that build again.
 ```
 Make the rating dial snap magnetically while it's dragged. Change only the drag; the look, tapping numbers, keyboard and Save stay as they are.
 
