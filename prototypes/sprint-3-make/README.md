@@ -1,0 +1,39 @@
+# Sprint 3 prototype (from Figma Make)
+
+The Sprint 3 clickable prototype, exported from Figma Make on 2026-12-01 (version 38 plus the
+F6 magnetic-stops edit made by hand) and developed here from now on, because the Make AI
+credits ran out. Why, and what this is not: `decisions/004`.
+
+This is a **throwaway prototype**, not the app. It doesn't decide the stack; that is
+`decisions/003`, after Sprint 3.
+
+## Run it
+
+Needs Node 22 or later. pnpm runs through `npx`, so nothing is installed globally.
+
+```sh
+cd prototypes/sprint-3-make
+npx -y pnpm@10.34.3 install --frozen-lockfile
+PORT=5188 FIGMA_DEV_SERVER_HOST=127.0.0.1 npx vite      # dev server, http://127.0.0.1:5188/
+npx tsc --noEmit -p .                                    # type check
+npx vite build                                           # production build into dist/
+```
+
+Pick your own free port. The config defaults to 8443 with `strictPort`, so it fails rather
+than moving if that port is taken.
+
+## Files Figma wrote, kept on purpose
+
+- `CLAUDE.md` and `AGENTS.md` are **Figma Make's instructions for its own AI**, not this
+  repo's. Some of what they say is wrong here: no dev server is "already running", and
+  there's no preview panel. Where they disagree with the repo's root `CLAUDE.md`, the root
+  file wins. They're kept so the folder can be re-imported into Make if we ever go back.
+- `.figma/` holds Make's install, run and deploy scripts. Same reason.
+- `src/data/places.json` starts with an empty `{"places":[],"visits":[]}` line that Make
+  added above the real data. `loadPlaces.ts` reads it as a stream of JSON values and uses
+  the real one. Leave it, or remove the stub and simplify the loader in the same change.
+
+## Where the changes come from
+
+The prompt kit in `design/mockups/sprint-3/figma-make/` is now the to-do list.
+`real-mode-prompts.md` is the next batch, applied as code instead of pasted into Make.

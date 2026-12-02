@@ -1,0 +1,11 @@
+{
+  "title": "Project Food Critic",
+  "description": "Save restaurants to try, choose where to eat based on your mood, log visits dish by dish, and build a personal guidebook of places you’ve explored.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

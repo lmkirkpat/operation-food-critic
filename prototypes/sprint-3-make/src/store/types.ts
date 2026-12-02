@@ -1,0 +1,141 @@
+export type PlaceStatus = "closed" | "moved" | "popup";
+
+export interface Place {
+  id: string;
+  entryNumber?: number;
+  name: string;
+  cuisine: string;
+  groups: string[];
+  city: string | null;
+  address: string;
+  src: string[];
+  from: string;
+  lists: string[];
+  note?: string;
+  google: number | null;
+  lat: number | null;
+  lng: number | null;
+  mi: number | null;
+  moods: string[];
+  hours: [number, number] | null;
+  locs?: number | null;
+  status?: PlaceStatus;
+  fig?: number;
+  share?: number;
+}
+
+export interface PlaceList {
+  id: string;
+  name: string;
+  from: string;
+}
+
+export interface Dish {
+  name: string;
+  verdict: string | null;
+}
+
+export interface Visit {
+  id: string;
+  placeId: string;
+  date: string;
+  rating: number | null;
+  dishes: Dish[];
+  note: string;
+}
+
+export interface FindFilters {
+  search: string;
+  moods: string[];
+  cuisines: string[];
+  listIds: string[];
+  openNow: boolean;
+  notBeenYet: boolean;
+  maxDistance: number | null;
+  view: "list" | "map";
+  region: "utah-county" | "salt-lake" | "farther" | null;
+}
+
+export interface LogDraft {
+  visitId: string | null;
+  placeId: string | null;
+  date: string;
+  rating: number | null;
+  dishes: Dish[];
+  note: string;
+  moodStates: Record<string, "guessed" | "kept" | "off">;
+  isDirty: boolean;
+}
+
+export interface MapView {
+  id: string;
+  label: string;
+  n: number;
+  w: number;
+  s: number;
+  e: number;
+}
+
+export interface MapData {
+  default: string;
+  views: MapView[];
+  roads: Array<{ name: string; pts: Array<[number, number]> }>;
+  lakes: Array<{
+    name: string;
+    lat: number;
+    lng: number;
+    rLat: number;
+    rLng: number;
+  }>;
+  labels: Array<[string, number, number]>;
+}
+
+export interface Source {
+  name: string;
+  label?: string;
+  on: boolean;
+  connected: boolean;
+  lastImport?: string;
+  blurb: string;
+}
+
+export interface FuzzyCheck {
+  savedAs: string;
+  source: string;
+  placeId: string;
+  why: string;
+}
+
+export interface PlacesData {
+  now: { time: number; label: string };
+  origin: { label: string; lat: number | null; lng: number | null };
+  moods: string[];
+  quickMoods: string[];
+  cuisineGroups: string[];
+  quickCuisines: string[];
+  lists: PlaceList[];
+  sources: Source[];
+  ratingLabels: string[];
+  verdicts: Array<{ id: string; label: string }>;
+  recentlySaved: string[];
+  logGuess: { placeId: string | null; nearby: string[] };
+  fuzzyChecks: FuzzyCheck[];
+  shareDemo: Record<string, unknown>;
+  map: MapData;
+  places: Place[];
+  visits: Visit[];
+}
+
+export interface PlacesState extends Omit<PlacesData, "places"> {
+  places: Place[];
+  keptMoods: Record<string, string[]>;
+  confirmedMoods: Record<string, string[]>;
+  preferences: {
+    locationEnabled: boolean;
+    distanceUnit: "miles" | "km";
+    guidebookOpensOn: "newest" | "top";
+    guessedMoods: boolean;
+  };
+  findFilters: FindFilters;
+  logDraft: LogDraft;
+}
