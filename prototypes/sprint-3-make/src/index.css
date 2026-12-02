@@ -6945,3 +6945,47 @@ button.app-toast-action {
   font-size: 13px;
   font-weight: 750;
 }
+
+/* RM6: on a real phone (or installed to the Home Screen) there's no fake
+   status bar or frame. The real status bar shows through, so the shared top
+   inset is the safe area plus 14px; plates and the Welcome cover still run up
+   behind it. Only the content area scrolls. The desktop frame keeps 68px. */
+@media (max-width: 499px), (display-mode: standalone) {
+  :root {
+    --content-top: calc(env(safe-area-inset-top) + 14px);
+  }
+
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  .app-page {
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .phone-frame {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .phone-frame > .status-bar {
+    display: none;
+  }
+
+  .screen-scroll {
+    overscroll-behavior: contain;
+  }
+}
