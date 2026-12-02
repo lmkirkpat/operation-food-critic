@@ -225,6 +225,17 @@ and Guidebook (GB-1 and its states), and pushes PROFILE-1; Back returns to where
 | 3 | **My moods sheet** | Sees the 9 moods the app guesses from; "+ Make your own mood" | PROFILE-1 | Done |
 | 4 | **Start over sheet** (destructive confirm) | "Cancel, keep everything" first, then "Yes, delete everything" | PROFILE-1 | Either closes the sheet in the prototype |
 
+## Extra: Real mode in the Make build, added 2026-12-01
+
+The coded Make build gets a Demo | Real switch in Profile (`figma-make/real-mode-prompts.md`).
+Demo is everything above, unchanged, for testers. Real uses the phone's clock and location,
+starts from the 106 places with no visits (the seed visits are invented), and keeps what you log
+in that browser. In both modes, Directions opens Maps, "Add a photo" takes real photos, Find's
+search also finds dishes, the app installs to the Home Screen, and "Save from a link" turns a
+pasted caption, or a share through an iPhone Shortcut, into a place, timing each save against
+Instagram's 2 seconds. Still fake: approximate coordinates, hours from the data, no sync, and
+onboarding's import.
+
 ## Screen list
 
 **16 screens.** States are drawn as variants of their screen, not counted as screens.
