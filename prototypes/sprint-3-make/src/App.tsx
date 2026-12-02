@@ -18,6 +18,7 @@ import Onboarding, {
 } from "./components/Onboarding";
 import PlacePage from "./components/PlacePage";
 import ProfileScreen from "./components/ProfileScreen";
+import SaveFromLink, { type LinkRequest } from "./components/SaveFromLink";
 import ShareDemo from "./components/ShareDemo";
 import data from "./data/loadPlaces";
 import { statusBarTime } from "./store/clock";
@@ -121,6 +122,7 @@ function App() {
   >(null);
   const [editingVisitId, setEditingVisitId] = useState<string | null>(null);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
+  const [linkRequest, setLinkRequest] = useState<LinkRequest | null>(null);
   const [screenStack, setScreenStack] = useState<Screen[]>(() => {
     if (initialHash === "#log") return [{ type: "tab", tab: "log" }];
     if (initialHash === "#guidebook") {
@@ -389,6 +391,14 @@ function App() {
             <FindScreen
               onOpenProfile={openProfile}
               onOpenPlace={openPlace}
+              onSaveFromLink={() =>
+                setLinkRequest({
+                  key: Date.now(),
+                  text: "",
+                  arrival: "paste",
+                  startedAt: Date.now(),
+                })
+              }
               onOpenVisit={(visitId) => {
                 setSelectedGuidebookVisitId(visitId);
                 setPreviousTab("guidebook");
@@ -455,6 +465,18 @@ function App() {
             </div>
           )}
         </div>
+
+        <SaveFromLink
+          request={linkRequest}
+          onClose={() => setLinkRequest(null)}
+          onOpenPlace={(placeId) => {
+            setLinkRequest(null);
+            setScreenStack([
+              { type: "tab", tab: "find" },
+              { type: "place", placeId, from: "find" },
+            ]);
+          }}
+        />
 
         <NoticeToast
           onOpenProfile={() =>

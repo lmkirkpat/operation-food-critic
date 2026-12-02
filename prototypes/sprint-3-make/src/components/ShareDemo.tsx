@@ -84,7 +84,7 @@ function FakePost({
   );
 }
 
-function SharePlaceSlip({
+export function SharePlaceSlip({
   place,
   label,
   distanceUnit,

@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Coffee,
+  Link,
   Egg,
   Heart,
   List,
@@ -39,6 +40,7 @@ interface FindScreenProps {
   onOpenProfile: () => void;
   onOpenPlace: (placeId: string) => void;
   onOpenVisit: (visitId: string) => void;
+  onSaveFromLink: () => void;
   onBringSaves: () => void;
 }
 
@@ -738,6 +740,7 @@ export default function FindScreen({
   onOpenProfile,
   onOpenPlace,
   onOpenVisit,
+  onSaveFromLink,
   onBringSaves,
 }: FindScreenProps) {
   const { state, dispatch, placeById, milesTo, mode, requestLocation, locationOff } =
@@ -935,6 +938,11 @@ export default function FindScreen({
           }`}
         />
       </label>
+
+      <button className="save-link-key" type="button" onClick={onSaveFromLink}>
+        <Link size={17} strokeWidth={2.25} aria-hidden="true" />
+        Save from a link
+      </button>
 
       <div className="view-toggle" aria-label="Results view">
         {(["list", "map"] as const).map((view) => {

@@ -6989,3 +6989,134 @@ button.app-toast-action {
     overscroll-behavior: contain;
   }
 }
+
+/* RM8a: Save from a link */
+.save-link-key {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 3px 0 var(--edge);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.save-link-key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 1px 0 var(--edge);
+}
+
+.link-field textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--rule);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.link-paste-key {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 3px 0 var(--edge);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.link-result {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.link-verdict {
+  margin: 0;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.link-result .primary-button,
+.link-result .secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.link-mood-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.link-mood-keys button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 11px;
+  border: 1.5px dashed var(--ink-2);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.link-mood-keys button.picked {
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.link-list-key {
+  grid-template-columns: 1fr;
+  margin-top: 0;
+}
+
+.link-lists {
+  display: grid;
+  gap: 6px;
+}
+
+.link-lookup-error p {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link-lookup-results {
+  border-top: 1px solid var(--rule);
+}
+
+.link-none-row strong {
+  color: var(--accent);
+}
