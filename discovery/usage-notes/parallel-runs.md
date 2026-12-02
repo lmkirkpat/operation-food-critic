@@ -250,3 +250,15 @@ rules in each brief, or keep them in the flow map where both agents read.
 spring, and swap it into every log screen frame. The spec change (stove knob, magnetic stops)
 was done in the cockpit first and committed (`36a7e9d`, `343a42e`). Sent one follow-up right
 after launch: read every stored reaction back, per the round 4 lesson above.
+
+**Finished (agent ran about 5¾ minutes, 27 tool calls):** component set "Rating dial" (`109:4219`,
+six variants) swapped into the live log screen's main component (`31:2594`, so frame `9:59`
+picks it up) and into the "gyoza added" reference frame (`9:121`, set to 4 to match its enabled
+Save). Cockpit screenshots of both: render as specified. Interactions read back from the file,
+not just written. What Figma can't do: an On drag reaction can't also set a variable (rejected
+with "Reaction at index 0 was invalid"), so the agent added a 0.33s after-delay on each rated
+variant to set the rating variables; that, and key triggers inside a nested instance, still
+need a Present-mode check. No magnetic pull while held, one stop per drag (left half turns
+down, right half turns up). Archivo has no width axis in the file, so the dial uses plain
+ExtraBold. Side effects: the log screen's Content now scrolls (the dial adds 129px), and
+rating 1 now reads "Not again" instead of the old "Never again" in the shared label variable.
