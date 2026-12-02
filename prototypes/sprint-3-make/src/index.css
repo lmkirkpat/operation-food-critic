@@ -6785,3 +6785,11 @@ button.app-toast-action {
 .log-closest .eyebrow {
   margin-bottom: 6px;
 }
+
+.no-address-line {
+  margin: -2px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}

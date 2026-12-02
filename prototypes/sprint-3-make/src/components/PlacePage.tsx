@@ -10,12 +10,16 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
+  directionsDestination,
+  directionsUrl,
+  openExternal,
+} from "../store/directions";
+import {
   distanceLabel,
   isOpenNow,
   usePlaces,
 } from "../store/PlacesStore";
 import type { Place, Visit } from "../store/types";
-import AppToast from "./AppToast";
 import BottomSheet from "./BottomSheet";
 import NewListSheet from "./NewListSheet";
 import { entryNumberLabel } from "./shared/EntryNumber";
@@ -225,11 +229,11 @@ export default function PlacePage({
   onBack: () => void;
   onLogVisit: (placeId: string) => void;
 }) {
-  const { state, dispatch, placeById, visitsForPlace, milesTo } = usePlaces();
+  const { state, dispatch, placeById, visitsForPlace, milesTo, positionOf } =
+    usePlaces();
   const [sheet, setSheet] = useState<
     "moods" | "lists" | "new-list" | null
   >(null);
-  const [toast, setToast] = useState<string | null>(null);
   const place = placeById(placeId);
 
   if (!place) {
@@ -277,10 +281,7 @@ export default function PlacePage({
     } => fact !== null,
   );
 
-  const showToast = (message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast(null), 2200);
-  };
+  const destination = directionsDestination(place, positionOf(place));
 
   return (
     <div className="place-page">
@@ -400,7 +401,11 @@ export default function PlacePage({
           <button
             className="secondary-button"
             type="button"
-            onClick={() => showToast("Would open Maps.")}
+            disabled={!destination}
+            aria-describedby={destination ? undefined : "no-address-line"}
+            onClick={() => {
+              if (destination) openExternal(directionsUrl(place, destination));
+            }}
           >
             <MapPinned size={17} aria-hidden="true" />
             Directions
@@ -414,6 +419,11 @@ export default function PlacePage({
             Add to list
           </button>
         </div>
+        {!destination && (
+          <p className="no-address-line" id="no-address-line">
+            No address yet.
+          </p>
+        )}
         <button
           className="primary-button"
           type="button"
@@ -451,7 +461,6 @@ export default function PlacePage({
           }}
         />
       )}
-      {toast && <AppToast message={toast} />}
     </div>
   );
 }
