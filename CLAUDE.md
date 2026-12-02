@@ -64,7 +64,9 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
      the feature list in `specs/`, then the stack spike and decision (now `decisions/003`).
      Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
      sections, and `ownership.json` › `addOnly`.
-- **Where to see it:** nothing to run yet.
+- **Where to see it:** the Sprint 3 prototype runs locally from `prototypes/sprint-3-make/`
+  (see its README). Moved out of Figma Make on 2026-12-01 when the Make AI credits ran out
+  (`decisions/004`); a throwaway prototype, not the app.
 - **Biggest open risk:** that saving a new place from Instagram, where most of my saves
   happen, is slower than tapping Instagram's own save, so I keep saving there instead. The
   one-time backlog import looks cheap (`discovery/saved-places.md`); quick ongoing capture is
