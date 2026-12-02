@@ -5,6 +5,7 @@ import { usePlaces } from "../store/PlacesStore";
 import type { Place, Visit } from "../store/types";
 import BottomSheet from "./BottomSheet";
 import EntryNumber from "./shared/EntryNumber";
+import PhotoThumb from "./shared/PhotoThumb";
 import Plate from "./shared/Plate";
 import Stamp from "./shared/Stamp";
 import StatStrip from "./shared/StatStrip";
@@ -175,7 +176,18 @@ function VisitDetail({
                 <div className="visit-dishes">
                   {visit.dishes.map((dish, index) => (
                     <div key={`${dish.name}-${index}`}>
-                      <span>{dish.name}</span>
+                      {dish.photoId ? (
+                        <span className="visit-dish-with-photo">
+                          <PhotoThumb
+                            photoId={dish.photoId}
+                            label={dish.name}
+                            size={48}
+                          />
+                          <span>{dish.name}</span>
+                        </span>
+                      ) : (
+                        <span>{dish.name}</span>
+                      )}
                       {dish.verdict && (
                         <strong
                           className={

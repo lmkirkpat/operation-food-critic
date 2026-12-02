@@ -14,8 +14,9 @@ import {
   backupFileName,
   buildBackup,
   downloadJson,
+  importBackupPhotos,
 } from "../store/backup";
-import { usePlaces } from "../store/PlacesStore";
+import { FULL_NOTICE, usePlaces } from "../store/PlacesStore";
 import { parseBackup } from "../store/saved";
 import type { AppMode } from "../store/mode";
 import type { SavedState, Source } from "../store/types";
@@ -250,6 +251,7 @@ export default function ProfileScreen({
     switchToReal,
     restoreBackup,
     setLocationPreference,
+    showNotice,
   } = usePlaces();
   const [showStartReal, setShowStartReal] = useState(false);
   const [isBackingUp, setIsBackingUp] = useState(false);
@@ -272,7 +274,7 @@ export default function ProfileScreen({
     if (isBackingUp) return;
     setIsBackingUp(true);
     const startedAt = Date.now();
-    buildBackup(state)
+    buildBackup(state, mode)
       .then((backup) => {
         downloadJson(backup, backupFileName());
       })
@@ -706,10 +708,17 @@ export default function ProfileScreen({
                 if (isRestoring) return;
                 setIsRestoring(true);
                 const backup = pendingRestore;
-                window.setTimeout(() => {
-                  restoreBackup(backup);
-                  onModeChanged("real", "guidebook");
-                }, 450);
+                // Photos go in first, so the restored visits can show them.
+                importBackupPhotos(backup)
+                  .then(() => {
+                    restoreBackup(backup);
+                    onModeChanged("real", "guidebook");
+                  })
+                  .catch(() => {
+                    setIsRestoring(false);
+                    setPendingRestore(null);
+                    showNotice(FULL_NOTICE);
+                  });
               }}
             >
               {isRestoring ? (

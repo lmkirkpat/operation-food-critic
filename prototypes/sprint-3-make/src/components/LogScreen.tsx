@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, LoaderCircle, Search, Sparkles, X } from "lucide-react";
 import { todayString } from "../store/clock";
 import { byDistance, haversineMiles } from "../store/geo";
-import { distanceLabel, usePlaces } from "../store/PlacesStore";
+import { savePhoto, shrinkPhoto } from "../store/photos";
+import { FULL_NOTICE, distanceLabel, usePlaces } from "../store/PlacesStore";
 import type { Dish, Place, Visit } from "../store/types";
-import AppToast from "./AppToast";
 import BottomSheet from "./BottomSheet";
 import EntryRow from "./shared/EntryRow";
+import PhotoThumb from "./shared/PhotoThumb";
 import { entryNumberLabel } from "./shared/EntryNumber";
 import Plate from "./shared/Plate";
 import Stamp from "./shared/Stamp";
@@ -100,13 +101,42 @@ function DraftDecisionSheet({
 }
 
 function DishSheet({ dishIndex, onClose }: { dishIndex: number | null; onClose: () => void }) {
-  const { state, dispatch } = usePlaces();
+  const { state, dispatch, showNotice } = usePlaces();
   const existing = dishIndex === null ? undefined : state.logDraft.dishes[dishIndex];
   const [name, setName] = useState(existing?.name ?? "");
   const [verdict, setVerdict] = useState<string | null>(existing?.verdict ?? null);
+  const [photoId, setPhotoId] = useState<string | undefined>(existing?.photoId);
+  const [isAddingPhoto, setIsAddingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(dishIndex);
-  const [showPhotoToast, setShowPhotoToast] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const pickPhoto = () => {
+    if (isAddingPhoto) return;
+    fileRef.current?.click();
+  };
+
+  const addPhoto = (file: File | undefined) => {
+    if (!file || isAddingPhoto) return;
+    setIsAddingPhoto(true);
+    setPhotoError(null);
+    shrinkPhoto(file)
+      .then(
+        (blob) =>
+          savePhoto(blob).catch((error) => {
+            showNotice(FULL_NOTICE);
+            throw error;
+          }),
+        (error) => {
+          setPhotoError("Couldn't read that photo. Try another?");
+          throw error;
+        },
+      )
+      .then((id) => setPhotoId(id))
+      .catch(() => undefined)
+      .finally(() => setIsAddingPhoto(false));
+  };
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -115,7 +145,9 @@ function DishSheet({ dishIndex, onClose }: { dishIndex: number | null; onClose: 
   const saveCurrent = () => {
     const trimmedName = name.trim();
     if (!trimmedName) return false;
-    const dish: Dish = { name: trimmedName, verdict };
+    const dish: Dish = photoId
+      ? { name: trimmedName, verdict, photoId }
+      : { name: trimmedName, verdict };
     const dishes = [...state.logDraft.dishes];
     if (editingIndex === null) {
       dishes.push(dish);
@@ -130,6 +162,8 @@ function DishSheet({ dishIndex, onClose }: { dishIndex: number | null; onClose: 
     if (!saveCurrent()) return;
     setName("");
     setVerdict(null);
+    setPhotoId(undefined);
+    setPhotoError(null);
     setEditingIndex(null);
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
@@ -191,16 +225,60 @@ function DishSheet({ dishIndex, onClose }: { dishIndex: number | null; onClose: 
           })}
         </div>
 
-        <button
-          className="add-photo-button"
-          type="button"
-          onClick={() => {
-            setShowPhotoToast(true);
-            window.setTimeout(() => setShowPhotoToast(false), 2200);
+        <input
+          ref={fileRef}
+          className="sr-only"
+          type="file"
+          accept="image/*"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            addPhoto(event.target.files?.[0]);
+            event.target.value = "";
           }}
-        >
-          Add a photo
-        </button>
+        />
+        {photoId ? (
+          <div className="dish-photo-row">
+            <PhotoThumb photoId={photoId} label={name.trim() || "this dish"} size={72} />
+            <div className="dish-photo-keys">
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={pickPhoto}
+                disabled={isAddingPhoto}
+              >
+                {isAddingPhoto ? (
+                  <LoaderCircle className="spinner" size={18} aria-label="Adding photo" />
+                ) : (
+                  "Change photo"
+                )}
+              </button>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => setPhotoId(undefined)}
+                disabled={isAddingPhoto}
+              >
+                Remove photo
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            className="add-photo-button"
+            type="button"
+            onClick={pickPhoto}
+            disabled={isAddingPhoto}
+            aria-busy={isAddingPhoto}
+          >
+            {isAddingPhoto ? (
+              <LoaderCircle className="spinner" size={18} aria-label="Adding photo" />
+            ) : (
+              "Add a photo"
+            )}
+          </button>
+        )}
+        {photoError && <p className="photo-error">{photoError}</p>}
 
         {editingIndex !== null && (
           <button
@@ -220,7 +298,6 @@ function DishSheet({ dishIndex, onClose }: { dishIndex: number | null; onClose: 
           </button>
         )}
       </BottomSheet>
-      {showPhotoToast && <AppToast message="Photos come with the real app." />}
     </>
   );
 }
@@ -480,6 +557,7 @@ function VisitForm({
         dishes: draft.dishes.map((dish) => ({
           name: dish.name,
           verdict: dish.verdict ?? null,
+          ...(dish.photoId ? { photoId: dish.photoId } : {}),
         })),
         note: draft.note,
       };
@@ -589,13 +667,26 @@ function VisitForm({
             <div className="log-dish-list">
               {draft.dishes.map((dish, index) => (
                 <div className="log-dish-row" key={`${dish.name}-${index}`}>
-                  <button
-                    className="log-dish-edit"
-                    type="button"
-                    onClick={() => setDishIndex(index)}
-                  >
-                    {dish.name}
-                  </button>
+                  {dish.photoId ? (
+                    <div className="log-dish-head">
+                      <PhotoThumb photoId={dish.photoId} label={dish.name} size={48} />
+                      <button
+                        className="log-dish-edit"
+                        type="button"
+                        onClick={() => setDishIndex(index)}
+                      >
+                        {dish.name}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      className="log-dish-edit"
+                      type="button"
+                      onClick={() => setDishIndex(index)}
+                    >
+                      {dish.name}
+                    </button>
+                  )}
                   <div className="inline-dish-verdicts" aria-label={`Verdict for ${dish.name}`}>
                     {state.verdicts.map((verdict) => {
                       const picked = dish.verdict === verdict.id;

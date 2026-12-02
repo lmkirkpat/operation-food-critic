@@ -36,6 +36,8 @@ export interface PlaceList {
 export interface Dish {
   name: string;
   verdict: string | null;
+  /** A photo in IndexedDB (Real) or memory (Demo); see store/photos.ts. */
+  photoId?: string;
 }
 
 export interface Visit {

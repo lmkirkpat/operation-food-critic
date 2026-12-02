@@ -23,6 +23,7 @@ import {
   writeStorage,
   type AppMode,
 } from "./mode";
+import { collectUnusedPhotos, referencedPhotoIds } from "./photos";
 import { parseSaved, serializeState } from "./saved";
 import type {
   FindFilters,
@@ -770,6 +771,27 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [flushReal]);
+
+  // Real only: drop stored photos no visit or draft uses (a removed dish, an
+  // edited visit). Photos named in a set-aside unreadable copy are kept.
+  useEffect(() => {
+    if (mode !== "real") return;
+    const timer = window.setTimeout(() => {
+      const keep = referencedPhotoIds(state.visits, state.logDraft);
+      try {
+        for (let index = 0; index < window.localStorage.length; index += 1) {
+          const key = window.localStorage.key(index);
+          if (!key?.startsWith("ofc-real-broken-")) continue;
+          const raw = window.localStorage.getItem(key) ?? "";
+          raw.match(/ph-[a-z0-9]+-[a-z0-9]+/g)?.forEach((id) => keep.add(id));
+        }
+      } catch {
+        return; // Can't see the set-aside copies, so don't delete anything.
+      }
+      collectUnusedPhotos(keep).catch(() => undefined);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [mode, state.logDraft, state.visits]);
 
   // Real only: every 5th visit logged, nudge toward a backup (its only safety net).
   useEffect(() => {
