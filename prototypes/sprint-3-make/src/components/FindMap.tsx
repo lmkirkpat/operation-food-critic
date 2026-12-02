@@ -1,4 +1,12 @@
-import { Suspense, lazy, useMemo, useState } from "react";
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   LocateFixed,
   MapPin,
@@ -499,6 +507,26 @@ function DrawnMap({
 // (and Demo, which defaults to it) never loads its script or CSS.
 const StreetMap = lazy(() => import("./StreetMap"));
 
+/** If the street map's code can't load (offline), fall back to the drawn one. */
+class StreetMapBoundary extends Component<
+  { onFail: () => void; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onFail();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function StreetMapLoading() {
   return (
     <div className="find-map">
@@ -510,14 +538,29 @@ function StreetMapLoading() {
 /** Profile › Map picks the drawing; both read the same places, pill and preview card. */
 export default function FindMap(props: FindMapProps) {
   const { state } = usePlaces();
+  // No tile in 4 s, or the map code won't load: the drawn map, for this visit
+  // only. The Map preference stays as set.
+  const [streetFailed, setStreetFailed] = useState(false);
+  const fallBack = useCallback(() => setStreetFailed(true), []);
 
-  if (state.preferences.mapStyle === "streets") {
+  if (state.preferences.mapStyle === "streets" && !streetFailed) {
     return (
-      <Suspense fallback={<StreetMapLoading />}>
-        <StreetMap {...props} />
-      </Suspense>
+      <StreetMapBoundary onFail={fallBack}>
+        <Suspense fallback={<StreetMapLoading />}>
+          <StreetMap {...props} onFallback={fallBack} />
+        </Suspense>
+      </StreetMapBoundary>
     );
   }
 
-  return <DrawnMap {...props} />;
+  return (
+    <>
+      {state.preferences.mapStyle === "streets" && (
+        <p className="map-fallback-line">
+          No signal for the street map. Here's the drawn one.
+        </p>
+      )}
+      <DrawnMap {...props} />
+    </>
+  );
 }

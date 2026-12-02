@@ -7254,3 +7254,33 @@ button.app-toast-action {
   font-size: 12px;
   font-weight: 750;
 }
+
+/* RM7b: street map clusters and fallback line */
+.street-cluster {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+
+.street-cluster span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 2px 6px color-mix(in srgb, var(--ink) 25%, transparent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.map-fallback-line {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
