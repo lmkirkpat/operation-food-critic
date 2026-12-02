@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  ArchiveRestore,
   Check,
   ChevronLeft,
   ChevronRight,
   Download,
+  HardDriveDownload,
   LoaderCircle,
   Mail,
 } from "lucide-react";
 import data from "../data/loadPlaces";
+import {
+  backupFileName,
+  buildBackup,
+  downloadJson,
+} from "../store/backup";
 import { usePlaces } from "../store/PlacesStore";
+import { parseBackup } from "../store/saved";
 import type { AppMode } from "../store/mode";
-import type { Source } from "../store/types";
+import type { SavedState, Source } from "../store/types";
 import AppToast from "./AppToast";
 import BottomSheet from "./BottomSheet";
 import StatStrip from "./shared/StatStrip";
@@ -229,13 +237,63 @@ export default function ProfileScreen({
   onResetDemo,
 }: {
   onBack: () => void;
-  onModeChanged: (mode: AppMode) => void;
+  onModeChanged: (mode: AppMode, tab?: "find" | "guidebook") => void;
   onInstagramDemo: () => void;
   onStartOver: () => void;
   onResetDemo: () => void;
 }) {
-  const { state, dispatch, mode, switchToDemo, switchToReal } = usePlaces();
+  const {
+    state,
+    dispatch,
+    mode,
+    switchToDemo,
+    switchToReal,
+    restoreBackup,
+  } = usePlaces();
   const [showStartReal, setShowStartReal] = useState(false);
+  const [isBackingUp, setIsBackingUp] = useState(false);
+  const [pendingRestore, setPendingRestore] = useState<SavedState | null>(
+    null,
+  );
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const restoreInputRef = useRef<HTMLInputElement>(null);
+
+  const flashToast = (message: string) => {
+    setToast(message);
+    window.setTimeout(
+      () => setToast((current) => (current === message ? null : current)),
+      2600,
+    );
+  };
+
+  const backUp = () => {
+    if (isBackingUp) return;
+    setIsBackingUp(true);
+    const startedAt = Date.now();
+    buildBackup(state)
+      .then((backup) => {
+        downloadJson(backup, backupFileName());
+      })
+      .catch(() => flashToast("Couldn't build the backup. Try again?"))
+      .finally(() => {
+        // Keep the spinner up long enough to read as "working".
+        const wait = Math.max(0, 450 - (Date.now() - startedAt));
+        window.setTimeout(() => setIsBackingUp(false), wait);
+      });
+  };
+
+  const readRestoreFile = (file: File | undefined) => {
+    if (!file) return;
+    file
+      .text()
+      .then((text) => {
+        const backup = parseBackup(text);
+        if (backup) setPendingRestore(backup);
+        else flashToast("That file isn't a Food Critic backup.");
+      })
+      .catch(() => flashToast("That file isn't a Food Critic backup."));
+  };
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
   const [showMoods, setShowMoods] = useState(false);
   const [showStartOver, setShowStartOver] = useState(false);
@@ -505,6 +563,50 @@ export default function ProfileScreen({
         <button
           className="profile-action-row"
           type="button"
+          onClick={backUp}
+          disabled={isBackingUp}
+          aria-busy={isBackingUp}
+        >
+          <span>
+            <HardDriveDownload size={17} aria-hidden="true" />
+            Back up my guidebook
+          </span>
+          {isBackingUp ? (
+            <LoaderCircle
+              className="spinner"
+              size={18}
+              aria-label="Building backup"
+            />
+          ) : (
+            <ChevronRight size={18} aria-hidden="true" />
+          )}
+        </button>
+        <button
+          className="profile-action-row"
+          type="button"
+          onClick={() => restoreInputRef.current?.click()}
+        >
+          <span>
+            <ArchiveRestore size={17} aria-hidden="true" />
+            Restore a backup
+          </span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+        <input
+          ref={restoreInputRef}
+          className="sr-only"
+          type="file"
+          accept=".json,application/json"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            readRestoreFile(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+        <button
+          className="profile-action-row"
+          type="button"
           onClick={() => {
             setShowFeedbackToast(true);
             window.setTimeout(() => setShowFeedbackToast(false), 2200);
@@ -574,6 +676,57 @@ export default function ProfileScreen({
           </div>
         </BottomSheet>
       )}
+      {pendingRestore && (
+        <BottomSheet
+          title="Restore this backup?"
+          onClose={() => {
+            if (!isRestoring) setPendingRestore(null);
+          }}
+        >
+          <p className="draft-sheet-copy">
+            Replace what's here with this backup? It has{" "}
+            {pendingRestore.places.length}{" "}
+            {pendingRestore.places.length === 1 ? "place" : "places"} and{" "}
+            {pendingRestore.visits.length}{" "}
+            {pendingRestore.visits.length === 1 ? "visit" : "visits"}.
+          </p>
+          <div className="start-over-actions">
+            <button
+              className="secondary-button"
+              type="button"
+              disabled={isRestoring}
+              onClick={() => setPendingRestore(null)}
+            >
+              Cancel, keep what's here
+            </button>
+            <button
+              className="secondary-button danger-confirm"
+              type="button"
+              disabled={isRestoring}
+              onClick={() => {
+                if (isRestoring) return;
+                setIsRestoring(true);
+                const backup = pendingRestore;
+                window.setTimeout(() => {
+                  restoreBackup(backup);
+                  onModeChanged("real", "guidebook");
+                }, 450);
+              }}
+            >
+              {isRestoring ? (
+                <LoaderCircle
+                  className="spinner"
+                  size={20}
+                  aria-label="Restoring backup"
+                />
+              ) : (
+                "Replace it"
+              )}
+            </button>
+          </div>
+        </BottomSheet>
+      )}
+      {toast && <AppToast message={toast} />}
       {showFeedbackToast && (
         <AppToast message="Would open your mail app." />
       )}

@@ -337,7 +337,7 @@ function App() {
           ) : currentScreen.type === "profile" ? (
             <ProfileScreen
               onBack={goBack}
-              onModeChanged={(next) => afterModeChange(next)}
+              onModeChanged={(next, tab) => afterModeChange(next, tab)}
               onInstagramDemo={() => {
                 window.history.replaceState(null, "", "#share");
                 setScreenStack((stack) => [

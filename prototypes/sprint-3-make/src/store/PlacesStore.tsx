@@ -137,6 +137,8 @@ interface PlacesContextValue {
   startReal: () => void;
   /** Real "Start over": clears the saved data and starts Real fresh. */
   restartReal: () => void;
+  /** Loads a checked backup into Real mode (switching to Real) and saves it. */
+  restoreBackup: (saved: SavedState) => void;
   notice: Notice | null;
   showNotice: (message: string, action?: Notice["action"]) => void;
   dismissNotice: () => void;
@@ -668,6 +670,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const pendingRef = useRef<PlacesState | null>(null);
   const warnedFullRef = useRef(false);
   const demoSnapshotRef = useRef<PlacesState | null>(null);
+  const visitCountRef = useRef(initial.state.visits.length);
+  const skipNudgeRef = useRef(false);
 
   const showNotice = useCallback(
     (message: string, action?: Notice["action"]) =>
@@ -722,6 +726,28 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     };
   }, [flushReal]);
 
+  // Real only: every 5th visit logged, nudge toward a backup (its only safety net).
+  useEffect(() => {
+    const previous = visitCountRef.current;
+    visitCountRef.current = state.visits.length;
+    if (skipNudgeRef.current) {
+      skipNudgeRef.current = false;
+      return;
+    }
+    if (
+      mode === "real" &&
+      state.visits.length === previous + 1 &&
+      state.visits.length % 5 === 0
+    ) {
+      showNotice("5 more visits in. Worth a backup?", "profile");
+    }
+  }, [mode, showNotice, state.visits.length]);
+
+  const replaceState = useCallback((next: PlacesState) => {
+    skipNudgeRef.current = true;
+    dispatch({ type: "replaceState", state: next });
+  }, []);
+
   const enterReal = useCallback(
     (next: PlacesState, blocked: boolean) => {
       if (mode === "demo") demoSnapshotRef.current = state;
@@ -729,9 +755,9 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       setCurrentMode("real");
       setMode("real");
       saveModeChoice("real");
-      dispatch({ type: "replaceState", state: next });
+      replaceState(next);
     },
-    [mode, state],
+    [mode, replaceState, state],
   );
 
   const switchToDemo = useCallback(() => {
@@ -740,11 +766,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     setCurrentMode("demo");
     setMode("demo");
     saveModeChoice("demo");
-    dispatch({
-      type: "replaceState",
-      state: demoSnapshotRef.current ?? createInitialState(),
-    });
-  }, [flushReal, mode]);
+    replaceState(demoSnapshotRef.current ?? createInitialState());
+  }, [flushReal, mode, replaceState]);
 
   const switchToReal = useCallback(() => {
     if (mode === "real") return true;
@@ -766,9 +789,24 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     removeStorage(REAL_KEY);
     const fresh = createRealInitialState();
     blockedRef.current = false;
-    dispatch({ type: "replaceState", state: fresh });
+    replaceState(fresh);
     writeReal(fresh);
-  }, [writeReal]);
+  }, [replaceState, writeReal]);
+
+  const restoreBackup = useCallback(
+    (saved: SavedState) => {
+      pendingRef.current = null;
+      const restored = hydrateSaved(saved);
+      if (mode === "real") {
+        blockedRef.current = false;
+        replaceState(restored);
+      } else {
+        enterReal(restored, false);
+      }
+      writeReal(restored);
+    },
+    [enterReal, mode, replaceState, writeReal],
+  );
 
   const value = useMemo<PlacesContextValue>(() => {
     const placesById = new Map(state.places.map((place) => [place.id, place]));
@@ -791,6 +829,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       switchToReal,
       startReal,
       restartReal,
+      restoreBackup,
       notice,
       showNotice,
       dismissNotice,
@@ -800,6 +839,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     mode,
     notice,
     restartReal,
+    restoreBackup,
     showNotice,
     startReal,
     state,
