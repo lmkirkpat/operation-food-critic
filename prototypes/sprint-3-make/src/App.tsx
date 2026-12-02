@@ -21,6 +21,7 @@ import ProfileScreen from "./components/ProfileScreen";
 import ShareDemo from "./components/ShareDemo";
 import data from "./data/loadPlaces";
 import { usePlaces } from "./store/PlacesStore";
+import type { AppMode } from "./store/mode";
 
 type TabId = "find" | "lists" | "log" | "guidebook";
 type Screen =
@@ -65,15 +66,40 @@ function StatusBar() {
   );
 }
 
+function NoticeToast({ onOpenProfile }: { onOpenProfile: () => void }) {
+  const { notice, dismissNotice } = usePlaces();
+  if (!notice) return null;
+  if (notice.action === "profile") {
+    return (
+      <button
+        key={notice.id}
+        className="app-toast app-toast-action"
+        type="button"
+        onClick={() => {
+          dismissNotice();
+          onOpenProfile();
+        }}
+      >
+        {notice.message}
+      </button>
+    );
+  }
+  return (
+    <div key={notice.id} className="app-toast" role="status">
+      {notice.message}
+    </div>
+  );
+}
+
 function App() {
-  const { state, dispatch } = usePlaces();
+  const { state, dispatch, mode, restartReal } = usePlaces();
   const initialHash = window.location.hash.toLocaleLowerCase();
   const deepLinked = ["#find", "#log", "#guidebook", "#share"].includes(
     initialHash,
   );
   const [launchStage, setLaunchStage] = useState<
     OnboardingStage | "app"
-  >(deepLinked ? "app" : "welcome");
+  >(deepLinked || mode === "real" ? "app" : "welcome");
   const [selectedSources, setSelectedSources] = useState(
     () =>
       new Set(
@@ -155,6 +181,27 @@ function App() {
       ...stack,
       { type: "profile", from: currentScreen.tab },
     ]);
+  };
+
+  const openProfileFrom = (tab: TabId) => {
+    setScreenStack([
+      { type: "tab", tab },
+      { type: "profile", from: tab },
+    ]);
+  };
+
+  /** After a mode switch, the other mode's ids mean nothing: reset to Find. */
+  const afterModeChange = (next: AppMode, tab: TabId = "find") => {
+    setImportJob(null);
+    setSelectedGuidebookVisitId(null);
+    setSelectedListId(null);
+    setInitialLogPlaceId(null);
+    setEditingVisitId(null);
+    setLaunchStage("app");
+    setPreviousTab(tab);
+    if (next === "real" || tab !== "find") {
+      setScreenStack([{ type: "tab", tab }]);
+    }
   };
 
   const openPlace = (placeId: string) => {
@@ -290,6 +337,7 @@ function App() {
           ) : currentScreen.type === "profile" ? (
             <ProfileScreen
               onBack={goBack}
+              onModeChanged={(next) => afterModeChange(next)}
               onInstagramDemo={() => {
                 window.history.replaceState(null, "", "#share");
                 setScreenStack((stack) => [
@@ -298,6 +346,11 @@ function App() {
                 ]);
               }}
               onStartOver={() => {
+                if (mode === "real") {
+                  restartReal();
+                  afterModeChange("real");
+                  return;
+                }
                 dispatch({ type: "startEmpty" });
                 window.history.replaceState(
                   null,
@@ -394,6 +447,14 @@ function App() {
             </div>
           )}
         </div>
+
+        <NoticeToast
+          onOpenProfile={() =>
+            openProfileFrom(
+              currentScreen.type === "tab" ? currentScreen.tab : activeTab,
+            )
+          }
+        />
 
         {importJob && (
           <div className="background-import-pill" role="status">

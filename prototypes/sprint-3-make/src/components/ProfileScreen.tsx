@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import data from "../data/loadPlaces";
 import { usePlaces } from "../store/PlacesStore";
+import type { AppMode } from "../store/mode";
 import type { Source } from "../store/types";
 import AppToast from "./AppToast";
 import BottomSheet from "./BottomSheet";
@@ -162,18 +163,79 @@ function MoodsSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+function StartRealSheet({
+  onClose,
+  onStarted,
+}: {
+  onClose: () => void;
+  onStarted: () => void;
+}) {
+  const { startReal } = usePlaces();
+  const [isStarting, setIsStarting] = useState(false);
+
+  return (
+    <BottomSheet
+      title="Go real?"
+      onClose={onClose}
+      footer={
+        <div className="start-over-actions real-start-actions">
+          <button
+            className="primary-button"
+            type="button"
+            disabled={isStarting}
+            onClick={() => {
+              if (isStarting) return;
+              setIsStarting(true);
+              window.setTimeout(() => {
+                startReal();
+                onStarted();
+              }, 450);
+            }}
+          >
+            {isStarting ? (
+              <LoaderCircle
+                className="spinner"
+                size={20}
+                aria-label="Starting Real mode"
+              />
+            ) : (
+              "Start with my places"
+            )}
+          </button>
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={onClose}
+            disabled={isStarting}
+          >
+            Not yet
+          </button>
+        </div>
+      }
+    >
+      <p className="draft-sheet-copy">
+        Real mode keeps what you log on this phone, and uses your clock and
+        location.
+      </p>
+    </BottomSheet>
+  );
+}
+
 export default function ProfileScreen({
   onBack,
+  onModeChanged,
   onInstagramDemo,
   onStartOver,
   onResetDemo,
 }: {
   onBack: () => void;
+  onModeChanged: (mode: AppMode) => void;
   onInstagramDemo: () => void;
   onStartOver: () => void;
   onResetDemo: () => void;
 }) {
-  const { state, dispatch } = usePlaces();
+  const { state, dispatch, mode, switchToDemo, switchToReal } = usePlaces();
+  const [showStartReal, setShowStartReal] = useState(false);
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
   const [showMoods, setShowMoods] = useState(false);
   const [showStartOver, setShowStartOver] = useState(false);
@@ -247,6 +309,51 @@ export default function ProfileScreen({
           { value: stats.cities, label: "Cities" },
         ]}
       />
+
+      <section className="profile-section">
+        <p className="eyebrow">Mode</p>
+        <div className="profile-preferences">
+          <div className="preference-row mode-row">
+            <span className="mode-row-copy">
+              <span>{mode === "real" ? "Real" : "Demo"}</span>
+              <small>
+                {mode === "real"
+                  ? "Yours. Kept on this phone."
+                  : "Sample data. Resets on reload."}
+              </small>
+            </span>
+            <div className="mini-segmented" aria-label="Mode">
+              {(["demo", "real"] as const).map((option) => {
+                const picked = mode === option;
+                return (
+                  <button
+                    className={picked ? "picked" : ""}
+                    type="button"
+                    key={option}
+                    aria-pressed={picked}
+                    onClick={() => {
+                      if (picked) return;
+                      if (option === "demo") {
+                        switchToDemo();
+                        onModeChanged("demo");
+                      } else if (switchToReal()) {
+                        onModeChanged("real");
+                      } else {
+                        setShowStartReal(true);
+                      }
+                    }}
+                  >
+                    {picked && (
+                      <Check size={12} strokeWidth={3} aria-hidden="true" />
+                    )}
+                    {option === "demo" ? "Demo" : "Real"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="profile-section">
         <p className="eyebrow">My sources</p>
@@ -419,9 +526,22 @@ export default function ProfileScreen({
         </button>
       </section>
 
-      <button className="reset-demo-button" type="button" onClick={onResetDemo}>
-        Reset demo
-      </button>
+      {mode === "demo" && (
+        <button
+          className="reset-demo-button"
+          type="button"
+          onClick={onResetDemo}
+        >
+          Reset demo
+        </button>
+      )}
+
+      {showStartReal && (
+        <StartRealSheet
+          onClose={() => setShowStartReal(false)}
+          onStarted={() => onModeChanged("real")}
+        />
+      )}
 
       {source && (
         <SourceSheet

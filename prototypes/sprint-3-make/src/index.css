@@ -6742,3 +6742,30 @@ button:active:not(:disabled),
   ) {
   gap: 10px;
 }
+
+/* Real mode kit (real-mode-prompts.md) */
+.mode-row-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mode-row-copy small {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.real-start-actions {
+  width: 100%;
+  padding: 0;
+}
+
+button.app-toast-action {
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}

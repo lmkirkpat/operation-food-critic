@@ -139,3 +139,18 @@ export interface PlacesState extends Omit<PlacesData, "places"> {
   findFilters: FindFilters;
   logDraft: LogDraft;
 }
+
+/** What Real mode saves to localStorage, and what a backup file carries. */
+export interface SavedState {
+  version: number;
+  savedAt: string;
+  places: Place[];
+  lists: PlaceList[];
+  visits: Visit[];
+  moods?: string[];
+  keptMoods?: Record<string, string[]>;
+  confirmedMoods?: Record<string, string[]>;
+  recentlySaved?: string[];
+  preferences?: Partial<PlacesState["preferences"]>;
+  logDraft?: LogDraft;
+}

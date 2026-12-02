@@ -1,18 +1,34 @@
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
+  useRef,
+  useState,
   type Dispatch,
   type ReactNode,
 } from "react";
 import data from "../data/loadPlaces";
+import {
+  REAL_KEY,
+  modeFromLaunch,
+  readStorage,
+  removeStorage,
+  saveModeChoice,
+  setCurrentMode,
+  writeStorage,
+  type AppMode,
+} from "./mode";
+import { parseSaved, serializeState } from "./saved";
 import type {
   FindFilters,
   LogDraft,
   Place,
   PlaceList,
   PlacesState,
+  SavedState,
   Visit,
 } from "./types";
 
@@ -98,13 +114,32 @@ type PlacesAction =
       note: string;
       from: string;
     }
-  | { type: "setLists"; lists: PlaceList[] };
+  | { type: "setLists"; lists: PlaceList[] }
+  | { type: "replaceState"; state: PlacesState };
+
+export interface Notice {
+  id: number;
+  message: string;
+  action?: "profile";
+}
 
 interface PlacesContextValue {
   state: PlacesState;
   dispatch: Dispatch<PlacesAction>;
   placeById: (id: string | null | undefined) => Place | undefined;
   visitsForPlace: (placeId: string) => Visit[];
+  mode: AppMode;
+  /** Switches to Demo (never deletes Real data). */
+  switchToDemo: () => void;
+  /** Switches to Real if it has saved data; false means "ask first". */
+  switchToReal: () => boolean;
+  /** Real mode from the data: every place, no visits. Saves at once. */
+  startReal: () => void;
+  /** Real "Start over": clears the saved data and starts Real fresh. */
+  restartReal: () => void;
+  notice: Notice | null;
+  showNotice: (message: string, action?: Notice["action"]) => void;
+  dismissNotice: () => void;
 }
 
 const emptyFilters: FindFilters = {
@@ -189,8 +224,103 @@ function createInitialState(): PlacesState {
   };
 }
 
+/** Real mode from the data: every place (Hide & Seek too), lists as in the data, moods as guessed, no visits. */
+function createRealInitialState(): PlacesState {
+  const base = createInitialState();
+  const numbered = data.places.map(withEntryNumber);
+  let next = seedEntryNumbers.size;
+  const places = numbered.map((place) =>
+    place.entryNumber === undefined
+      ? { ...place, share: undefined, entryNumber: (next += 1) }
+      : { ...place, share: undefined },
+  );
+  return {
+    ...base,
+    places,
+    visits: [],
+    keptMoods: Object.fromEntries(
+      places.map((place) => [place.id, [...place.moods]]),
+    ),
+    confirmedMoods: Object.fromEntries(places.map((place) => [place.id, []])),
+  };
+}
+
+/** Real state from a saved copy, with anything it lacks taken from a fresh Real start. */
+export function hydrateSaved(saved: SavedState): PlacesState {
+  const base = createRealInitialState();
+  const places = saved.places;
+  return {
+    ...base,
+    places,
+    lists: Array.isArray(saved.lists) ? saved.lists : base.lists,
+    visits: Array.isArray(saved.visits) ? saved.visits : [],
+    moods: Array.isArray(saved.moods) ? saved.moods : base.moods,
+    keptMoods:
+      saved.keptMoods ??
+      Object.fromEntries(places.map((place) => [place.id, [...place.moods]])),
+    confirmedMoods:
+      saved.confirmedMoods ??
+      Object.fromEntries(places.map((place) => [place.id, []])),
+    recentlySaved: Array.isArray(saved.recentlySaved)
+      ? saved.recentlySaved
+      : base.recentlySaved,
+    preferences: { ...base.preferences, ...saved.preferences },
+    logDraft: saved.logDraft
+      ? { ...freshLogDraft(), ...saved.logDraft }
+      : freshLogDraft(),
+  };
+}
+
+interface RealLoad {
+  state: PlacesState;
+  notice: string | null;
+  /** True when unreadable data couldn't be set aside: saving stays off so it isn't overwritten. */
+  blocked: boolean;
+}
+
+const BROKEN_NOTICE = "Couldn't read your saved data. Nothing was deleted.";
+const BROKEN_BLOCKED_NOTICE =
+  "Couldn't read your saved data. Nothing was deleted, and nothing new saves until this phone has more room.";
+export const FULL_NOTICE =
+  "This phone's out of room for the app. Back up, then clear some photos.";
+
+/** Never treats unreadable data as empty: it's copied aside before Real starts fresh. */
+function loadReal(): RealLoad {
+  const raw = readStorage(REAL_KEY);
+  if (raw === null) {
+    return { state: createRealInitialState(), notice: null, blocked: false };
+  }
+  const saved = parseSaved(raw);
+  if (saved) return { state: hydrateSaved(saved), notice: null, blocked: false };
+  const setAside = writeStorage(`ofc-real-broken-${Date.now()}`, raw);
+  return {
+    state: createRealInitialState(),
+    notice: setAside ? BROKEN_NOTICE : BROKEN_BLOCKED_NOTICE,
+    blocked: !setAside,
+  };
+}
+
+interface Boot extends RealLoad {
+  mode: AppMode;
+}
+
+let boot: Boot | null = null;
+
+/** Runs once per page load (not per render), so StrictMode can't set data aside twice. */
+function getBoot(): Boot {
+  if (boot) return boot;
+  const mode = modeFromLaunch();
+  boot =
+    mode === "real"
+      ? { mode, ...loadReal() }
+      : { mode, state: createInitialState(), notice: null, blocked: false };
+  return boot;
+}
+
 function placesReducer(state: PlacesState, action: PlacesAction): PlacesState {
   switch (action.type) {
+    case "replaceState":
+      return action.state;
     case "setFindFilters":
       return {
         ...state,
@@ -527,11 +657,118 @@ function placesReducer(state: PlacesState, action: PlacesAction): PlacesState {
 const PlacesContext = createContext<PlacesContextValue | null>(null);
 
 export function PlacesProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(
-    placesReducer,
-    undefined,
-    createInitialState,
+  const initial = getBoot();
+  const [mode, setMode] = useState<AppMode>(initial.mode);
+  setCurrentMode(mode);
+  const [state, dispatch] = useReducer(placesReducer, initial.state);
+  const [notice, setNotice] = useState<Notice | null>(() =>
+    initial.notice ? { id: 1, message: initial.notice } : null,
   );
+  const blockedRef = useRef(initial.blocked);
+  const pendingRef = useRef<PlacesState | null>(null);
+  const warnedFullRef = useRef(false);
+  const demoSnapshotRef = useRef<PlacesState | null>(null);
+
+  const showNotice = useCallback(
+    (message: string, action?: Notice["action"]) =>
+      setNotice({ id: Date.now(), message, action }),
+    [],
+  );
+  const dismissNotice = useCallback(() => setNotice(null), []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(
+      () => setNotice((current) => (current?.id === notice.id ? null : current)),
+      notice.action ? 5000 : 3600,
+    );
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const writeReal = useCallback(
+    (snapshot: PlacesState) => {
+      pendingRef.current = null;
+      if (blockedRef.current) return;
+      const ok = writeStorage(REAL_KEY, JSON.stringify(serializeState(snapshot)));
+      if (!ok && !warnedFullRef.current) {
+        warnedFullRef.current = true;
+        showNotice(FULL_NOTICE);
+      }
+    },
+    [showNotice],
+  );
+
+  const flushReal = useCallback(() => {
+    if (pendingRef.current) writeReal(pendingRef.current);
+  }, [writeReal]);
+
+  // Real only: save after every change, debounced 300ms. Demo never writes.
+  useEffect(() => {
+    if (mode !== "real") return;
+    pendingRef.current = state;
+    const timer = window.setTimeout(flushReal, 300);
+    return () => window.clearTimeout(timer);
+  }, [flushReal, mode, state]);
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushReal();
+    };
+    window.addEventListener("pagehide", flushReal);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", flushReal);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [flushReal]);
+
+  const enterReal = useCallback(
+    (next: PlacesState, blocked: boolean) => {
+      if (mode === "demo") demoSnapshotRef.current = state;
+      blockedRef.current = blocked;
+      setCurrentMode("real");
+      setMode("real");
+      saveModeChoice("real");
+      dispatch({ type: "replaceState", state: next });
+    },
+    [mode, state],
+  );
+
+  const switchToDemo = useCallback(() => {
+    if (mode === "demo") return;
+    flushReal();
+    setCurrentMode("demo");
+    setMode("demo");
+    saveModeChoice("demo");
+    dispatch({
+      type: "replaceState",
+      state: demoSnapshotRef.current ?? createInitialState(),
+    });
+  }, [flushReal, mode]);
+
+  const switchToReal = useCallback(() => {
+    if (mode === "real") return true;
+    if (readStorage(REAL_KEY) === null) return false;
+    const loaded = loadReal();
+    if (loaded.notice) showNotice(loaded.notice);
+    enterReal(loaded.state, loaded.blocked);
+    return true;
+  }, [enterReal, mode, showNotice]);
+
+  const startReal = useCallback(() => {
+    const fresh = createRealInitialState();
+    enterReal(fresh, false);
+    writeReal(fresh);
+  }, [enterReal, writeReal]);
+
+  const restartReal = useCallback(() => {
+    pendingRef.current = null;
+    removeStorage(REAL_KEY);
+    const fresh = createRealInitialState();
+    blockedRef.current = false;
+    dispatch({ type: "replaceState", state: fresh });
+    writeReal(fresh);
+  }, [writeReal]);
 
   const value = useMemo<PlacesContextValue>(() => {
     const placesById = new Map(state.places.map((place) => [place.id, place]));
@@ -549,8 +786,26 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       dispatch,
       placeById: (id) => (id ? placesById.get(id) : undefined),
       visitsForPlace: (placeId) => visitsByPlace.get(placeId) ?? [],
+      mode,
+      switchToDemo,
+      switchToReal,
+      startReal,
+      restartReal,
+      notice,
+      showNotice,
+      dismissNotice,
     };
-  }, [state]);
+  }, [
+    dismissNotice,
+    mode,
+    notice,
+    restartReal,
+    showNotice,
+    startReal,
+    state,
+    switchToDemo,
+    switchToReal,
+  ]);
 
   return (
     <PlacesContext.Provider value={value}>{children}</PlacesContext.Provider>
