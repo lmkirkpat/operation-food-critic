@@ -389,6 +389,11 @@ function App() {
             <FindScreen
               onOpenProfile={openProfile}
               onOpenPlace={openPlace}
+              onOpenVisit={(visitId) => {
+                setSelectedGuidebookVisitId(visitId);
+                setPreviousTab("guidebook");
+                setScreenStack([{ type: "tab", tab: "guidebook" }]);
+              }}
               onBringSaves={() => setLaunchStage("sources")}
             />
           ) : currentScreen.tab === "log" ? (

@@ -6875,3 +6875,73 @@ button.app-toast-action {
     animation: none;
   }
 }
+
+/* RM5: dishes and notes in Find's search */
+.visit-match-section {
+  margin-bottom: 22px;
+}
+
+.visit-match-section > .eyebrow,
+.visit-match-places-label {
+  margin: 0 0 8px;
+}
+
+.visit-match-row {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+}
+
+.visit-match-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.visit-match-copy strong {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.visit-match-copy strong .loved {
+  color: var(--accent);
+}
+
+.visit-match-note {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visit-match-note b {
+  font-weight: 800;
+}
+
+.visit-match-meta {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.show-all-matches {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 750;
+}

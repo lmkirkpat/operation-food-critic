@@ -24,14 +24,21 @@ import {
   usePlaces,
 } from "../store/PlacesStore";
 import type { FindFilters, Place } from "../store/types";
+import {
+  highlightParts,
+  searchVisits,
+  type VisitMatch,
+} from "../store/visitSearch";
 import BottomSheet from "./BottomSheet";
 import FindMap from "./FindMap";
 import EntryRow from "./shared/EntryRow";
 import Plate from "./shared/Plate";
+import Stamp from "./shared/Stamp";
 
 interface FindScreenProps {
   onOpenProfile: () => void;
   onOpenPlace: (placeId: string) => void;
+  onOpenVisit: (visitId: string) => void;
   onBringSaves: () => void;
 }
 
@@ -203,14 +210,82 @@ function MultiPickSheet({
   );
 }
 
+const DISH_ROWS_SHOWN = 5;
+
+function shortDate(date: string) {
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString("en-GB", { month: "short", day: "numeric" });
+}
+
+function VisitMatchRow({
+  match,
+  search,
+  onOpen,
+}: {
+  match: VisitMatch;
+  search: string;
+  onOpen: () => void;
+}) {
+  const { state } = usePlaces();
+  const { visit, place } = match;
+  const verdict =
+    match.kind === "dish" && match.dish.verdict
+      ? state.verdicts.find((option) => option.id === match.dish.verdict)
+      : undefined;
+
+  return (
+    <button className="visit-match-row" type="button" onClick={onOpen}>
+      <span className="visit-match-copy">
+        {match.kind === "dish" ? (
+          <>
+            <strong>
+              {match.dish.name}
+              {verdict && (
+                <>
+                  {" · "}
+                  <span className={verdict.id === "loved" ? "loved" : ""}>
+                    {verdict.label.toLocaleLowerCase()}
+                  </span>
+                </>
+              )}
+            </strong>
+            <span className="visit-match-meta">
+              {place.name} · {shortDate(visit.date)}
+            </span>
+          </>
+        ) : (
+          <>
+            <strong>{place.name}</strong>
+            <span className="visit-match-note">
+              {highlightParts(visit.note, search).map((part, index) =>
+                part.hit ? (
+                  <b key={index}>{part.text}</b>
+                ) : (
+                  <span key={index}>{part.text}</span>
+                ),
+              )}
+            </span>
+            <span className="visit-match-meta">{shortDate(visit.date)}</span>
+          </>
+        )}
+      </span>
+      {visit.rating !== null && <Stamp rating={visit.rating} size="s" />}
+    </button>
+  );
+}
+
 function ResultsView({
   onBack,
   onOpenPlace,
+  onOpenVisit,
 }: {
   onBack: () => void;
   onOpenPlace: (placeId: string) => void;
+  onOpenVisit: (visitId: string) => void;
 }) {
-  const { state, dispatch, clockTick, milesTo } = usePlaces();
+  const { state, dispatch, clockTick, milesTo, placeById } = usePlaces();
+  const [showAllMatches, setShowAllMatches] = useState(false);
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [searchEverywhere, setSearchEverywhere] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -264,6 +339,15 @@ function ResultsView({
     // clockTick: Open now is re-checked each minute in Real mode.
     [clockTick, filters, milesTo, state.keptMoods, state.places, visitedIds],
   );
+
+  const visitMatches = useMemo(
+    () => searchVisits(state.visits, placeById, filters.search),
+    [filters.search, placeById, state.visits],
+  );
+  useEffect(() => setShowAllMatches(false), [filters.search]);
+  const shownMatches = showAllMatches
+    ? visitMatches
+    : visitMatches.slice(0, DISH_ROWS_SHOWN);
 
   const moodCounts = useMemo(
     () =>
@@ -470,10 +554,55 @@ function ResultsView({
           <FindMap places={results} onOpenPlace={onOpenPlace} />
         ) : (
           <>
+            {visitMatches.length > 0 && !searchEverywhere && (
+              <section className="visit-match-section">
+                <p className="eyebrow">Dishes and notes</p>
+                <div className="results-list">
+                  {shownMatches.map((match) => (
+                    <VisitMatchRow
+                      key={match.key}
+                      match={match}
+                      search={filters.search}
+                      onOpen={() => onOpenVisit(match.visit.id)}
+                    />
+                  ))}
+                </div>
+                {!showAllMatches && visitMatches.length > DISH_ROWS_SHOWN && (
+                  <button
+                    className="show-all-matches"
+                    type="button"
+                    onClick={() => setShowAllMatches(true)}
+                  >
+                    Show all {visitMatches.length}
+                  </button>
+                )}
+              </section>
+            )}
+            {visitMatches.length > 0 && !searchEverywhere && (
+              <p className="eyebrow visit-match-places-label">Places</p>
+            )}
             <p className="result-count eyebrow">
               {results.length} of {state.places.length} places, nearest first
             </p>
-            {results.length === 0 && !searchEverywhere ? (
+            {results.length === 0 &&
+            visitMatches.length > 0 &&
+            !searchEverywhere ? (
+              <div className="results-list">
+                {filters.search.trim() && (
+                  <button
+                    className="search-everywhere-row"
+                    type="button"
+                    onClick={() => setSearchEverywhere(true)}
+                  >
+                    <span>
+                      <Search size={18} aria-hidden="true" />
+                      Search everywhere
+                    </span>
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            ) : results.length === 0 && !searchEverywhere ? (
               <div className="no-results">
                 <strong>Nothing matches. Loosen a filter?</strong>
                 <button
@@ -608,6 +737,7 @@ function ResultsView({
 export default function FindScreen({
   onOpenProfile,
   onOpenPlace,
+  onOpenVisit,
   onBringSaves,
 }: FindScreenProps) {
   const { state, dispatch, placeById, milesTo, mode, requestLocation, locationOff } =
@@ -756,6 +886,7 @@ export default function FindScreen({
       <ResultsView
         onBack={() => undefined}
         onOpenPlace={onOpenPlace}
+        onOpenVisit={onOpenVisit}
       />
     );
   }
