@@ -33,6 +33,15 @@ than moving if that port is taken.
   added above the real data. `loadPlaces.ts` reads it as a stream of JSON values and uses
   the real one. Leave it, or remove the stub and simplify the loader in the same change.
 
+## House rule 14: Demo stays exactly as it is
+
+The app has two modes (`real-mode-prompts.md`, RM0). **Demo** is what classmates peer-test:
+the fixed clock `data.now` (9:41 AM), the fixed origin `data.origin` (south Orem), the
+`data.logGuess` guess (Asa Ramen), the seed data, the drawn SVG map, and nothing saved across
+reloads except the `ofc-mode` choice. Every tester check in Demo must keep passing.
+**Real** gets the device clock, location and saving. Gate every real feature on
+`mode === "real"`, unless its prompt says the change applies to both modes.
+
 ## Where the changes come from
 
 The prompt kit in `design/mockups/sprint-3/figma-make/` is now the to-do list.
