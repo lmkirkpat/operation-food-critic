@@ -20,6 +20,7 @@ import PlacePage from "./components/PlacePage";
 import ProfileScreen from "./components/ProfileScreen";
 import ShareDemo from "./components/ShareDemo";
 import data from "./data/loadPlaces";
+import { statusBarTime } from "./store/clock";
 import { usePlaces } from "./store/PlacesStore";
 import type { AppMode } from "./store/mode";
 
@@ -54,9 +55,11 @@ const tabs: Array<{
 ];
 
 function StatusBar() {
+  // Re-renders each minute in Real mode via the store's clockTick.
+  usePlaces();
   return (
     <div className="status-bar" aria-label="Phone status bar">
-      <span>9:41</span>
+      <span>{statusBarTime()}</span>
       <div className="status-icons" aria-hidden="true">
         <Signal size={14} strokeWidth={2.5} />
         <Wifi size={15} strokeWidth={2.5} />

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, LoaderCircle, Search, Sparkles, X } from "lucide-react";
+import { todayString } from "../store/clock";
 import { distanceLabel, usePlaces } from "../store/PlacesStore";
 import type { Dish, Place, Visit } from "../store/types";
 import AppToast from "./AppToast";
@@ -28,10 +29,6 @@ function matches(place: Place, query: string) {
   return [place.name, place.cuisine, place.city, place.note].some((value) =>
     normalized(value).includes(needle),
   );
-}
-
-function todayString() {
-  return new Date().toISOString().slice(0, 10);
 }
 
 function displayDate(date: string) {

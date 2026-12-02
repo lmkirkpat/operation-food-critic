@@ -1,14 +1,9 @@
+import { localDateString } from "./clock";
 import { serializeState } from "./saved";
 import type { PlacesState, SavedState } from "./types";
 
 export interface BackupFile extends SavedState {
   kind: "ofc-backup";
-}
-
-function localDateStamp(date = new Date()) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** The same state Real mode saves, as a file. */
@@ -29,5 +24,5 @@ export function downloadJson(value: unknown, fileName: string) {
 }
 
 export function backupFileName() {
-  return `ofc-backup-${localDateStamp()}.json`;
+  return `ofc-backup-${localDateString(new Date())}.json`;
 }

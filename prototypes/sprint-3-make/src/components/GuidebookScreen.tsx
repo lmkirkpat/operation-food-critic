@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronLeft } from "lucide-react";
+import { todayString } from "../store/clock";
 import { usePlaces } from "../store/PlacesStore";
 import type { Place, Visit } from "../store/types";
 import BottomSheet from "./BottomSheet";
@@ -28,7 +29,7 @@ function parsedDate(date: string) {
 }
 
 function isToday(date: string) {
-  return date === new Date().toISOString().slice(0, 10);
+  return date === todayString();
 }
 
 function cardDate(date: string) {

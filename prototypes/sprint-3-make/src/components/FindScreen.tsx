@@ -209,7 +209,7 @@ function ResultsView({
   onBack: () => void;
   onOpenPlace: (placeId: string) => void;
 }) {
-  const { state, dispatch } = usePlaces();
+  const { state, dispatch, clockTick } = usePlaces();
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [searchEverywhere, setSearchEverywhere] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -266,7 +266,8 @@ function ResultsView({
           if (second.mi === null) return -1;
           return first.mi - second.mi;
         }),
-    [filters, state.keptMoods, state.places, visitedIds],
+    // clockTick: Open now is re-checked each minute in Real mode.
+    [clockTick, filters, state.keptMoods, state.places, visitedIds],
   );
 
   const moodCounts = useMemo(

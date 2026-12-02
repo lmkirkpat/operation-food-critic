@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import data from "../data/loadPlaces";
+import { hourOf, now, todayString } from "./clock";
 import {
   REAL_KEY,
   modeFromLaunch,
@@ -129,6 +130,8 @@ interface PlacesContextValue {
   placeById: (id: string | null | undefined) => Place | undefined;
   visitsForPlace: (placeId: string) => Visit[];
   mode: AppMode;
+  /** Bumps each minute in Real mode; reading it keeps a component on the clock. */
+  clockTick: number;
   /** Switches to Demo (never deletes Real data). */
   switchToDemo: () => void;
   /** Switches to Real if it has saved data; false means "ask first". */
@@ -160,7 +163,7 @@ function freshLogDraft(placeId: string | null = null): LogDraft {
   return {
     visitId: null,
     placeId,
-    date: new Date().toISOString().slice(0, 10),
+    date: todayString(),
     rating: null,
     dishes: [],
     note: "",
@@ -667,6 +670,22 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     initial.notice ? { id: 1, message: initial.notice } : null,
   );
   const blockedRef = useRef(initial.blocked);
+  const [clockTick, setClockTick] = useState(0);
+
+  // Real only: re-render on each new minute so open/closed and "Today" stay true.
+  useEffect(() => {
+    if (mode !== "real") return;
+    let timer = 0;
+    const schedule = () => {
+      const msToNextMinute = 60000 - (Date.now() % 60000) + 50;
+      timer = window.setTimeout(() => {
+        setClockTick((tick) => tick + 1);
+        schedule();
+      }, msToNextMinute);
+    };
+    schedule();
+    return () => window.clearTimeout(timer);
+  }, [mode]);
   const pendingRef = useRef<PlacesState | null>(null);
   const warnedFullRef = useRef(false);
   const demoSnapshotRef = useRef<PlacesState | null>(null);
@@ -825,6 +844,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       placeById: (id) => (id ? placesById.get(id) : undefined),
       visitsForPlace: (placeId) => visitsByPlace.get(placeId) ?? [],
       mode,
+      clockTick,
       switchToDemo,
       switchToReal,
       startReal,
@@ -835,6 +855,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       dismissNotice,
     };
   }, [
+    clockTick,
     dismissNotice,
     mode,
     notice,
@@ -873,13 +894,17 @@ export function distanceLabel(
   return `${value} ${unit === "km" ? "km" : "mi"}`;
 }
 
+/**
+ * Hours are [open, close] in decimal 24h; close past 24 runs after midnight
+ * ([16, 25] is 4 PM to 1 AM). Open if open <= h < close, or if it's still open
+ * from yesterday (close > 24 and h < close - 24). Null hours: unknown.
+ */
 export function isOpenNow(place: Place): boolean | null {
   if (!place.hours) return null;
 
-  const [open, close] = place.hours;
-  const time = data.now.time;
-  const adjustedClose = close < open ? close + 24 : close;
-  const adjustedTime = adjustedClose > 24 && time < open ? time + 24 : time;
+  const [open, rawClose] = place.hours;
+  const close = rawClose < open ? rawClose + 24 : rawClose;
+  const hour = hourOf(now());
 
-  return adjustedTime >= open && adjustedTime < adjustedClose;
+  return (open <= hour && hour < close) || (close > 24 && hour < close - 24);
 }
