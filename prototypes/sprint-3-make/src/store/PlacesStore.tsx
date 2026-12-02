@@ -26,6 +26,7 @@ import {
 import { collectUnusedPhotos, referencedPhotoIds } from "./photos";
 import { parseSaved, serializeState } from "./saved";
 import type {
+  Capture,
   FindFilters,
   LogDraft,
   Place,
@@ -118,6 +119,7 @@ type PlacesAction =
       from: string;
     }
   | { type: "setLists"; lists: PlaceList[] }
+  | { type: "addCapture"; capture: Capture }
   | { type: "replaceState"; state: PlacesState };
 
 export type LocationStatus = "idle" | "asking" | "on" | "off";
@@ -241,6 +243,7 @@ function createInitialState(): PlacesState {
     map,
     places,
     visits,
+    captures: [],
     keptMoods: Object.fromEntries(
       places.map((place) => [place.id, [...place.moods]]),
     ),
@@ -300,6 +303,7 @@ export function hydrateSaved(saved: SavedState): PlacesState {
     logDraft: saved.logDraft
       ? { ...freshLogDraft(), ...saved.logDraft }
       : freshLogDraft(),
+    captures: Array.isArray(saved.captures) ? saved.captures : [],
   };
 }
 
@@ -683,6 +687,8 @@ function placesReducer(state: PlacesState, action: PlacesAction): PlacesState {
     }
     case "setLists":
       return { ...state, lists: action.lists };
+    case "addCapture":
+      return { ...state, captures: [...state.captures, action.capture] };
   }
 }
 

@@ -15,6 +15,7 @@ export function serializeState(state: PlacesState): SavedState {
     recentlySaved: state.recentlySaved,
     preferences: state.preferences,
     logDraft: state.logDraft,
+    captures: state.captures,
   };
 }
 

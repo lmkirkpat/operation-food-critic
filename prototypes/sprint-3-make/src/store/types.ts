@@ -131,8 +131,18 @@ export interface PlacesData {
   visits: Visit[];
 }
 
+/** One "Save from a link" save, timed from the sheet opening (Real mode only). */
+export interface Capture {
+  placeId: string;
+  placeName: string;
+  arrival: "paste" | "shortcut" | "android";
+  seconds: number;
+  date: string;
+}
+
 export interface PlacesState extends Omit<PlacesData, "places"> {
   places: Place[];
+  captures: Capture[];
   keptMoods: Record<string, string[]>;
   confirmedMoods: Record<string, string[]>;
   preferences: {
@@ -158,4 +168,5 @@ export interface SavedState {
   recentlySaved?: string[];
   preferences?: Partial<PlacesState["preferences"]>;
   logDraft?: LogDraft;
+  captures?: Capture[];
 }

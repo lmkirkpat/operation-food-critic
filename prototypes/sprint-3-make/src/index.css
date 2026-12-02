@@ -7120,3 +7120,39 @@ button.app-toast-action {
 .link-none-row strong {
   color: var(--accent);
 }
+
+/* RM8b: capture times */
+.capture-list {
+  border-top: 1px solid var(--rule);
+}
+
+.capture-row {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.capture-row > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.capture-row strong {
+  font-size: 13px;
+}
+
+.capture-row small {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.capture-row b {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+}

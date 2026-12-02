@@ -21,7 +21,11 @@ import ProfileScreen from "./components/ProfileScreen";
 import SaveFromLink, { type LinkRequest } from "./components/SaveFromLink";
 import ShareDemo from "./components/ShareDemo";
 import data from "./data/loadPlaces";
-import { statusBarTime } from "./store/clock";
+import { localDateString, statusBarTime } from "./store/clock";
+import {
+  clearIncomingShare,
+  readIncomingShare,
+} from "./store/incomingShare";
 import { usePlaces } from "./store/PlacesStore";
 import type { AppMode } from "./store/mode";
 
@@ -97,13 +101,15 @@ function NoticeToast({ onOpenProfile }: { onOpenProfile: () => void }) {
 
 function App() {
   const { state, dispatch, mode, restartReal } = usePlaces();
+  // A share arriving by URL opens Find with Save from a link already open.
+  const [launchShare] = useState(readIncomingShare);
   const initialHash = window.location.hash.toLocaleLowerCase();
   const deepLinked = ["#find", "#log", "#guidebook", "#share"].includes(
     initialHash,
   );
   const [launchStage, setLaunchStage] = useState<
     OnboardingStage | "app"
-  >(deepLinked || mode === "real" ? "app" : "welcome");
+  >(deepLinked || launchShare || mode === "real" ? "app" : "welcome");
   const [selectedSources, setSelectedSources] = useState(
     () =>
       new Set(
@@ -122,7 +128,36 @@ function App() {
   >(null);
   const [editingVisitId, setEditingVisitId] = useState<string | null>(null);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
-  const [linkRequest, setLinkRequest] = useState<LinkRequest | null>(null);
+  const [linkRequest, setLinkRequest] = useState<LinkRequest | null>(() =>
+    launchShare
+      ? {
+          key: 1,
+          text: launchShare.text,
+          arrival: launchShare.arrival,
+          // Timed from the page load, since the share is why it loaded.
+          startedAt: Math.round(performance.timeOrigin),
+        }
+      : null,
+  );
+
+  useEffect(() => {
+    if (launchShare) clearIncomingShare();
+    const onHashChange = () => {
+      const share = readIncomingShare();
+      if (!share) return;
+      clearIncomingShare();
+      setLaunchStage("app");
+      setScreenStack([{ type: "tab", tab: "find" }]);
+      setLinkRequest({
+        key: Date.now(),
+        text: share.text,
+        arrival: share.arrival,
+        startedAt: Date.now(),
+      });
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [launchShare]);
   const [screenStack, setScreenStack] = useState<Screen[]>(() => {
     if (initialHash === "#log") return [{ type: "tab", tab: "log" }];
     if (initialHash === "#guidebook") {
@@ -469,6 +504,20 @@ function App() {
         <SaveFromLink
           request={linkRequest}
           onClose={() => setLinkRequest(null)}
+          onSaved={(saved) => {
+            // Real only: keep every save's time and how it arrived.
+            if (mode !== "real") return;
+            dispatch({
+              type: "addCapture",
+              capture: {
+                placeId: saved.place.id,
+                placeName: saved.place.name,
+                arrival: saved.arrival,
+                seconds: Math.round(saved.seconds * 10) / 10,
+                date: localDateString(),
+              },
+            });
+          }}
           onOpenPlace={(placeId) => {
             setLinkRequest(null);
             setScreenStack([

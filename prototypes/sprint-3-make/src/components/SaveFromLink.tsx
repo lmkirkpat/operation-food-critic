@@ -440,7 +440,7 @@ export default function SaveFromLink({
             <Check size={18} strokeWidth={3} aria-hidden="true" />
           </span>
           <strong>Saved. Future you says thanks.</strong>
-          <small>{toast.place.name}</small>
+          <small>in {toast.seconds.toFixed(1)} s</small>
         </div>
       )}
     </>

@@ -8,6 +8,7 @@ import {
   HardDriveDownload,
   LoaderCircle,
   Mail,
+  Timer,
 } from "lucide-react";
 import data from "../data/loadPlaces";
 import {
@@ -19,7 +20,7 @@ import {
 import { FULL_NOTICE, usePlaces } from "../store/PlacesStore";
 import { parseBackup } from "../store/saved";
 import type { AppMode } from "../store/mode";
-import type { SavedState, Source } from "../store/types";
+import type { Capture, SavedState, Source } from "../store/types";
 import AppToast from "./AppToast";
 import BottomSheet from "./BottomSheet";
 import StatStrip from "./shared/StatStrip";
@@ -172,6 +173,63 @@ function MoodsSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+const arrivalLabels: Record<Capture["arrival"], string> = {
+  paste: "Pasted",
+  shortcut: "iPhone Shortcut",
+  android: "Android share",
+};
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((first, second) => first - second);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function captureSummary(captures: Capture[]): string {
+  if (captures.length === 0) {
+    return "No saves from a link yet. Instagram's own save takes about 2 s.";
+  }
+  const count = captures.length;
+  return `Median ${Math.round(median(captures.map((capture) => capture.seconds)))} s over ${count} ${
+    count === 1 ? "save" : "saves"
+  }. Instagram's own save takes about 2.`;
+}
+
+function captureDate(date: string) {
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString("en-GB", { month: "short", day: "numeric" });
+}
+
+function CaptureTimesSheet({
+  captures,
+  onClose,
+}: {
+  captures: Capture[];
+  onClose: () => void;
+}) {
+  return (
+    <BottomSheet title="Capture times" onClose={onClose}>
+      <p className="draft-sheet-copy">{captureSummary(captures)}</p>
+      <div className="capture-list">
+        {[...captures].reverse().map((capture, index) => (
+          <div className="capture-row" key={`${capture.placeId}-${index}`}>
+            <span>
+              <strong>{capture.placeName}</strong>
+              <small>
+                {arrivalLabels[capture.arrival]} · {captureDate(capture.date)}
+              </small>
+            </span>
+            <b>{capture.seconds.toFixed(1)} s</b>
+          </div>
+        ))}
+      </div>
+    </BottomSheet>
+  );
+}
+
 function StartRealSheet({
   onClose,
   onStarted,
@@ -254,6 +312,7 @@ export default function ProfileScreen({
     showNotice,
   } = usePlaces();
   const [showStartReal, setShowStartReal] = useState(false);
+  const [showCaptures, setShowCaptures] = useState(false);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [pendingRestore, setPendingRestore] = useState<SavedState | null>(
     null,
@@ -545,6 +604,27 @@ export default function ProfileScreen({
         </div>
       </section>
 
+      {mode === "real" && (
+        <section className="profile-section">
+          <p className="eyebrow">Saving from links</p>
+          <div className="profile-rows">
+            <button
+              className="profile-row"
+              type="button"
+              onClick={() => setShowCaptures(true)}
+            >
+              <span>
+                <strong>
+                  <Timer size={14} aria-hidden="true" /> Capture times
+                </strong>
+                <small>{captureSummary(state.captures)}</small>
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
+
       <section className="profile-section">
         <button
           className="profile-action-row"
@@ -639,6 +719,12 @@ export default function ProfileScreen({
         </button>
       )}
 
+      {showCaptures && (
+        <CaptureTimesSheet
+          captures={state.captures}
+          onClose={() => setShowCaptures(false)}
+        />
+      )}
       {showStartReal && (
         <StartRealSheet
           onClose={() => setShowStartReal(false)}
