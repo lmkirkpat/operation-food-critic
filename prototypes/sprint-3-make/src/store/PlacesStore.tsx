@@ -96,6 +96,7 @@ type PlacesAction =
   | { type: "setDistanceUnit"; unit: "miles" | "km" }
   | { type: "setGuidebookOpensOn"; view: "newest" | "top" }
   | { type: "setGuessedMoods"; enabled: boolean }
+  | { type: "setMapStyle"; mapStyle: "streets" | "drawn" }
   | { type: "toggleSourceConnection"; sourceName: string }
   | { type: "addMood"; mood: string }
   | { type: "resetSeed" }
@@ -253,6 +254,7 @@ function createInitialState(): PlacesState {
       distanceUnit: "miles",
       guidebookOpensOn: "newest",
       guessedMoods: true,
+      mapStyle: "drawn",
     },
     findFilters: { ...emptyFilters },
     logDraft: freshLogDraft(),
@@ -277,6 +279,7 @@ function createRealInitialState(): PlacesState {
       places.map((place) => [place.id, [...place.moods]]),
     ),
     confirmedMoods: Object.fromEntries(places.map((place) => [place.id, []])),
+    preferences: { ...base.preferences, mapStyle: "streets" },
   };
 }
 
@@ -507,6 +510,11 @@ function placesReducer(state: PlacesState, action: PlacesAction): PlacesState {
           ...state.preferences,
           guessedMoods: action.enabled,
         },
+      };
+    case "setMapStyle":
+      return {
+        ...state,
+        preferences: { ...state.preferences, mapStyle: action.mapStyle },
       };
     case "toggleSourceConnection":
       return {

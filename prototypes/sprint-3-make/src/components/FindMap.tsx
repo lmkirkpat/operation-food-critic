@@ -1,17 +1,14 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import {
-  Check,
-  ChevronRight,
   LocateFixed,
   MapPin,
   Minus,
   Plus,
-  Sparkles,
 } from "lucide-react";
 import type { LatLng } from "../store/geo";
 import type { MapView, Place } from "../store/types";
-import { distanceLabel, usePlaces } from "../store/PlacesStore";
-import BottomSheet from "./BottomSheet";
+import { usePlaces } from "../store/PlacesStore";
+import { MapPreviewCard, OffMapSheet } from "./MapParts";
 
 const MAP_WIDTH = 345;
 const MAP_HEIGHT = 430;
@@ -128,16 +125,19 @@ function nearestDetailView(
   )[0]?.view;
 }
 
-export default function FindMap({
-  places,
-  onOpenPlace,
-  allowClearFilters = true,
-}: {
+export interface FindMapProps {
   places: Place[];
   onOpenPlace: (placeId: string) => void;
   allowClearFilters?: boolean;
-}) {
-  const { state, dispatch, positionOf, milesTo, here, mode, requestLocation } =
+}
+
+/** The drawn SVG map (Demo's default, house rule 14). */
+function DrawnMap({
+  places,
+  onOpenPlace,
+  allowClearFilters = true,
+}: FindMapProps) {
+  const { state, dispatch, positionOf, here, mode, requestLocation } =
     usePlaces();
   const [viewId, setViewId] = useState(state.map.default);
   const placeInside = (place: Place, target: MapView) => {
@@ -184,9 +184,6 @@ export default function FindMap({
   const selectedPoint = inView.find(
     (item) => item.place.id === selectedPlaceId,
   );
-  const selectedMoods = selectedPoint
-    ? (state.keptMoods[selectedPoint.place.id] ?? []).slice(0, 2)
-    : [];
 
   const changeView = (nextView: MapView | undefined) => {
     if (!nextView) return;
@@ -468,64 +465,11 @@ export default function FindMap({
             </button>
           </div>
         ) : selectedPoint ? (
-          <article
-            className={`map-preview-card ${
-              selectedPoint.y > 250 ? "top" : "bottom"
-            }`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="map-preview-copy">
-              <strong>{selectedPoint.place.name}</strong>
-              <span>
-                {[
-                  selectedPoint.place.cuisine,
-                  distanceLabel(
-                    milesTo(selectedPoint.place),
-                    state.preferences.distanceUnit,
-                  ),
-                ].join(" · ")}
-              </span>
-              <p>
-                {selectedPoint.place.note ||
-                  "Saved on instinct. Honestly, fair."}
-              </p>
-              {selectedMoods.length > 0 && (
-                <div className="map-preview-moods">
-                  {selectedMoods.map((mood) => {
-                    const confirmed = (
-                      state.confirmedMoods[selectedPoint.place.id] ?? []
-                    ).includes(mood);
-                    return (
-                      <span
-                        className={confirmed ? "kept" : "guessed"}
-                        key={mood}
-                      >
-                        {!confirmed && (
-                          <Sparkles size={11} aria-label="Guessed mood" />
-                        )}
-                        {confirmed && (
-                          <Check
-                            size={11}
-                            strokeWidth={3}
-                            aria-hidden="true"
-                          />
-                        )}
-                        {mood}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => onOpenPlace(selectedPoint.place.id)}
-            >
-              Open
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </article>
+          <MapPreviewCard
+            place={selectedPoint.place}
+            placement={selectedPoint.y > 250 ? "top" : "bottom"}
+            onOpenPlace={onOpenPlace}
+          />
         ) : (
           <button
             className="off-map-button"
@@ -541,42 +485,39 @@ export default function FindMap({
       </div>
 
       {showOffMap && (
-        <BottomSheet
-          title="Off the map"
+        <OffMapSheet
+          places={offMap}
           onClose={() => setShowOffMap(false)}
-        >
-          <div className="off-map-list">
-            {offMap.map((place) => (
-              <button
-                className="off-map-row"
-                type="button"
-                key={place.id}
-                onClick={() => {
-                  setShowOffMap(false);
-                  onOpenPlace(place.id);
-                }}
-              >
-                <span>
-                  <strong>{place.name}</strong>
-                  <small>
-                    {[
-                      place.cuisine,
-                      place.city,
-                      distanceLabel(
-                        milesTo(place),
-                        state.preferences.distanceUnit,
-                      ),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </small>
-                </span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </BottomSheet>
+          onOpenPlace={onOpenPlace}
+        />
       )}
     </div>
   );
+}
+
+// Leaflet loads only when the street map is first shown, so the drawn map
+// (and Demo, which defaults to it) never loads its script or CSS.
+const StreetMap = lazy(() => import("./StreetMap"));
+
+function StreetMapLoading() {
+  return (
+    <div className="find-map">
+      <div className="map-canvas street-canvas" aria-busy="true" />
+    </div>
+  );
+}
+
+/** Profile › Map picks the drawing; both read the same places, pill and preview card. */
+export default function FindMap(props: FindMapProps) {
+  const { state } = usePlaces();
+
+  if (state.preferences.mapStyle === "streets") {
+    return (
+      <Suspense fallback={<StreetMapLoading />}>
+        <StreetMap {...props} />
+      </Suspense>
+    );
+  }
+
+  return <DrawnMap {...props} />;
 }

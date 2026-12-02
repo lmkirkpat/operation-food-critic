@@ -7156,3 +7156,101 @@ button.app-toast-action {
   font-size: 13px;
   font-weight: 800;
 }
+
+/* RM7a: real street map (Leaflet). Scoped to .street-canvas / .street-map so
+   the drawn map and the rest of the app are untouched. */
+.street-canvas {
+  aspect-ratio: 345 / 430;
+  isolation: isolate;
+}
+
+.street-map {
+  z-index: 0;
+  background: var(--paper);
+  font-family: inherit;
+}
+
+.street-map .leaflet-tile-pane {
+  filter: sepia(0.25) saturate(0.8) brightness(1.02);
+}
+
+.street-map .leaflet-control-attribution {
+  padding: 1px 6px;
+  border-radius: 0 6px 0 0;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--ink-2);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.street-map .leaflet-control-attribution a {
+  color: var(--ink-2);
+}
+
+.street-pin {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+
+.street-pin svg {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 25%, transparent));
+}
+
+.street-pin.selected svg {
+  bottom: 4px;
+  width: 30px;
+  height: 30px;
+}
+
+.street-pin-ring {
+  display: none;
+}
+
+.street-pin.selected .street-pin-ring {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  display: block;
+  width: 32px;
+  height: 32px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5px var(--accent);
+}
+
+.street-you {
+  border: 0;
+  background: transparent;
+}
+
+.street-you-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--ink-2);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--on-accent) 80%, transparent);
+}
+
+.street-you-label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, 8px);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 750;
+}

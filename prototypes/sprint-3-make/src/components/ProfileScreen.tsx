@@ -559,6 +559,29 @@ export default function ProfileScreen({
           </div>
 
           <div className="preference-row">
+            <span>Map</span>
+            <div className="mini-segmented">
+              {(["streets", "drawn"] as const).map((mapStyle) => {
+                const picked = state.preferences.mapStyle === mapStyle;
+                return (
+                  <button
+                    className={picked ? "picked" : ""}
+                    type="button"
+                    key={mapStyle}
+                    aria-pressed={picked}
+                    onClick={() => dispatch({ type: "setMapStyle", mapStyle })}
+                  >
+                    {picked && (
+                      <Check size={12} strokeWidth={3} aria-hidden="true" />
+                    )}
+                    {mapStyle === "streets" ? "Real streets" : "Drawn"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="preference-row">
             <span>Guidebook opens on</span>
             <div className="mini-segmented">
               {(["newest", "top"] as const).map((view) => {

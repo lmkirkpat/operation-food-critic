@@ -150,6 +150,8 @@ export interface PlacesState extends Omit<PlacesData, "places"> {
     distanceUnit: "miles" | "km";
     guidebookOpensOn: "newest" | "top";
     guessedMoods: boolean;
+    /** RM7a: Real streets (Leaflet) or the drawn SVG map. Demo defaults to drawn. */
+    mapStyle: "streets" | "drawn";
   };
   findFilters: FindFilters;
   logDraft: LogDraft;
