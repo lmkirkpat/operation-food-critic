@@ -242,3 +242,11 @@ screenshot caught one regression against an earlier builder request: the new she
 checkboxes, which the builder had removed from the Guidebook cuisine sheet in round 3. Lesson:
 a fresh agent doesn't know the other agent's design decisions. List the builder's standing UI
 rules in each brief, or keep them in the flow map where both agents read.
+
+## 2026-12-01: stove knob into the Figma wireframe (one ui-designer subagent)
+
+**21:02, started:** one background ui-designer (Opus) to build a "Rating dial" component set
+(Unrated, 1 to 5) in the Sprint 3 file, approximate the magnetic stops with Smart Animate and a
+spring, and swap it into every log screen frame. The spec change (stove knob, magnetic stops)
+was done in the cockpit first and committed (`36a7e9d`, `343a42e`). Sent one follow-up right
+after launch: read every stored reaction back, per the round 4 lesson above.
