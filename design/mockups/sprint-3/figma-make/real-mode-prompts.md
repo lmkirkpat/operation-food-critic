@@ -42,9 +42,10 @@ Shared improvements (Directions, photos, dish search, the Home Screen icon, Save
 work in both modes, because they don't change any check a tester runs.
 
 **What stays fake, even in Real mode:**
-- Coordinates are approximate (street-grid guesses or city centres, `places.json` › `_about`),
-  so pins can be a block or more off and "You're at …?" can guess wrong. That's the real app's
-  lookup problem too (insights, belief 1).
+- Positions come from geocoding each address (`glat`/`glng`), which puts a pin on the building
+  or the right block, not the door. Four places have no geocoded spot and keep approximate
+  ones, so "You're at …?" can still guess wrong. That's the real app's lookup problem too
+  (insights, belief 1).
 - Hours are from the data, not live; places that changed hours won't know.
 - Saving lives in one browser on one phone. There's no account and no sync (that waits for
   `decisions/003`).
@@ -125,10 +126,20 @@ DATES: visit dates are local calendar dates (YYYY-MM-DD from the device's local 
 
 ## Prompt RM2b: real location
 
+**First, paste the data again.** `places.json` now carries `glat` and `glng`: positions geocoded
+from each address on 2026-12-01 (US Census geocoder, OpenStreetMap where that failed). The old
+`lat`/`lng` were off by 0.2 mi on average and up to 1.7 mi, too far for a 0.25 mi "You're at"
+guess. 102 of 106 places have them; Milkshake Madness, Rowley's Red Barn, Whidbey's and Uncle
+Boggy's couldn't be pinned to an address and keep the approximate ones. `lat`/`lng` are
+unchanged, so Demo's map and counts don't move. Paste it in code view over
+`src/data/places.json` (as after prompt 1a), then send this:
+
 ```
 Real mode uses the device location (house rule 14: Demo keeps data.origin and data.logGuess).
 
 ASK IN CONTEXT: don't ask at start. The first time Real mode needs a position (Find's NEAREST, Near me, Under 15 min, the Log tab, the map's recentre), call navigator.geolocation, then keep a watch while the app is open. Until a fix arrives, use data.origin.
+
+POSITION: in Real mode a place sits at glat/glng (geocoded from its address) when present, else lat/lng; Demo always uses lat/lng. Use this everywhere Real mode needs a place's position (distance, the guess, the map).
 
 DISTANCE: straight-line (haversine) miles × 1.25 for roads, from the current position to the place's lat/lng; under 10 shows one decimal ("1.4 mi"), else whole miles; Km preference still applies. Replace place.mi everywhere it's read in Real mode (rows, sorting, distance filters, the map preview, plates). Null lat/lng: "—", sorted last. Recompute when the position moves more than 0.1 mi.
 
@@ -141,8 +152,8 @@ DENIED OR UNAVAILABLE: use data.origin, and show one ink-2 line on Find and the 
 - On your phone, Real mode, Find: the browser asks for location once; NEAREST reorders to
   what's actually near you.
 - Say no: the "Location's off" line shows and distances are from south Orem.
-- At (or near) a saved place, the Log tab asks "You're at …?" for it. Coordinates are
-  approximate, so note it if it guesses wrong (that's evidence, not a bug to hide).
+- At a saved place, the Log tab asks "You're at …?" for it. Note it if it guesses wrong
+  (that's evidence, not a bug to hide).
 - Demo: "You're at Asa Ramen?" and the same distances as before.
 
 ---

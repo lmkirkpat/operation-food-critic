@@ -233,7 +233,8 @@ starts from the 106 places with no visits (the seed visits are invented), and ke
 in that browser. In both modes, Directions opens Maps, "Add a photo" takes real photos, Find's
 search also finds dishes, the app installs to the Home Screen, and "Save from a link" turns a
 pasted caption, or a share through an iPhone Shortcut, into a place, timing each save against
-Instagram's 2 seconds. Still fake: approximate coordinates, hours from the data, no sync, and
+Instagram's 2 seconds. Real mode places pins from each address (geocoded 2026-12-01). Still fake:
+hours from the data, four places without a geocoded spot, no sync, and
 onboarding's import.
 
 ## Screen list
