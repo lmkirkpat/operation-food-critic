@@ -155,8 +155,11 @@ visible and invite a grip (picked 2026-12-01 from six options, `.mockups/knob-op
   -60°, 0°, 60°, 120°.
 - **Unrated:** the knob points straight down (180°), no ticks lit, the numbers are `ink-2`, and
   the readout says "Turn to rate". Save stays disabled ("Rate it to save").
-- **Drag:** turning follows the finger directly, no animation while held, clamped to the
-  ±120° arc. Crossing into a new stop's range (±30° around it) ticks: the readout updates, the
+- **Drag, with magnetic stops:** no animation while held, clamped to the ±120° arc. The knob
+  doesn't follow the finger exactly: it's pulled toward the nearest stop, showing
+  `stop + (finger − stop) × 0.4`. So near a number it lags and sticks, and when the finger
+  crosses the halfway point between two numbers (30° from each) it jumps to the next one. That
+  jump is the snap. Crossing into a new stop's range (±30° around it) ticks: the readout updates, the
   number and the ticks up to it turn `accent`, the knob dips 1.5px for 70ms (a click you can
   see), and the phone vibrates for 8ms where supported.
 - **Release or tap a number:** springs to that stop (320ms, `cubic-bezier(.34,1.4,.64,1)`,

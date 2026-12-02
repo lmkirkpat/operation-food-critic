@@ -18,7 +18,7 @@ Every block is under 1,800 characters (Make's limit is 2,000).
 | R9 | Lists |
 | R10 | Onboarding and Profile |
 | R11 | Map and Save from Instagram |
-| F1 to F5 | Round 2 fixes for the first pass, and the stove knob (already folded into R1 to R10) |
+| F1 to F6 | Round 2 fixes for the first pass, the stove knob and its magnetic stops (already folded into R1 to R10) |
 | End | Fix-ups |
 
 Restyle only: no prompt here changes data, flows or copy unless it says so. If Make starts
@@ -137,16 +137,16 @@ BOTTOM, pinned: Directions and Add to list as keys side by side, then "LOG A VIS
 ## Prompt R6: the rating dial
 
 ```
-On the log screen, replace the five rating squares with a RATING DIAL. Keep saving, drafts and labels as they are.
+On the log screen, replace the five rating squares with a RATING DIAL. Keep saving, drafts and labels.
 
-LOOK, a stove knob: a 200px square area; a 124px knob centred in it. Its outer ring is fluted: background radial-gradient(circle at 35% 25%, rgba(255,255,255,.7), transparent 60%), repeating-conic-gradient(#E4DDCD 0 5deg, #FFFDF8 5deg 10deg); 1px rule outline, box-shadow 0 6px 0 edge plus a soft 0 12px 18px shadow. A smooth cap inset 14px (radial-gradient at 38% 30% from #FFFDF8 to #ECE6D8, 1px rule outline). The pointer is a 4x30px rounded accent line on the cap, starting 7px below its top edge. Flutes, cap and line all turn together.
-SCALE (fixed, doesn't turn), 74px from the centre: a tick every 12deg from -120 to 120 (1.5x6px, edge), longer ones at the five stops (2x10px, ink-2); ticks up to the current rating turn accent. Numbers 1 to 5 at -120, -60, 0, 60, 120 degrees (0 = top), 92px out, 14px/800, ink-2; the current one turns accent. Under it, the readout: the rating label (21px, 800, stretch 85%).
+LOOK, a stove knob: a 200px square area; a 124px knob centred in it. Its outer ring is fluted: background radial-gradient(circle at 35% 25%, rgba(255,255,255,.7), transparent 60%), repeating-conic-gradient(#E4DDCD 0 5deg, #FFFDF8 5deg 10deg); 1px rule outline, box-shadow 0 6px 0 edge + soft 0 12px 18px shadow. A smooth cap inset 14px (radial-gradient at 38% 30% from #FFFDF8 to #ECE6D8, 1px rule outline). The pointer is a 4x30px rounded accent line on the cap, starting 7px below its top edge. All three turn together.
+SCALE (fixed, doesn't turn), 74px from the centre: a tick every 12deg from -120 to 120 (1.5x6px, edge), longer ones at the five stops (2x10px, ink-2); ticks up to the current rating turn accent. Numbers 1 to 5 at -120, -60, 0, 60, 120 degrees (0 = top), 92px out, 14px/800, ink-2; the current one turns accent. Readout under it: the rating label, 21px/800, stretch 85%.
 
 UNRATED: knob points down (180deg), no ticks lit, readout "Turn to rate", Save disabled ("Rate it to save").
-DRAG (pointer events, touch-action none): the knob follows the finger angle with no transition, clamped to -120..120. Entering a new stop's range (within 30deg) updates the readout, dips the knob 1.5px for 70ms, and calls navigator.vibrate(8) if available. On release it springs to the nearest stop: transform 320ms cubic-bezier(.34,1.4,.64,1).
+DRAG (pointer events, touch-action none, no transition while held): read the finger angle, clamp to -120..120, find the nearest stop S, and show the knob at S + (angle - S) * 0.4, so it sticks near each number and snaps on past halfway. A new stop updates the readout, dips the knob 1.5px for 70ms, and calls navigator.vibrate(8) if available. On release it springs to S: 320ms cubic-bezier(.34,1.4,.64,1).
 TAP a number (each a 44px button): spring to it.
 ACCESSIBILITY: role="slider", aria-valuemin 1, aria-valuemax 5, aria-valuenow, aria-valuetext "4, Really good"; arrow keys step, Home/End go to 1/5.
-Reduced motion: no overshoot, it just moves.
+Reduced motion: no overshoot.
 Editing a visit starts the dial at that visit's rating.
 ```
 
@@ -244,7 +244,7 @@ TOAST after saving: a card with an S stamp holding a Check icon, "Saved. Future 
 
 ## Round 2: fixes from the first pass
 
-Found on 2026-11-30 after R1 to R11 ran. Paste these into the current build, in order (F5, the stove knob, was added 2026-12-01). The
+Found on 2026-11-30 after R1 to R11 ran. Paste these into the current build, in order (F5, the stove knob, and F6, its magnetic stops, were added 2026-12-01). The
 original prompts above now include them, so a fresh run doesn't need them.
 
 **F1: gutters and the status bar**
@@ -286,6 +286,15 @@ SCALE (fixed, doesn't turn), 74px from the centre: a tick every 12deg from -120 
 CLICK: each time the rating changes while dragging, the knob dips 1.5px for 70ms, then returns.
 ```
 
+**F6: magnetic stops** (added 2026-12-01; R6 above now includes it)
+```
+Make the rating dial snap magnetically while it's dragged. Change only the drag; the look, tapping numbers, keyboard and Save stay as they are.
+
+While held (no transition): read the finger angle with Math.atan2(dx, -dy), clamp it to -120..120, and find the nearest stop S of -120, -60, 0, 60, 120. Show the knob at S + (angle - S) * 0.4 instead of at the finger angle. Near a number it lags and sticks; once the finger passes the halfway point (30deg from S) the nearest stop changes and the knob jumps to the next number. Each change of S still updates the readout, dips the knob 1.5px and vibrates 8ms.
+
+On release it springs to S as before (320ms cubic-bezier(.34,1.4,.64,1)). Reduced motion: no overshoot.
+```
+
 **Check it:**
 - Find, Lists, Guidebook and Profile: a clear margin on the left of every title, row and card.
 - Welcome and any plate: teal runs up behind 9:41 and the island; the time is light.
@@ -293,7 +302,7 @@ CLICK: each time the rating changes while dragging, the knob dips 1.5px for 70ms
 - Find and Results: the thumb tabs sit in their own strip; scroll and filter and nothing slides under them.
 - Guidebook: separate cards with gaps, stamps on the right.
 - Welcome: the top line reads clearly in light text.
-- Log: the knob has ridges that visibly turn, a teal line on its cap, and ticks that light up to the rating; each new number gives a small dip.
+- Log: the knob has ridges that visibly turn, a teal line on its cap, and ticks that light up to the rating; each new number gives a small dip. Dragging slowly, it sticks near each number and then jumps to the next.
 
 ---
 
