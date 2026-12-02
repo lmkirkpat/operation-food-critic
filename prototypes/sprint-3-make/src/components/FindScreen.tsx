@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   CakeSlice,
@@ -18,6 +18,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { byDistance } from "../store/geo";
 import {
   isOpenNow,
   usePlaces,
@@ -209,7 +210,7 @@ function ResultsView({
   onBack: () => void;
   onOpenPlace: (placeId: string) => void;
 }) {
-  const { state, dispatch, clockTick } = usePlaces();
+  const { state, dispatch, clockTick, milesTo } = usePlaces();
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [searchEverywhere, setSearchEverywhere] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -245,11 +246,9 @@ function ResultsView({
           ) {
             return false;
           }
-          if (
-            filters.maxDistance !== null &&
-            (place.mi === null || place.mi >= filters.maxDistance)
-          ) {
-            return false;
+          if (filters.maxDistance !== null) {
+            const miles = milesTo(place);
+            if (miles === null || miles >= filters.maxDistance) return false;
           }
           if (filters.openNow && isOpenNow(place) !== true) return false;
           if (filters.notBeenYet && visitedIds.has(place.id)) return false;
@@ -261,13 +260,9 @@ function ResultsView({
           }
           return true;
         })
-        .sort((first, second) => {
-          if (first.mi === null) return second.mi === null ? 0 : 1;
-          if (second.mi === null) return -1;
-          return first.mi - second.mi;
-        }),
+        .sort(byDistance(milesTo)),
     // clockTick: Open now is re-checked each minute in Real mode.
-    [clockTick, filters, state.keptMoods, state.places, visitedIds],
+    [clockTick, filters, milesTo, state.keptMoods, state.places, visitedIds],
   );
 
   const moodCounts = useMemo(
@@ -615,7 +610,8 @@ export default function FindScreen({
   onOpenPlace,
   onBringSaves,
 }: FindScreenProps) {
-  const { state, dispatch, placeById } = usePlaces();
+  const { state, dispatch, placeById, milesTo, mode, requestLocation, locationOff } =
+    usePlaces();
   const filters = state.findFilters;
   const [showEmptyAdd, setShowEmptyAdd] = useState(false);
   const [emptyPlaceName, setEmptyPlaceName] = useState("");
@@ -634,14 +630,14 @@ export default function FindScreen({
     .map((placeId) => placeById(placeId))
     .filter((place): place is Place => Boolean(place));
   const nearestPlaces = useMemo(
-    () =>
-      [...state.places].sort((first, second) => {
-        if (first.mi === null) return second.mi === null ? 0 : 1;
-        if (second.mi === null) return -1;
-        return first.mi - second.mi;
-      }),
-    [state.places],
+    () => [...state.places].sort(byDistance(milesTo)),
+    [milesTo, state.places],
   );
+
+  // Real only: NEAREST needs a position, so this is where location is first asked for.
+  useEffect(() => {
+    if (mode === "real" && state.places.length > 0) requestLocation();
+  }, [mode, requestLocation, state.places.length]);
 
   if (state.places.length === 0) {
     const addEmptyPlace = () => {
@@ -830,6 +826,12 @@ export default function FindScreen({
           );
         })}
       </div>
+
+      {locationOff && (
+        <p className="location-off-line">
+          Location's off, so distances are from south Orem.
+        </p>
+      )}
 
       <div className="find-home">
         <section className="quick-section">

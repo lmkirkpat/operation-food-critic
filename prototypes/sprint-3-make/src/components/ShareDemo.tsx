@@ -95,6 +95,7 @@ function SharePlaceSlip({
   distanceUnit: "miles" | "km";
   showMoods?: boolean;
 }) {
+  const { milesTo } = usePlaces();
   return (
     <article className="share-place-slip">
       <small>{label}</small>
@@ -103,7 +104,7 @@ function SharePlaceSlip({
         {[
           place.cuisine,
           place.city,
-          distanceLabel(place.mi, distanceUnit),
+          distanceLabel(milesTo(place), distanceUnit),
         ]
           .filter(Boolean)
           .join(" · ")}

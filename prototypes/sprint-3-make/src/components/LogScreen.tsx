@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, LoaderCircle, Search, Sparkles, X } from "lucide-react";
 import { todayString } from "../store/clock";
+import { byDistance, haversineMiles } from "../store/geo";
 import { distanceLabel, usePlaces } from "../store/PlacesStore";
 import type { Dish, Place, Visit } from "../store/types";
 import AppToast from "./AppToast";
@@ -42,14 +43,22 @@ function displayDate(date: string) {
   });
 }
 
+/** Real mode's "You're at" radius and NEARBY radius, straight-line miles. */
+const GUESS_RADIUS_MI = 0.25;
+const NEARBY_RADIUS_MI = 2;
+
 function LogPlaceRow({ place, onPick }: { place: Place; onPick: (placeId: string) => void }) {
-  const { state } = usePlaces();
+  const { state, milesTo } = usePlaces();
   return (
     <button className="log-place-row" type="button" onClick={() => onPick(place.id)}>
       <span>
         <strong>{place.name}</strong>
         <small>
-          {[place.cuisine, place.city, distanceLabel(place.mi, state.preferences.distanceUnit)]
+          {[
+            place.cuisine,
+            place.city,
+            distanceLabel(milesTo(place), state.preferences.distanceUnit),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </small>
@@ -423,7 +432,7 @@ function VisitForm({
   onSaved: (visit: Visit) => void;
   isEditing: boolean;
 }) {
-  const { state, dispatch, visitsForPlace } = usePlaces();
+  const { state, dispatch, visitsForPlace, milesTo } = usePlaces();
   const [dateEditing, setDateEditing] = useState(false);
   const [showDraftSheet, setShowDraftSheet] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -490,7 +499,7 @@ function VisitForm({
         <Plate
           line={`Entry ${entryNumberLabel(place)} · ${
             place.city ?? "Location pending"
-          } · ${distanceLabel(place.mi, state.preferences.distanceUnit)}`}
+          } · ${distanceLabel(milesTo(place), state.preferences.distanceUnit)}`}
           title={place.name}
           action={
             <div className="log-plate-actions">
@@ -736,7 +745,19 @@ export default function LogScreen({
   initialPlaceId?: string | null;
   editVisitId?: string | null;
 }) {
-  const { state, dispatch, placeById } = usePlaces();
+  const {
+    state,
+    dispatch,
+    placeById,
+    mode: appMode,
+    location,
+    here,
+    positionOf,
+    milesTo,
+    requestLocation,
+    locationOff,
+  } = usePlaces();
+  const real = appMode === "real";
   const startingPlaceId =
     initialPlaceId ?? (state.logDraft.isDirty ? state.logDraft.placeId : null);
   const initialResuming = Boolean(
@@ -749,7 +770,7 @@ export default function LogScreen({
           placeId: startingPlaceId,
           resuming: initialResuming,
         }
-      : state.preferences.locationEnabled
+      : real || state.preferences.locationEnabled
         ? { type: "guess" }
         : { type: "search" },
   );
@@ -759,10 +780,42 @@ export default function LogScreen({
   const [showExitDraftSheet, setShowExitDraftSheet] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeEditVisitId = editVisitId ?? state.logDraft.visitId;
-  const guessedPlace = placeById(state.logGuess.placeId);
-  const nearbyPlaces = state.logGuess.nearby
-    .map((placeId) => placeById(placeId))
-    .filter((place): place is Place => Boolean(place));
+  // Real: the guess comes from an actual fix, never from the south Orem fallback.
+  const realGuess = useMemo(() => {
+    if (!real || location.status !== "on" || !here) return null;
+    const ranked = state.places
+      .map((place) => {
+        const position = positionOf(place);
+        return position ? { place, miles: haversineMiles(here, position) } : null;
+      })
+      .filter((item): item is { place: Place; miles: number } => item !== null)
+      .sort((first, second) => first.miles - second.miles);
+    const nearest = ranked[0];
+    if (!nearest || nearest.miles > GUESS_RADIUS_MI) return null;
+    return {
+      place: nearest.place,
+      nearby: ranked
+        .slice(1)
+        .filter((item) => item.miles <= NEARBY_RADIUS_MI)
+        .slice(0, 3)
+        .map((item) => item.place),
+    };
+  }, [here, location.status, positionOf, real, state.places]);
+  const closestSaved = useMemo(
+    () => (real ? [...state.places].sort(byDistance(milesTo)).slice(0, 3) : []),
+    [milesTo, real, state.places],
+  );
+  const guessedPlace = real ? realGuess?.place : placeById(state.logGuess.placeId);
+  const nearbyPlaces = real
+    ? (realGuess?.nearby ?? [])
+    : state.logGuess.nearby
+        .map((placeId) => placeById(placeId))
+        .filter((place): place is Place => Boolean(place));
+
+  // Real only: the Log tab needs a position.
+  useEffect(() => {
+    if (real) requestLocation();
+  }, [real, requestLocation]);
 
   useEffect(() => {
     if (editVisitId) {
@@ -772,9 +825,15 @@ export default function LogScreen({
     }
   }, [dispatch, editVisitId, startingPlaceId]);
 
+  const showingSearch = mode.type === "search" || (mode.type === "guess" && real && !realGuess);
+
   useEffect(() => {
-    if (mode.type === "search") inputRef.current?.focus();
-  }, [mode.type]);
+    if (showingSearch) inputRef.current?.focus();
+  }, [showingSearch]);
+
+  const locationOffLine = locationOff ? (
+    <p className="location-off-line">Location's off, so distances are from south Orem.</p>
+  ) : null;
 
   const results = useMemo(
     () => (query.trim() ? state.places.filter((place) => matches(place, query)) : []),
@@ -877,7 +936,7 @@ export default function LogScreen({
     );
   }
 
-  if (mode.type === "search") {
+  if (showingSearch) {
     return (
       <>
         <div className="screen-content log-screen">
@@ -906,12 +965,26 @@ export default function LogScreen({
               onChange={(event) => {
                 setQuery(event.target.value);
                 setSearchEverywhere(false);
+                // Once typing starts, a late location fix mustn't swap the screen.
+                if (mode.type !== "search") setMode({ type: "search" });
               }}
               placeholder={`Search my ${state.places.length} ${
                 state.places.length === 1 ? "place" : "places"
               }`}
             />
           </label>
+          {locationOffLine}
+
+          {closestSaved.length > 0 && (
+            <section className="log-closest">
+              <p className="eyebrow">Closest saved</p>
+              <div>
+                {closestSaved.map((place) => (
+                  <LogPlaceRow key={place.id} place={place} onPick={pickPlace} />
+                ))}
+              </div>
+            </section>
+          )}
 
           {query.trim() ? (
             searchEverywhere ? (
@@ -1006,6 +1079,8 @@ export default function LogScreen({
             <p className="placeholder">No location guess this time.</p>
           </>
         )}
+
+        {locationOffLine}
 
         <button
           className="log-search-bar"

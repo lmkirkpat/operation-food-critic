@@ -8,6 +8,7 @@ import {
   Search,
 } from "lucide-react";
 import { usePlaces } from "../store/PlacesStore";
+import { byDistance } from "../store/geo";
 import type { Place, PlaceList } from "../store/types";
 import BottomSheet from "./BottomSheet";
 import FindMap from "./FindMap";
@@ -169,7 +170,7 @@ export default function ListsScreen({
   onSelectList: (listId: string | null) => void;
   onOpenPlace: (placeId: string) => void;
 }) {
-  const { state } = usePlaces();
+  const { state, milesTo } = usePlaces();
   const [showNewList, setShowNewList] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
@@ -177,11 +178,7 @@ export default function ListsScreen({
   const listPlaces = selectedList
     ? state.places
         .filter((place) => place.lists.includes(selectedList.id))
-        .sort((first, second) => {
-          if (first.mi === null) return second.mi === null ? 0 : 1;
-          if (second.mi === null) return -1;
-          return first.mi - second.mi;
-        })
+        .sort(byDistance(milesTo))
     : [];
 
   if (!selectedList) {

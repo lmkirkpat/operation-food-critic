@@ -225,7 +225,7 @@ export default function PlacePage({
   onBack: () => void;
   onLogVisit: (placeId: string) => void;
 }) {
-  const { state, dispatch, placeById, visitsForPlace } = usePlaces();
+  const { state, dispatch, placeById, visitsForPlace, milesTo } = usePlaces();
   const [sheet, setSheet] = useState<
     "moods" | "lists" | "new-list" | null
   >(null);
@@ -288,7 +288,7 @@ export default function PlacePage({
         line={`Entry ${entryNumberLabel(place)} · ${
           place.city ?? "Location pending"
         } · ${distanceLabel(
-          place.mi,
+          milesTo(place),
           state.preferences.distanceUnit,
         )}`}
         title={place.name}

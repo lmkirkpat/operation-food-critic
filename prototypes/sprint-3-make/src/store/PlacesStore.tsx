@@ -12,6 +12,7 @@ import {
 } from "react";
 import data from "../data/loadPlaces";
 import { hourOf, now, todayString } from "./clock";
+import { ROAD_FACTOR, haversineMiles, type LatLng } from "./geo";
 import {
   REAL_KEY,
   modeFromLaunch,
@@ -118,6 +119,17 @@ type PlacesAction =
   | { type: "setLists"; lists: PlaceList[] }
   | { type: "replaceState"; state: PlacesState };
 
+export type LocationStatus = "idle" | "asking" | "on" | "off";
+
+export interface DeviceLocation {
+  status: LocationStatus;
+  lat: number | null;
+  lng: number | null;
+}
+
+export const BLOCKED_LOCATION_NOTICE =
+  "Your browser is blocking location for this site. Allow it in its settings.";
+
 export interface Notice {
   id: number;
   message: string;
@@ -142,6 +154,20 @@ interface PlacesContextValue {
   restartReal: () => void;
   /** Loads a checked backup into Real mode (switching to Real) and saves it. */
   restoreBackup: (saved: SavedState) => void;
+  /** Real only: the device location, asked for on first use (RM2b). */
+  location: DeviceLocation;
+  /** Asks once (or again, when the person turns Location on). No-op in Demo. */
+  requestLocation: (userInitiated?: boolean) => void;
+  /** Profile's Location switch: in Real, turning it on asks the browser again. */
+  setLocationPreference: (enabled: boolean) => void;
+  /** True in Real when distances fall back to data.origin. */
+  locationOff: boolean;
+  /** Where distances are measured from: the fix in Real, else data.origin. */
+  here: LatLng | null;
+  /** A place's map position: glat/glng in Real when present, else lat/lng. */
+  positionOf: (place: Place) => LatLng | null;
+  /** Miles to a place: place.mi in Demo, haversine x 1.25 from here in Real. */
+  milesTo: (place: Place) => number | null;
   notice: Notice | null;
   showNotice: (message: string, action?: Notice["action"]) => void;
   dismissNotice: () => void;
@@ -827,6 +853,127 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     [enterReal, mode, replaceState, writeReal],
   );
 
+  const [location, setLocation] = useState<DeviceLocation>({
+    status: "idle",
+    lat: null,
+    lng: null,
+  });
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  const watchIdRef = useRef<number | null>(null);
+  const locationEnabledRef = useRef(state.preferences.locationEnabled);
+  locationEnabledRef.current = state.preferences.locationEnabled;
+
+  const stopWatch = useCallback(() => {
+    if (watchIdRef.current !== null && "geolocation" in navigator) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+    }
+    watchIdRef.current = null;
+  }, []);
+
+  const startWatch = useCallback(() => {
+    if (watchIdRef.current !== null || !("geolocation" in navigator)) return;
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (position) => {
+        const next = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        };
+        const current = locationRef.current;
+        // Only move when it's more than 0.1 mi, so lists don't reshuffle on GPS jitter.
+        if (
+          current.status === "on" &&
+          current.lat !== null &&
+          current.lng !== null &&
+          haversineMiles({ lat: current.lat, lng: current.lng }, next) <= 0.1
+        ) {
+          return;
+        }
+        setLocation({ status: "on", ...next });
+      },
+      () => undefined,
+      { enableHighAccuracy: true, maximumAge: 30000 },
+    );
+  }, []);
+
+  const locationFailed = useCallback(
+    (blocked: boolean, userInitiated: boolean) => {
+      stopWatch();
+      setLocation({ status: "off", lat: null, lng: null });
+      dispatch({ type: "setLocationEnabled", enabled: false });
+      if (blocked && userInitiated) showNotice(BLOCKED_LOCATION_NOTICE);
+    },
+    [showNotice, stopWatch],
+  );
+
+  const requestLocation = useCallback(
+    (userInitiated = false) => {
+      if (mode !== "real") return;
+      if (!userInitiated) {
+        if (locationRef.current.status !== "idle") return;
+        if (!locationEnabledRef.current) {
+          setLocation({ status: "off", lat: null, lng: null });
+          return;
+        }
+      }
+      if (!("geolocation" in navigator)) {
+        locationFailed(true, userInitiated);
+        return;
+      }
+      setLocation((current) => ({ ...current, status: "asking" }));
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocation({
+            status: "on",
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+          startWatch();
+        },
+        (error) =>
+          locationFailed(error.code === error.PERMISSION_DENIED, userInitiated),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+      );
+    },
+    [locationFailed, mode, startWatch],
+  );
+
+  const setLocationPreference = useCallback(
+    (enabled: boolean) => {
+      dispatch({ type: "setLocationEnabled", enabled });
+      if (mode !== "real") return;
+      if (enabled) {
+        requestLocation(true);
+      } else {
+        stopWatch();
+        setLocation({ status: "off", lat: null, lng: null });
+      }
+    },
+    [mode, requestLocation, stopWatch],
+  );
+
+  // Leaving Real drops the watch; Demo never touches location.
+  useEffect(() => {
+    if (mode === "real") return;
+    stopWatch();
+    setLocation({ status: "idle", lat: null, lng: null });
+  }, [mode, stopWatch]);
+
+  // Watch only while the app is visible.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") stopWatch();
+      else if (mode === "real" && locationRef.current.status === "on") {
+        startWatch();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      stopWatch();
+    };
+  }, [mode, startWatch, stopWatch]);
+
   const value = useMemo<PlacesContextValue>(() => {
     const placesById = new Map(state.places.map((place) => [place.id, place]));
     const visitsByPlace = new Map<string, Visit[]>();
@@ -838,9 +985,43 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       ]);
     });
 
+    const real = mode === "real";
+    const origin =
+      state.origin.lat !== null && state.origin.lng !== null
+        ? { lat: state.origin.lat, lng: state.origin.lng }
+        : null;
+    const here =
+      real &&
+      location.status === "on" &&
+      location.lat !== null &&
+      location.lng !== null
+        ? { lat: location.lat, lng: location.lng }
+        : origin;
+    const positionOf = (place: Place): LatLng | null => {
+      if (real && place.glat != null && place.glng != null) {
+        return { lat: place.glat, lng: place.glng };
+      }
+      return place.lat !== null && place.lng !== null
+        ? { lat: place.lat, lng: place.lng }
+        : null;
+    };
+    const milesTo = (place: Place): number | null => {
+      if (!real) return place.mi;
+      const position = positionOf(place);
+      if (!position || !here) return null;
+      return haversineMiles(here, position) * ROAD_FACTOR;
+    };
+
     return {
       state,
       dispatch,
+      location,
+      requestLocation,
+      setLocationPreference,
+      locationOff: real && location.status === "off",
+      here,
+      positionOf,
+      milesTo,
       placeById: (id) => (id ? placesById.get(id) : undefined),
       visitsForPlace: (placeId) => visitsByPlace.get(placeId) ?? [],
       mode,
@@ -857,7 +1038,10 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   }, [
     clockTick,
     dismissNotice,
+    location,
     mode,
+    requestLocation,
+    setLocationPreference,
     notice,
     restartReal,
     restoreBackup,

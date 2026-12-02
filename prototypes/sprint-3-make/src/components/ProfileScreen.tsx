@@ -249,6 +249,7 @@ export default function ProfileScreen({
     switchToDemo,
     switchToReal,
     restoreBackup,
+    setLocationPreference,
   } = usePlaces();
   const [showStartReal, setShowStartReal] = useState(false);
   const [isBackingUp, setIsBackingUp] = useState(false);
@@ -458,10 +459,8 @@ export default function ProfileScreen({
             className="preference-row"
             type="button"
             onClick={() =>
-              dispatch({
-                type: "setLocationEnabled",
-                enabled: !state.preferences.locationEnabled,
-              })
+              // Demo: just the preference. Real: on asks the browser again.
+              setLocationPreference(!state.preferences.locationEnabled)
             }
           >
             <span>Location</span>

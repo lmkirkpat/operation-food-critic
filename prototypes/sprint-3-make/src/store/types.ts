@@ -15,6 +15,9 @@ export interface Place {
   google: number | null;
   lat: number | null;
   lng: number | null;
+  /** Geocoded from the address (2026-12-01). Real mode's position when present; Demo ignores it. */
+  glat?: number | null;
+  glng?: number | null;
   mi: number | null;
   moods: string[];
   hours: [number, number] | null;

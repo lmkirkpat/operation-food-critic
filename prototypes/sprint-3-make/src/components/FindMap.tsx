@@ -8,6 +8,7 @@ import {
   Plus,
   Sparkles,
 } from "lucide-react";
+import type { LatLng } from "../store/geo";
 import type { MapView, Place } from "../store/types";
 import { distanceLabel, usePlaces } from "../store/PlacesStore";
 import BottomSheet from "./BottomSheet";
@@ -92,22 +93,28 @@ function clusterPlaces(points: ProjectedPlace[]): PinCluster[] {
 function nearestDetailView(
   cluster: PinCluster,
   views: MapView[],
+  positionOf: (place: Place) => LatLng | null,
 ): MapView | undefined {
   const detailViews = views.filter(
     (view) => view.id === "slc" || view.id === "utah-county",
   );
   const scored = detailViews.map((view) => {
-    const inside = cluster.places.filter((item) =>
-      insideView(item.place.lat, item.place.lng, view),
-    ).length;
+    const inside = cluster.places.filter((item) => {
+      const position = positionOf(item.place);
+      return insideView(position?.lat ?? null, position?.lng ?? null, view);
+    }).length;
     const centerLat = (view.n + view.s) / 2;
     const centerLng = (view.e + view.w) / 2;
     const clusterLat =
-      cluster.places.reduce((sum, item) => sum + (item.place.lat ?? 0), 0) /
-      cluster.places.length;
+      cluster.places.reduce(
+        (sum, item) => sum + (positionOf(item.place)?.lat ?? 0),
+        0,
+      ) / cluster.places.length;
     const clusterLng =
-      cluster.places.reduce((sum, item) => sum + (item.place.lng ?? 0), 0) /
-      cluster.places.length;
+      cluster.places.reduce(
+        (sum, item) => sum + (positionOf(item.place)?.lng ?? 0),
+        0,
+      ) / cluster.places.length;
     return {
       view,
       inside,
@@ -130,8 +137,13 @@ export default function FindMap({
   onOpenPlace: (placeId: string) => void;
   allowClearFilters?: boolean;
 }) {
-  const { state, dispatch } = usePlaces();
+  const { state, dispatch, positionOf, milesTo, here, mode, requestLocation } =
+    usePlaces();
   const [viewId, setViewId] = useState(state.map.default);
+  const placeInside = (place: Place, target: MapView) => {
+    const position = positionOf(place);
+    return insideView(position?.lat ?? null, position?.lng ?? null, target);
+  };
   const [showOffMap, setShowOffMap] = useState(false);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const view =
@@ -146,22 +158,18 @@ export default function FindMap({
     .filter((candidate): candidate is MapView => Boolean(candidate));
   const viewStepIndex = viewSteps.findIndex((step) => step.id === view.id);
   const allMappedPlaces = state.places.filter((place) =>
-    insideView(place.lat, place.lng, defaultView),
+    placeInside(place, defaultView),
   ).length;
 
   const { inView, offMap, clusters } = useMemo(() => {
-    const visible = places.filter((place) =>
-      insideView(place.lat, place.lng, view),
-    );
-    const projected = visible.map((place) => ({
-      place,
-      ...project(place.lat as number, place.lng as number, view),
-    }));
+    const visible = places.filter((place) => placeInside(place, view));
+    const projected = visible.map((place) => {
+      const position = positionOf(place) as LatLng;
+      return { place, ...project(position.lat, position.lng, view) };
+    });
     return {
       inView: projected,
-      offMap: places.filter(
-        (place) => !insideView(place.lat, place.lng, view),
-      ),
+      offMap: places.filter((place) => !placeInside(place, view)),
       clusters:
         view.id === state.map.default
           ? clusterPlaces(projected)
@@ -171,7 +179,8 @@ export default function FindMap({
               y: item.y,
             })),
     };
-  }, [places, state.map.default, view]);
+    // placeInside reads positionOf, which is in the deps.
+  }, [places, positionOf, state.map.default, view]);
   const selectedPoint = inView.find(
     (item) => item.place.id === selectedPlaceId,
   );
@@ -222,6 +231,7 @@ export default function FindMap({
             type="button"
             onClick={(event) => {
               event.stopPropagation();
+              if (mode === "real") requestLocation();
               changeView(defaultView);
             }}
             aria-label="Recenter map"
@@ -293,13 +303,10 @@ export default function FindMap({
             );
           })}
 
-          {insideView(state.origin.lat, state.origin.lng, view) &&
+          {here &&
+            insideView(here.lat, here.lng, view) &&
             (() => {
-              const you = project(
-                state.origin.lat as number,
-                state.origin.lng as number,
-                view,
-              );
+              const you = project(here.lat, here.lng, view);
               return (
                 <g className="you-marker" aria-label="You are here">
                   <circle
@@ -341,6 +348,7 @@ export default function FindMap({
                     const detail = nearestDetailView(
                       cluster,
                       state.map.views,
+                      positionOf,
                     );
                     changeView(detail);
                   }}
@@ -350,6 +358,7 @@ export default function FindMap({
                       const detail = nearestDetailView(
                         cluster,
                         state.map.views,
+                        positionOf,
                       );
                       changeView(detail);
                     }
@@ -471,7 +480,7 @@ export default function FindMap({
                 {[
                   selectedPoint.place.cuisine,
                   distanceLabel(
-                    selectedPoint.place.mi,
+                    milesTo(selectedPoint.place),
                     state.preferences.distanceUnit,
                   ),
                 ].join(" · ")}
@@ -554,7 +563,7 @@ export default function FindMap({
                       place.cuisine,
                       place.city,
                       distanceLabel(
-                        place.mi,
+                        milesTo(place),
                         state.preferences.distanceUnit,
                       ),
                     ]

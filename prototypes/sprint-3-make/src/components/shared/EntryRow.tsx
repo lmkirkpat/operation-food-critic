@@ -10,7 +10,7 @@ export default function EntryRow({
   place: Place;
   onOpen: (placeId: string) => void;
 }) {
-  const { state, visitsForPlace } = usePlaces();
+  const { state, visitsForPlace, milesTo } = usePlaces();
   const latestVisit = [...visitsForPlace(place.id)].sort((first, second) =>
     second.date.localeCompare(first.date),
   )[0];
@@ -32,7 +32,7 @@ export default function EntryRow({
       </span>
       <span className="entry-row-side">
         <span>
-          {distanceLabel(place.mi, state.preferences.distanceUnit)}
+          {distanceLabel(milesTo(place), state.preferences.distanceUnit)}
         </span>
         {latestVisit?.rating !== null &&
           latestVisit?.rating !== undefined && (

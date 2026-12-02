@@ -6769,3 +6769,19 @@ button.app-toast-action {
   font-weight: 750;
   cursor: pointer;
 }
+
+.location-off-line {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.log-closest {
+  margin-top: 18px;
+}
+
+.log-closest .eyebrow {
+  margin-bottom: 6px;
+}

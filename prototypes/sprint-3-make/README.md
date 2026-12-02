@@ -29,9 +29,11 @@ than moving if that port is taken.
   there's no preview panel. Where they disagree with the repo's root `CLAUDE.md`, the root
   file wins. They're kept so the folder can be re-imported into Make if we ever go back.
 - `.figma/` holds Make's install, run and deploy scripts. Same reason.
-- `src/data/places.json` starts with an empty `{"places":[],"visits":[]}` line that Make
-  added above the real data. `loadPlaces.ts` reads it as a stream of JSON values and uses
-  the real one. Leave it, or remove the stub and simplify the loader in the same change.
+- `src/data/loadPlaces.ts` reads `places.json` as a stream of JSON values and uses the last
+  complete one, because Make once added an empty `{"places":[],"visits":[]}` line above the
+  real data. Since RM2b the file is a straight copy of
+  `design/mockups/sprint-3/figma-make/places.json` (with `glat`/`glng`) and has no stub, but
+  the loader still copes if one comes back.
 
 ## House rule 14: Demo stays exactly as it is
 
