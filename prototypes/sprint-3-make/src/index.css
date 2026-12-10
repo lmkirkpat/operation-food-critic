@@ -1414,25 +1414,6 @@ h1 {
   font-size: 13px;
 }
 
-.log-add-own {
-  display: flex;
-  min-height: 220px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-top: 20px;
-  padding: 24px 18px;
-  border-radius: 14px;
-  background: var(--card);
-  text-align: center;
-}
-
-.log-add-own p {
-  margin: 0 0 20px;
-  font-size: 16px;
-  font-weight: 750;
-}
-
 .log-form {
   min-height: 100%;
   animation: screen-in 180ms ease-out;

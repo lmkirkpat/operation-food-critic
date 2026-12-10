@@ -7,6 +7,7 @@ import { FULL_NOTICE, distanceLabel, usePlaces } from "../store/PlacesStore";
 import type { Dish, Place, Visit } from "../store/types";
 import BottomSheet from "./BottomSheet";
 import EntryRow from "./shared/EntryRow";
+import SearchEverywhere from "./SearchEverywhere";
 import PhotoThumb from "./shared/PhotoThumb";
 import { entryNumberLabel } from "./shared/EntryNumber";
 import Plate from "./shared/Plate";
@@ -866,8 +867,6 @@ export default function LogScreen({
         : { type: "search" },
   );
   const [query, setQuery] = useState("");
-  const [searchEverywhere, setSearchEverywhere] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
   const [showExitDraftSheet, setShowExitDraftSheet] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeEditVisitId = editVisitId ?? state.logDraft.visitId;
@@ -956,34 +955,6 @@ export default function LogScreen({
     />
   ) : null;
 
-  const addOwnPlace = () => {
-    const name = query.trim();
-    if (!name || isAdding) return;
-    setIsAdding(true);
-    window.setTimeout(() => {
-      const place: Place = {
-        id: `my-spot-${Date.now()}`,
-        name,
-        cuisine: "My own spot",
-        groups: [],
-        city: "Somewhere",
-        address: "",
-        src: [],
-        from: "Added by me",
-        lists: [],
-        google: null,
-        lat: null,
-        lng: null,
-        mi: null,
-        moods: [],
-        hours: null,
-      };
-      dispatch({ type: "addPlace", place });
-      setIsAdding(false);
-      pickPlace(place.id);
-    }, 600);
-  };
-
   if (mode.type === "saved") {
     const place = placeById(mode.placeId);
     if (!place) return <div className="screen-content" />;
@@ -1055,7 +1026,6 @@ export default function LogScreen({
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
-                setSearchEverywhere(false);
                 // Once typing starts, a late location fix mustn't swap the screen.
                 if (mode.type !== "search") setMode({ type: "search" });
               }}
@@ -1078,40 +1048,17 @@ export default function LogScreen({
           )}
 
           {query.trim() ? (
-            searchEverywhere ? (
-              <div className="log-add-own">
-                <p>Not in your places yet.</p>
-                <button
-                  className="primary-button"
-                  type="button"
-                  onClick={addOwnPlace}
-                  disabled={isAdding}
-                >
-                  {isAdding ? (
-                    <LoaderCircle className="spinner" size={20} aria-label="Adding place" />
-                  ) : (
-                    `Add "${query.trim()}" as my own spot`
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className="log-search-results">
-                {results.map((place) => (
-                  <LogPlaceRow key={place.id} place={place} onPick={pickPlace} />
-                ))}
-                <button
-                  className="search-everywhere-row"
-                  type="button"
-                  onClick={() => setSearchEverywhere(true)}
-                >
-                  <span>
-                    <Search size={18} aria-hidden="true" />
-                    Search everywhere
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              </div>
-            )
+            <div className="log-search-results">
+              {results.map((place) => (
+                <LogPlaceRow key={place.id} place={place} onPick={pickPlace} />
+              ))}
+              {/* R4: a new place or a saved one, the pick goes straight to LOG-2. */}
+              <SearchEverywhere
+                query={query}
+                onAdded={(place) => pickPlace(place.id)}
+                onExisting={(place) => pickPlace(place.id)}
+              />
+            </div>
           ) : (
             <p className="log-search-hint">Type a place. We’ll do the digging.</p>
           )}
