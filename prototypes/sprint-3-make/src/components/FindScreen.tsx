@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   CakeSlice,
@@ -324,6 +324,17 @@ function ResultsView({
   const [showAllMatches, setShowAllMatches] = useState(false);
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const filters = state.findFilters;
+  // Typing on Find's home opens Results on the first letter, so Results keeps
+  // the search box and picks up the cursor where the home box left it.
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const input = searchRef.current;
+    if (!input || !filters.search) return;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    // Only on arrival: later edits happen in this box already.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const visitedIds = useMemo(
     () => new Set(state.visits.map((visit) => visit.placeId)),
     [state.visits],
@@ -494,6 +505,20 @@ function ResultsView({
           }
         />
 
+        <label className="search-field results-search-field">
+          <Search size={19} strokeWidth={2} aria-hidden="true" />
+          <span className="sr-only">Search saved places</span>
+          <input
+            ref={searchRef}
+            type="search"
+            value={filters.search}
+            onChange={(event) => setFilters({ search: event.target.value })}
+            placeholder={`Search my ${state.places.length} ${
+              state.places.length === 1 ? "place" : "places"
+            }`}
+          />
+        </label>
+
         <div className="filter-chip-scroll">
           {filters.region && (
             <button
@@ -568,8 +593,9 @@ function ResultsView({
       <main className="results-body">
         {filters.view === "map" ? (
           <>
-            <FindMap places={results} onOpenPlace={onOpenPlace} />
+            {/* Above the map: under it, the row sat off screen on a phone. */}
             {everywhereRow("search-everywhere-map-row")}
+            <FindMap places={results} onOpenPlace={onOpenPlace} />
           </>
         ) : (
           <>

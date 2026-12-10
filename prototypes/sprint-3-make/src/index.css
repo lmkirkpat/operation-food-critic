@@ -7444,10 +7444,15 @@ button.app-toast-action {
 }
 
 .search-everywhere-map-row {
-  margin-top: 12px;
+  margin-bottom: 12px;
 }
 
 .no-results .search-everywhere-copy strong {
   max-width: none;
   font-size: 14px;
+}
+
+/* Results keeps the search box (Find's home hands off on the first letter). */
+.results-search-field {
+  margin: 12px 16px 0;
 }
