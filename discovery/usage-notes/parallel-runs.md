@@ -285,3 +285,12 @@ marker swallowed taps on the cluster beside it; two buttons faded by a specifici
 inherited from Make. Lessons: a tile server can "succeed" with an error image, so look at a
 tile, not the status code. An agent with no browser can't catch tap-target overlaps. Left
 open: the street map is about 55 px taller than its space, so the first tap scrolls it.
+
+## 2026-12-10: revision 1 from peer test 002 (one app-builder subagent)
+
+**15:20, started:** one background app-builder (Opus) on `main` (nothing else running, so no
+worktree), applying `design/mockups/sprint-3/revision-1.md` R0 to R3 in
+`prototypes/sprint-3-make/`. Kept to one agent in sequence, not parallel: R1 and R3 both change
+`FindScreen.tsx` (about 1,100 lines), and R2 and R3 both touch the store, so parallel branches
+would mostly be merge work. One commit per fix; type check and build after each. On-screen checks
+and the redeploy are the cockpit's after it hands back.
