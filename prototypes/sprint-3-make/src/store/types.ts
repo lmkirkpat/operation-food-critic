@@ -171,4 +171,6 @@ export interface SavedState {
   preferences?: Partial<PlacesState["preferences"]>;
   logDraft?: LogDraft;
   captures?: Capture[];
+  /** Added in revision 1 (R2). Older saves lack it. */
+  sources?: Source[];
 }

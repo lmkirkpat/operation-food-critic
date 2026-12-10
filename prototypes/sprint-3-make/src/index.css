@@ -7380,3 +7380,16 @@ button.app-toast-action {
   gap: 6px;
   font-size: 13px;
 }
+
+/* Revision 1, R2: say what the import gets you. */
+.sources-promise {
+  max-width: 340px;
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sources-screen .source-list {
+  margin-top: 20px;
+}

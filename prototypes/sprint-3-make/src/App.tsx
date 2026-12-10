@@ -99,6 +99,13 @@ function NoticeToast({ onOpenProfile }: { onOpenProfile: () => void }) {
   );
 }
 
+/** The sources ticked when "Where do your saves live?" first opens. */
+function defaultSources() {
+  return new Set(
+    data.sources.filter((source) => source.on).map((source) => source.name),
+  );
+}
+
 function App() {
   const { state, dispatch, mode, restartReal } = usePlaces();
   // A share arriving by URL opens Find with Save from a link already open.
@@ -110,14 +117,7 @@ function App() {
   const [launchStage, setLaunchStage] = useState<
     OnboardingStage | "app"
   >(deepLinked || launchShare || mode === "real" ? "app" : "welcome");
-  const [selectedSources, setSelectedSources] = useState(
-    () =>
-      new Set(
-        data.sources
-          .filter((source) => source.on)
-          .map((source) => source.name),
-      ),
-  );
+  const [selectedSources, setSelectedSources] = useState(defaultSources);
   const [importJob, setImportJob] = useState<ImportJob | null>(null);
   const [previousTab, setPreviousTab] = useState<TabId>("find");
   const [initialLogPlaceId, setInitialLogPlaceId] = useState<string | null>(
@@ -296,6 +296,18 @@ function App() {
       )
       .map((place) => place.id);
     dispatch({ type: "setImportedPlaceIds", placeIds: [] });
+    // R2: only what was ticked shows as connected. Demo keeps its fixed date.
+    dispatch({
+      type: "connectSources",
+      sourceNames: [...selectedSources],
+      lastImport:
+        mode === "real"
+          ? new Date().toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            })
+          : "Nov 2",
+    });
     setImportJob({
       placeIds,
       progress: 0,
@@ -407,6 +419,7 @@ function App() {
                   "",
                   `${window.location.pathname}${window.location.search}`,
                 );
+                setSelectedSources(defaultSources());
                 setImportJob(null);
                 setSelectedGuidebookVisitId(null);
                 setSelectedListId(null);

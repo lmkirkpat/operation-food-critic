@@ -5,6 +5,19 @@ import { usePlaces } from "../store/PlacesStore";
 import type { Place } from "../store/types";
 import BottomSheet from "./BottomSheet";
 
+/** R2: what each source brings in, in the app's voice. Times kept from the data. */
+const sourceBlurbs: Record<string, string> = {
+  Instagram:
+    "Your saved posts and collections become places and lists. A few hours.",
+  Notion:
+    "Pages and databases of spots become places, notes and all. A few minutes.",
+  "Google Maps":
+    "Your starred places and saved lists come straight over. A few minutes.",
+  "Apple Notes": "We fish the place names out of your notes.",
+  Pinterest: "Boards full of places become lists. A few minutes.",
+  Spreadsheet: "Already made a list? Drop it in and it stays a list.",
+};
+
 export type OnboardingStage =
   | "welcome"
   | "sources"
@@ -242,6 +255,10 @@ export default function Onboarding({
     return (
       <div className="onboarding-screen sources-screen">
         <h1>Where do your saves live?</h1>
+        <p className="sources-promise">
+          We pull in the places, sort them by mood and distance, and keep your
+          notes. Nothing's posted anywhere.
+        </p>
         <div className="source-list">
           {data.sources.map((source) => {
             const on = selectedSources.has(source.name);
@@ -255,7 +272,9 @@ export default function Onboarding({
               >
                 <span>
                   <strong>{source.label ?? source.name}</strong>
-                  <small>{source.blurb}</small>
+                  <small>
+                    {sourceBlurbs[source.name] ?? source.blurb}
+                  </small>
                 </span>
                 <span className={`switch ${on ? "on" : "off"}`}>
                   <span />

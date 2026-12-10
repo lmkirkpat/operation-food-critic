@@ -33,6 +33,7 @@ import type {
   PlaceList,
   PlacesState,
   SavedState,
+  Source,
   Visit,
 } from "./types";
 
@@ -98,6 +99,7 @@ type PlacesAction =
   | { type: "setGuessedMoods"; enabled: boolean }
   | { type: "setMapStyle"; mapStyle: "streets" | "drawn" }
   | { type: "toggleSourceConnection"; sourceName: string }
+  | { type: "connectSources"; sourceNames: string[]; lastImport: string }
   | { type: "addMood"; mood: string }
   | { type: "resetSeed" }
   | { type: "startLogDraft"; placeId: string }
@@ -202,6 +204,27 @@ function freshLogDraft(placeId: string | null = null): LogDraft {
   };
 }
 
+function disconnectedSources(sources: Source[]): Source[] {
+  return sources.map((source) => ({
+    ...source,
+    connected: false,
+    lastImport: undefined,
+  }));
+}
+
+/** Saved sources are kept only if every row looks like one; otherwise the fallback. */
+function savedSources(value: unknown, fallback: Source[]): Source[] {
+  if (!Array.isArray(value)) return fallback;
+  const valid = value.every(
+    (source) =>
+      typeof source === "object" &&
+      source !== null &&
+      typeof (source as Source).name === "string" &&
+      typeof (source as Source).connected === "boolean",
+  );
+  return valid ? (value as Source[]) : fallback;
+}
+
 function createInitialState(): PlacesState {
   const {
     now,
@@ -234,7 +257,9 @@ function createInitialState(): PlacesState {
     cuisineGroups,
     quickCuisines,
     lists,
-    sources,
+    // R2: connected means picked. Demo starts with nothing connected; the
+    // import (or Real's pooled start) connects what was really pulled in.
+    sources: disconnectedSources(sources),
     ratingLabels,
     verdicts,
     recentlySaved,
@@ -275,6 +300,8 @@ function createRealInitialState(): PlacesState {
     ...base,
     places,
     visits: [],
+    // The 106 pooled places really came from these, so they show connected.
+    sources: data.sources,
     keptMoods: Object.fromEntries(
       places.map((place) => [place.id, [...place.moods]]),
     ),
@@ -291,6 +318,8 @@ export function hydrateSaved(saved: SavedState): PlacesState {
     ...base,
     places,
     lists: Array.isArray(saved.lists) ? saved.lists : base.lists,
+    // Saves from before R2 have no sources: they began from the pooled places.
+    sources: savedSources(saved.sources, base.sources),
     visits: Array.isArray(saved.visits) ? saved.visits : [],
     moods: Array.isArray(saved.moods) ? saved.moods : base.moods,
     keptMoods:
@@ -424,6 +453,7 @@ function placesReducer(state: PlacesState, action: PlacesAction): PlacesState {
     case "startEmpty":
       return {
         ...state,
+        sources: disconnectedSources(state.sources),
         places: [],
         lists: [],
         visits: [],
@@ -529,6 +559,22 @@ function placesReducer(state: PlacesState, action: PlacesAction): PlacesState {
             : source,
         ),
       };
+    case "connectSources": {
+      const picked = new Set(action.sourceNames);
+      return {
+        ...state,
+        sources: state.sources.map((source) =>
+          picked.has(source.name)
+            ? {
+                ...source,
+                on: true,
+                connected: true,
+                lastImport: action.lastImport,
+              }
+            : { ...source, on: false, connected: false, lastImport: undefined },
+        ),
+      };
+    }
     case "addMood": {
       const mood = action.mood.trim();
       if (
