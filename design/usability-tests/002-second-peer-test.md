@@ -80,21 +80,38 @@ search) never came up in an open session.
 
 ## What I am changing because of this
 
-[Draft for Lance to decide on. Each one says where it comes from and whether it's Demo, Real or
-both. The revision round is the next sprint's work.]
+Revision 1, built and live 2026-12-10 as tag `prototype-deploy-2` at the same link. Plan and
+checklists: `design/mockups/sprint-3/revision-1.md`. Every checklist item was checked on screen
+in Chrome, in Demo and Real.
 
-1. **Make the map easy to find** (both modes). The tester asked for a map that already exists.
-   Options: open the map as a strong default on Find, or make the toggle much more obvious. Source:
-   3:22.
-2. **From scratch, offer a way to add a real place** (both modes). Make "Search everywhere" or
-   "Save from a link" the obvious first action on the empty Find and the list's "Add a place".
-   This is the same need as the "search Google Maps" ask at 2:59. Source: 1:31, 2:59.
-3. **Explain the import before asking for it** (onboarding, Demo). Say what each source gets you
-   ("your 90 Instagram saves, sorted by mood and distance"), and don't show a source as connected
-   unless the user picked it. Source: 3:44 to 4:48.
-4. **Consider a skippable tour or a home page** that points at Find, Lists, Log and Guidebook.
-   Wait for test 001 before deciding: one person asked for it, and Find may already be the home
-   page they want. Source: 2:19 to 2:49.
-5. **Not changing:** friends (2026-12-10). It's out of scope for a me-first app; note it as a
-   Beli comparison point. Import cost per user (4:18): real, but it belongs to the stack decision
-   (`decisions/003`), not the prototype.
+1. **The map is easy to find** (both modes). Source: 3:22. A "Your places on a map" card sits on
+   Find's home above the moods, with the count and the nearest distance, and opens the map with
+   every place. The List / Map switch on results is now 44 px tall.
+2. **The import only claims what happened** (both modes). Source: 3:44 to 4:48. A source is
+   connected only if it was ticked in onboarding; Start from scratch connects nothing. The sources
+   screen now opens with "We pull in the places, sort them by mood and distance, and keep your
+   notes. Nothing's posted anywhere.", and each source says what comes in. Real mode's starting
+   places still show Instagram, Notion and Google Maps connected, because they really came from
+   there.
+3. **An empty app can add a real restaurant** (both modes). Source: 1:31, 2:59. "Add a place"
+   searches real restaurants on OpenStreetMap ("del taco orem" finds both Orem Del Tacos with
+   addresses). The pick lands with its city, a distance and Directions. The same search is
+   reachable from Find's "Search everywhere" and from a list's Edit sheet, which adds the new
+   place to that list. With no results or no connection, you can add it by name.
+
+**Not changing yet:**
+
+- A skippable tour or a home page (2:19 to 2:49): one person, and they also called Find "basically
+  the home page". Wait for test 001.
+- Friends (3:06): out of scope for a me-first app; a Beli comparison point.
+- Import cost per user (4:18): real, but it belongs to the stack decision (`decisions/003`).
+
+**Left open from the revision:**
+
+- Find's home now has both the List / Map switch and the map card, two ways to do the same thing.
+  Removing the switch would change Demo beyond the plan, so it's a call for the next round.
+- A first place added from scratch is labelled "Entry 106", not "Entry 1". That's on purpose in
+  the code: numbers never reuse the seed data's, so a later import can't collide. It reads oddly,
+  though.
+- Opening Demo straight to `#find` skips onboarding but loads all the places, and Profile then
+  shows no sources connected.

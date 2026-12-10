@@ -294,3 +294,17 @@ worktree), applying `design/mockups/sprint-3/revision-1.md` R0 to R3 in
 `FindScreen.tsx` (about 1,100 lines), and R2 and R3 both touch the store, so parallel branches
 would mostly be merge work. One commit per fix; type check and build after each. On-screen checks
 and the redeploy are the cockpit's after it hands back.
+
+**Finished:** the agent's commits ran 15:18 to 15:24 (clock, from git): 4 commits, R0 to R3,
+with the type check and build passing before each. It added `FindNewPlace.tsx` and moved Save from a
+link's shared helpers into `store/newPlace.ts`. It also found and fixed a bug in the
+once-a-second Nominatim limit: lookups that started waiting together all went out together. It
+had no browser, so every on-screen item was "met by reading code only". Cockpit screen check in
+Chrome (15:26 to 15:28), on the cockpit's own dev server: every checklist item passed in Demo
+and Real. That covered picking only Notion (only Notion connected), from scratch (none connected),
+the map card (18 places, drawn map; 106, street map), "del taco orem" giving two real Orem
+results, and adding Cubby's from the Peruvian list's Edit sheet. Fixed in the cockpit (one
+commit): "1 places". Redeployed to production and tagged `prototype-deploy-2`. The deploy
+command didn't return until 16:46. Lessons: one agent in sequence was the right call for about
+6 minutes of work on overlapping files, and asking the agent to separate "met" from "met by reading code
+only" made the cockpit's check list obvious.
