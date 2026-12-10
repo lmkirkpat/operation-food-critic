@@ -52,6 +52,9 @@ reloads except the `ofc-mode` choice. Every tester check in Demo must keep passi
 **Real** gets the device clock, location and saving. Gate every real feature on
 `mode === "real"`, unless its prompt says the change applies to both modes.
 
+2026-12-10: revision 1 (R1 to R3, `design/mockups/sprint-3/revision-1.md`) changes Demo on
+purpose, from peer test 002. Demo checks that R1 to R3 change are updated in that file, not kept.
+
 ## Where the changes come from
 
 The prompt kit in `design/mockups/sprint-3/figma-make/` is now the to-do list.
