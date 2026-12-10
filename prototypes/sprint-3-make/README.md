@@ -22,6 +22,14 @@ npx vite build                                           # production build into
 Pick your own free port. The config defaults to 8443 with `strictPort`, so it fails rather
 than moving if that port is taken.
 
+## Deploy
+
+Live at https://food-critic-prototype.vercel.app (Vercel project `food-critic-prototype`,
+linked from this folder; `.vercel/` is gitignored). Production, so it's public with no Vercel
+login, which a peer needs. First deployed 2026-12-10 from `629e8cd`, git tag
+`prototype-deploy-1`, for a second round of peer testing. Redeploy from this folder with
+`vercel deploy --prod`, and tag each version a tester sees.
+
 ## Files Figma wrote, kept on purpose
 
 - `CLAUDE.md` and `AGENTS.md` are **Figma Make's instructions for its own AI**, not this
