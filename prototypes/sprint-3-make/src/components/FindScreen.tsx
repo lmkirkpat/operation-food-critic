@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { byDistance } from "../store/geo";
 import {
+  distanceLabel,
   isOpenNow,
   usePlaces,
 } from "../store/PlacesStore";
@@ -126,6 +127,38 @@ function RegionTabs({
       })}
     </nav>,
     phoneFrame,
+  );
+}
+
+/** A static pin pattern for Find's map card: no tiles, nothing to load. */
+function MapCardArt() {
+  const pins = [
+    [22, 20],
+    [48, 34],
+    [34, 52],
+    [66, 18],
+    [72, 50],
+  ];
+  return (
+    <svg
+      className="find-map-card-art"
+      viewBox="0 0 92 72"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="92" height="72" rx="10" className="map-art-ground" />
+      <path d="M-4 44 C 20 36, 40 58, 96 40" className="map-art-road" />
+      <path d="M30 -4 C 36 24, 24 46, 40 76" className="map-art-road" />
+      {pins.map(([x, y]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <path
+            d="M0 0 C -5 -6 -6 -9 -6 -11 A 6 6 0 1 1 6 -11 C 6 -9 5 -6 0 0 Z"
+            className="map-art-pin"
+          />
+          <circle cy="-11" r="2.2" className="map-art-pin-dot" />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -467,10 +500,10 @@ function ResultsView({
                       onClick={() => setFilters({ view })}
                       aria-pressed={picked}
                     >
-                      <Icon size={15} aria-hidden="true" />
+                      <Icon size={17} aria-hidden="true" />
                       <span>{view === "list" ? "List" : "Map"}</span>
                       {picked && (
-                        <Check size={13} strokeWidth={3} aria-hidden="true" />
+                        <Check size={14} strokeWidth={3} aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -884,6 +917,20 @@ export default function FindScreen({
     });
   };
 
+  const nearestMiles = nearestPlaces.length
+    ? milesTo(nearestPlaces[0])
+    : null;
+  const placeCount = `${state.places.length} ${
+    state.places.length === 1 ? "place" : "places"
+  }`;
+  const mapCardMeta =
+    nearestMiles === null
+      ? placeCount
+      : `${placeCount}, nearest ${distanceLabel(
+          nearestMiles,
+          state.preferences.distanceUnit,
+        )}`;
+
   if (showResults) {
     return (
       <ResultsView
@@ -971,6 +1018,22 @@ export default function FindScreen({
           Location's off, so distances are from south Orem.
         </p>
       )}
+
+      <button
+        className="find-map-card"
+        type="button"
+        onClick={() => {
+          dispatch({ type: "resetFindFilters" });
+          dispatch({ type: "setFindFilters", filters: { view: "map" } });
+        }}
+      >
+        <MapCardArt />
+        <span className="find-map-card-copy">
+          <strong>Your places on a map</strong>
+          <span>{mapCardMeta}</span>
+        </span>
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
 
       <div className="find-home">
         <section className="quick-section">
