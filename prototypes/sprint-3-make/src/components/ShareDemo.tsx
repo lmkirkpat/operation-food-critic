@@ -17,6 +17,7 @@ import data from "../data/loadPlaces";
 import { distanceLabel, usePlaces } from "../store/PlacesStore";
 import type { Place } from "../store/types";
 import BottomSheet from "./BottomSheet";
+import SearchEverywhere from "./SearchEverywhere";
 
 type ActivePost = "single" | "roundup";
 type ShareSheet = "share" | "found" | "search" | "roundup" | null;
@@ -126,9 +127,12 @@ export function SharePlaceSlip({
 function PlaceSearchSheet({
   onClose,
   onPick,
+  onPickNew,
 }: {
   onClose: () => void;
   onPick: (placeId: string) => void;
+  /** R4: a looked-up place, not saved yet; the slip's Save saves it. */
+  onPickNew: (place: Place) => void;
 }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -175,6 +179,13 @@ function PlaceSearchSheet({
           </button>
         ))}
       </div>
+      <SearchEverywhere
+        query={query}
+        saveOnPick={false}
+        className="search-everywhere-sheet-row"
+        onAdded={onPickNew}
+        onExisting={(place) => onPick(place.id)}
+      />
     </BottomSheet>
   );
 }
@@ -198,9 +209,11 @@ export default function ShareDemo({
   const [roundupResult, setRoundupResult] = useState(false);
   const [showListOptions, setShowListOptions] = useState(false);
   const [showNoteOption, setShowNoteOption] = useState(false);
+  const [lookedUpPlace, setLookedUpPlace] = useState<Place | null>(null);
   const selectedPlace =
     placeById(selectedPlaceId) ??
-    data.places.find((place) => place.id === selectedPlaceId);
+    data.places.find((place) => place.id === selectedPlaceId) ??
+    (lookedUpPlace?.id === selectedPlaceId ? lookedUpPlace : undefined);
   const alreadySaved = Boolean(placeById(selectedPlaceId));
   const roundupPlaces = useMemo(
     () =>
@@ -455,6 +468,13 @@ export default function ShareDemo({
               data.places.find((candidate) => candidate.id === placeId);
             setSelectedPlaceId(placeId);
             setSelectedLists(place?.lists ?? []);
+            setNote("");
+            setSheet("found");
+          }}
+          onPickNew={(place) => {
+            setLookedUpPlace(place);
+            setSelectedPlaceId(place.id);
+            setSelectedLists([]);
             setNote("");
             setSheet("found");
           }}
