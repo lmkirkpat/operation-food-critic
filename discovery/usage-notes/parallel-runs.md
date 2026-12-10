@@ -308,3 +308,9 @@ commit): "1 places". Redeployed to production and tagged `prototype-deploy-2`. T
 command didn't return until 16:46. Lessons: one agent in sequence was the right call for about
 6 minutes of work on overlapping files, and asking the agent to separate "met" from "met by reading code
 only" made the cockpit's check list obvious.
+
+## 2026-12-10: revision 1 R4, Search everywhere in every place search (one app-builder subagent)
+
+**16:51, started:** one background app-builder (Opus) on `main`, applying R4 of
+`design/mockups/sprint-3/revision-1.md`. One agent again: every screen depends on the shared
+`FindNewPlace` change, so it goes first, then the five call sites, each small.

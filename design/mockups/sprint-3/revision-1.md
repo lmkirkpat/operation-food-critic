@@ -108,3 +108,46 @@ have to make every place by hand, and asked to search Google Maps instead (1:31,
 - A skippable tour or a home page (one tester; they also called Find "basically the home page").
   Wait for test 001.
 - Friends; import cost per user (`decisions/003`).
+
+---
+
+## R4: Search everywhere works the same in every place search (both modes)
+
+**Added 2026-12-10, after R1 to R3 shipped.** The builder's call: the real-restaurant lookup from
+R3 has to be available everywhere the app searches for a place, not just in three spots.
+
+**Today:** Find's "Search everywhere" opens an in-between screen, and the lookup is one more tap
+away. The Log tab's "Search everywhere" only offers "Add as my own spot". Onboarding's "Pick
+another place" (the fuzzy checks) and the Instagram share demo's "Pick another place" search saved
+places only.
+
+**One pattern, everywhere:** every place search lists saved matches first. Under them, whenever
+there's typed text, comes the same **Search everywhere** row (Search icon, "Search everywhere",
+small line "Look up "<text>" on the map"). It's also shown when there are no saved matches. Tapping
+it opens `FindNewPlace` titled "Find a new place", **prefilled with the typed text, with the
+lookup already running** (no extra tap). Results, "Already in your places", "None of these" (add
+by name), the no-results and can't-reach states, and the throttle all stay as R3 built them.
+Picking a result then carries on where the search started:
+
+| Where | Picking a new place | Picking one that's already saved |
+|---|---|---|
+| Find search (list and map) | Adds it, opens its place page | Opens its place page |
+| Find, empty app | As R3 | As R3 |
+| Log tab, "Where were you?" | Adds it, goes straight to the log screen (LOG-2) for it | Goes to LOG-2 for it |
+| A list's Edit sheet | As R3 (adds it to that list) | As R3 |
+| Onboarding, "Pick another place" | Adds it and counts this check as matched to it; the check moves on | Matches the check to it |
+| Share demo, "Pick another place" | Adds it and makes it the slip's place | Makes it the slip's place |
+
+- Find's in-between "Not in your places yet" screen goes. Its "Add as my own spot" lives on in
+  the sheet's "None of these". Same for the Log tab's own-spot screen.
+- Save from a link keeps its own lookup (it already has one). Its row wording doesn't change.
+- Any other place search found while doing this gets the same row. List them in the hand-back.
+
+**Done looks like:**
+
+- [ ] In each of the five searches above, typing a name that isn't saved shows the Search
+      everywhere row, and one tap shows real results with no second tap.
+- [ ] Each "Picking" cell in the table does what it says, in Demo and Real.
+- [ ] The row looks and reads the same everywhere, and opens the same sheet.
+- [ ] No search ends in a dead end: with no results or no connection, "add by name" is offered.
+- [ ] R1 to R3's checks still pass, and Demo checks that R4 doesn't touch still pass.
