@@ -11,7 +11,6 @@ import {
   Egg,
   Heart,
   List,
-  LoaderCircle,
   Map,
   Moon,
   Search,
@@ -34,6 +33,7 @@ import {
 import BottomSheet from "./BottomSheet";
 import FindMap from "./FindMap";
 import FindNewPlace from "./FindNewPlace";
+import SearchEverywhere from "./SearchEverywhere";
 import EntryRow from "./shared/EntryRow";
 import Plate from "./shared/Plate";
 import Stamp from "./shared/Stamp";
@@ -323,9 +323,6 @@ function ResultsView({
   const { state, dispatch, clockTick, milesTo, placeById } = usePlaces();
   const [showAllMatches, setShowAllMatches] = useState(false);
   const [sheet, setSheet] = useState<SheetName | null>(null);
-  const [searchEverywhere, setSearchEverywhere] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
-  const [showFindNew, setShowFindNew] = useState(false);
   const filters = state.findFilters;
   const visitedIds = useMemo(
     () => new Set(state.visits.map((visit) => visit.placeId)),
@@ -434,33 +431,15 @@ function ResultsView({
       ? "Distance"
       : filterDistanceLabel(filters.maxDistance);
 
-  const addOwnPlace = () => {
-    const name = filters.search.trim();
-    if (!name || isAdding) return;
-    setIsAdding(true);
-    window.setTimeout(() => {
-      const place: Place = {
-        id: `my-spot-${Date.now()}`,
-        name,
-        cuisine: "My own spot",
-        groups: [],
-        city: "Somewhere",
-        address: "",
-        src: [],
-        from: "Added by me",
-        lists: [],
-        google: null,
-        lat: null,
-        lng: null,
-        mi: null,
-        moods: [],
-        hours: null,
-      };
-      dispatch({ type: "addPlace", place });
-      setIsAdding(false);
-      onOpenPlace(place.id);
-    }, 600);
-  };
+  // R4: a pick from the lookup, new or already saved, opens its place page.
+  const everywhereRow = (className?: string) => (
+    <SearchEverywhere
+      query={filters.search}
+      className={className}
+      onAdded={(place) => onOpenPlace(place.id)}
+      onExisting={(place) => onOpenPlace(place.id)}
+    />
+  );
 
   const backToFind = () => {
     dispatch({ type: "resetFindFilters" });
@@ -588,10 +567,13 @@ function ResultsView({
 
       <main className="results-body">
         {filters.view === "map" ? (
-          <FindMap places={results} onOpenPlace={onOpenPlace} />
+          <>
+            <FindMap places={results} onOpenPlace={onOpenPlace} />
+            {everywhereRow("search-everywhere-map-row")}
+          </>
         ) : (
           <>
-            {visitMatches.length > 0 && !searchEverywhere && (
+            {visitMatches.length > 0 && (
               <section className="visit-match-section">
                 <p className="eyebrow">Dishes and notes</p>
                 <div className="results-list">
@@ -615,31 +597,15 @@ function ResultsView({
                 )}
               </section>
             )}
-            {visitMatches.length > 0 && !searchEverywhere && (
+            {visitMatches.length > 0 && (
               <p className="eyebrow visit-match-places-label">Places</p>
             )}
             <p className="result-count eyebrow">
               {results.length} of {state.places.length} places, nearest first
             </p>
-            {results.length === 0 &&
-            visitMatches.length > 0 &&
-            !searchEverywhere ? (
-              <div className="results-list">
-                {filters.search.trim() && (
-                  <button
-                    className="search-everywhere-row"
-                    type="button"
-                    onClick={() => setSearchEverywhere(true)}
-                  >
-                    <span>
-                      <Search size={18} aria-hidden="true" />
-                      Search everywhere
-                    </span>
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            ) : results.length === 0 && !searchEverywhere ? (
+            {results.length === 0 && visitMatches.length > 0 ? (
+              <div className="results-list">{everywhereRow()}</div>
+            ) : results.length === 0 ? (
               <div className="no-results">
                 <strong>Nothing matches. Loosen a filter?</strong>
                 <button
@@ -649,48 +615,7 @@ function ResultsView({
                 >
                   Clear filters
                 </button>
-                {filters.search.trim() && (
-                  <button
-                    className="search-everywhere-row"
-                    type="button"
-                    onClick={() => setSearchEverywhere(true)}
-                  >
-                    <span>
-                      <Search size={18} aria-hidden="true" />
-                      Search everywhere
-                    </span>
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            ) : searchEverywhere ? (
-              <div className="everywhere-empty">
-                <p>Not in your places yet.</p>
-                <button
-                  className="primary-button"
-                  type="button"
-                  onClick={() => setShowFindNew(true)}
-                  disabled={isAdding || !filters.search.trim()}
-                >
-                  <Search size={18} aria-hidden="true" />
-                  Find a new place
-                </button>
-                <button
-                  className="secondary-button everywhere-own-spot"
-                  type="button"
-                  onClick={addOwnPlace}
-                  disabled={isAdding || !filters.search.trim()}
-                >
-                  {isAdding ? (
-                    <LoaderCircle
-                      className="spinner"
-                      size={20}
-                      aria-label="Adding place"
-                    />
-                  ) : (
-                    `Add "${filters.search.trim()}" as my own spot`
-                  )}
-                </button>
+                {everywhereRow()}
               </div>
             ) : (
               <div className="results-list">
@@ -701,19 +626,7 @@ function ResultsView({
                     onOpen={onOpenPlace}
                   />
                 ))}
-                {filters.search.trim() && (
-                  <button
-                    className="search-everywhere-row"
-                    type="button"
-                    onClick={() => setSearchEverywhere(true)}
-                  >
-                    <span>
-                      <Search size={18} aria-hidden="true" />
-                      Search everywhere
-                    </span>
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                )}
+                {everywhereRow()}
               </div>
             )}
           </>
@@ -721,20 +634,6 @@ function ResultsView({
       </main>
       </div>
 
-      {showFindNew && (
-        <FindNewPlace
-          initialQuery={filters.search.trim()}
-          onClose={() => setShowFindNew(false)}
-          onAdded={(place) => {
-            setShowFindNew(false);
-            onOpenPlace(place.id);
-          }}
-          onExisting={(place) => {
-            setShowFindNew(false);
-            onOpenPlace(place.id);
-          }}
-        />
-      )}
       {sheet === "mood" && (
         <MultiPickSheet
           title="Pick a mood"

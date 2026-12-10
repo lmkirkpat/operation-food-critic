@@ -577,8 +577,7 @@ h1 {
   gap: 10px;
 }
 
-.map-placeholder,
-.everywhere-empty {
+.map-placeholder {
   display: flex;
   min-height: 210px;
   flex-direction: column;
@@ -934,12 +933,6 @@ h1 {
   margin-top: 6px;
   color: var(--ink-2);
   font-size: 13px;
-}
-
-.everywhere-empty p {
-  margin: 0 0 20px;
-  font-size: 16px;
-  font-weight: 750;
 }
 
 .primary-button {
@@ -4274,7 +4267,6 @@ small,
     .list-empty,
     .find-empty,
     .no-results,
-    .everywhere-empty,
     .map-empty-card,
     .profile-stats,
     .date-row
@@ -7444,11 +7436,6 @@ button.app-toast-action {
   border-top: 1px solid var(--rule);
 }
 
-.everywhere-own-spot {
-  width: 100%;
-  margin-top: 9px;
-}
-
 /* Revision 1, R4: one "Search everywhere" row in every place search. */
 .search-everywhere-row > span {
   min-width: 0;
@@ -7478,4 +7465,13 @@ button.app-toast-action {
 
 .search-everywhere-sheet-row {
   margin-top: 10px;
+}
+
+.search-everywhere-map-row {
+  margin-top: 12px;
+}
+
+.no-results .search-everywhere-copy strong {
+  max-width: none;
+  font-size: 14px;
 }
