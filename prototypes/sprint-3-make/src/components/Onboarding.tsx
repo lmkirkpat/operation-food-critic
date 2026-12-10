@@ -4,6 +4,7 @@ import data from "../data/loadPlaces";
 import { usePlaces } from "../store/PlacesStore";
 import type { Place } from "../store/types";
 import BottomSheet from "./BottomSheet";
+import SearchEverywhere from "./SearchEverywhere";
 
 /** R2: what each source brings in, in the app's voice. Times kept from the data. */
 const sourceBlurbs: Record<string, string> = {
@@ -36,7 +37,8 @@ function MatchSearchSheet({
   onPick,
 }: {
   onClose: () => void;
-  onPick: (placeId: string) => void;
+  /** isNew: just added from Search everywhere, so the check can move on. */
+  onPick: (placeId: string, isNew: boolean) => void;
 }) {
   const { state } = usePlaces();
   const [query, setQuery] = useState("");
@@ -72,7 +74,7 @@ function MatchSearchSheet({
           <button
             type="button"
             key={place.id}
-            onClick={() => onPick(place.id)}
+            onClick={() => onPick(place.id, false)}
           >
             <span>
               <strong>{place.name}</strong>
@@ -84,6 +86,12 @@ function MatchSearchSheet({
           </button>
         ))}
       </div>
+      <SearchEverywhere
+        query={query}
+        className="search-everywhere-sheet-row"
+        onAdded={(place) => onPick(place.id, true)}
+        onExisting={(place) => onPick(place.id, false)}
+      />
     </BottomSheet>
   );
 }
@@ -170,9 +178,11 @@ function FuzzyChecks({ onFinish }: { onFinish: () => void }) {
       {showSearch && (
         <MatchSearchSheet
           onClose={() => setShowSearch(false)}
-          onPick={(placeId) => {
+          onPick={(placeId, isNew) => {
             setMatches((current) => ({ ...current, [index]: placeId }));
             setShowSearch(false);
+            // R4: a place just added for this check counts as its match.
+            if (isNew) setIndex((current) => current + 1);
           }}
         />
       )}
