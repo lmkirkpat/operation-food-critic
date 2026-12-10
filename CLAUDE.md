@@ -31,7 +31,7 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 ## Current state
 
 - **This sprint's goal:** Sprint 3 = MSB 341 Sprint 6 (`sprints/sprint-3-plan.md`, 2026-11-26
-  to 2026-12-10): a clickable Figma wireframe prototype (onboarding, find, log/rate, guidebook),
+  to 2026-12-10, ends today): a clickable prototype (onboarding, find, log/rate, guidebook),
   peer-tested in class, then one revision round.
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
@@ -54,19 +54,30 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
     4 tabs, `design/mockups/sprint-3/flow-map.md`) and a clickable "Log a visit" path. Decided:
     one log screen, "+" goes straight to it, moods guessed by the app and editable. All 16
     screens wireframed and wired on the Wireframes page (4 starting points, incl. "Full app").
+  - 2026-11-30 to 12-01: rebuilt the prototype in Figma Make from the prompt kit
+    (`design/mockups/sprint-3/figma-make/`), incl. the stove-knob rating dial with magnetic
+    stops. Make's published site (v38 + F6) is what the MSB 341 peer tested; the same code is
+    git tag `sprint3-peer-test`. Make AI credits ran out, so the code moved into
+    `prototypes/sprint-3-make/` (`decisions/004`), and the Real mode kit (RM0 to RM8b: real
+    clock and location, backup, photos, dish search, Home Screen install, street map, save
+    from a link) was built there as code. Real mode was never published; Demo is unchanged
+    (house rule 14 in the prototype README).
+  - 2026-12-10: peer feedback still pending. Test write-up started with my guesses written
+    before the feedback (`design/usability-tests/001-msb341-peer-test.md`). Sprint 3 closes
+    today for the class, so the revision round moves to the next sprint.
 - **Next steps:**
-  1. Click through "Full app" yourself and fix what's off (open items in
-     `design/mockups/sprint-3/flow-map.md`: every place opens Asa Ramen, some links unwired).
-  2. Set up the Prototype page for the class and submit it for MSB 341 peer testing. Record
-     the partner's feedback in `design/usability-tests/` with the prototype link.
-  3. One revision round on the prototype from that feedback.
-  4. After Sprint 3 (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up,
-     the feature list in `specs/`, then the stack spike and decision (now `decisions/003`).
-     Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this repo"
-     sections, and `ownership.json` › `addOnly`.
+  1. Close Sprint 3 today with `/review-sprint`: prototype done, peer test submitted (feedback
+     pending), revision round not started.
+  2. When the feedback arrives, fill in `design/usability-tests/001-msb341-peer-test.md`
+     (feedback link, what they did, how my guesses did).
+  3. The revision round on the prototype from that feedback, as the next sprint's first goal.
+  4. Then (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up, the
+     feature list in `specs/`, then the stack spike and decision (`decisions/003`). Then fill
+     in "Tools and conventions", app-builder's and qa-auditor's "In this repo" sections, and
+     `ownership.json` › `addOnly`.
 - **Where to see it:** the Sprint 3 prototype runs locally from `prototypes/sprint-3-make/`
-  (see its README). Moved out of Figma Make on 2026-12-01 when the Make AI credits ran out
-  (`decisions/004`); a throwaway prototype, not the app.
+  (see its README); Demo | Real modes. The peer-tested version is Make's published site and
+  tag `sprint3-peer-test`. A throwaway prototype, not the app (`decisions/004`).
 - **Biggest open risk:** that saving a new place from Instagram, where most of my saves
   happen, is slower than tapping Instagram's own save, so I keep saving there instead. The
   one-time backlog import looks cheap (`discovery/saved-places.md`); quick ongoing capture is
