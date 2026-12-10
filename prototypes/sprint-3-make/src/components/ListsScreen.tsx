@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Check,
   ChevronLeft,
+  ChevronRight,
   List,
   Map,
   Plus,
@@ -12,6 +13,7 @@ import { byDistance } from "../store/geo";
 import type { Place, PlaceList } from "../store/types";
 import BottomSheet from "./BottomSheet";
 import FindMap from "./FindMap";
+import FindNewPlace from "./FindNewPlace";
 import NewListSheet from "./NewListSheet";
 import EntryRow from "./shared/EntryRow";
 import Plate from "./shared/Plate";
@@ -39,6 +41,7 @@ function EditListSheet({
 }) {
   const { state, dispatch, placeById } = usePlaces();
   const [query, setQuery] = useState("");
+  const [showFindNew, setShowFindNew] = useState(false);
   const [initialPlaceIds] = useState(() =>
     state.places
       .filter((place) => place.lists.includes(list.id))
@@ -50,6 +53,11 @@ function EditListSheet({
   const searchResults = query.trim()
     ? state.places.filter((place) => matches(place, query))
     : [];
+  // R3: a name that isn't saved yet can be found on the map and added here.
+  const nameIsSaved = state.places.some(
+    (place) => normalized(place.name) === normalized(query.trim()),
+  );
+  const showFindNewRow = query.trim().length > 0 && !nameIsSaved;
 
   return (
     <BottomSheet
@@ -156,7 +164,42 @@ function EditListSheet({
             })}
           </div>
         )}
+        {showFindNewRow && (
+          <button
+            className="off-map-row link-none-row find-new-place-row"
+            type="button"
+            onClick={() => setShowFindNew(true)}
+          >
+            <span>
+              <strong>Find a new place</strong>
+              <small>Look up "{query.trim()}" on the map</small>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        )}
       </section>
+      {showFindNew && (
+        <FindNewPlace
+          initialQuery={query.trim()}
+          listId={list.id}
+          onClose={() => setShowFindNew(false)}
+          onAdded={(place) => {
+            setShowFindNew(false);
+            setQuery(place.name);
+          }}
+          onExisting={(place) => {
+            if (!place.lists.includes(list.id)) {
+              dispatch({
+                type: "togglePlaceList",
+                placeId: place.id,
+                listId: list.id,
+              });
+            }
+            setShowFindNew(false);
+            setQuery(place.name);
+          }}
+        />
+      )}
     </BottomSheet>
   );
 }

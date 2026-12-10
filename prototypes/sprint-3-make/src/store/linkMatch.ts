@@ -147,11 +147,15 @@ interface NominatimPlace {
 
 let lastLookupAt = 0;
 
-/** At most one request a second (Nominatim's usage policy). */
+/**
+ * At most one request a second (Nominatim's usage policy). Each call books its
+ * slot before waiting, so two calls waiting at once can't fire together.
+ */
 async function throttle() {
-  const wait = lastLookupAt + 1000 - Date.now();
+  const slot = Math.max(Date.now(), lastLookupAt + 1000);
+  lastLookupAt = slot;
+  const wait = slot - Date.now();
   if (wait > 0) await new Promise((resolve) => window.setTimeout(resolve, wait));
-  lastLookupAt = Date.now();
 }
 
 function titleCase(value: string) {

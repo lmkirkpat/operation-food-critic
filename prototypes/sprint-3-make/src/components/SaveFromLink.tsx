@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, ClipboardPaste, LoaderCircle, Search } from "lucide-react";
-import data from "../data/loadPlaces";
-import { ROAD_FACTOR, haversineMiles } from "../store/geo";
 import {
   captionWithoutLinks,
   guessMoods,
   guessNameFromText,
   lookUpPlace,
   matchSavedPlace,
-  normalizeForMatch,
   type LookupResult,
 } from "../store/linkMatch";
+import { newPlace, type Picked } from "../store/newPlace";
 import { usePlaces } from "../store/PlacesStore";
 import type { Place } from "../store/types";
 import BottomSheet from "./BottomSheet";
@@ -32,56 +30,13 @@ export interface LinkSaved {
   seconds: number;
 }
 
-type Picked = { kind: "lookup"; result: LookupResult } | { kind: "name-only" };
-
-function slug(value: string) {
-  return normalizeForMatch(value).replace(/ /g, "-").slice(0, 40) || "spot";
-}
-
-/** Demo has no device position, so a new place's mi is measured from data.origin, like the seed's. */
-function demoMiles(lat: number, lng: number): number | null {
-  const { lat: originLat, lng: originLng } = data.origin;
-  if (originLat === null || originLng === null) return null;
-  const miles = haversineMiles({ lat: originLat, lng: originLng }, { lat, lng }) * ROAD_FACTOR;
-  return Math.round(miles * 10) / 10;
-}
-
 function buildPlace(name: string, picked: Picked, caption: string, moods: string[]): Place {
-  const base = {
-    id: `${slug(name)}-${Date.now().toString(36)}`,
-    name,
-    groups: [],
+  return newPlace(name, picked, {
     src: ["Instagram"],
     from: "Saved from a link",
-    lists: [],
     note: captionWithoutLinks(caption) || undefined,
-    google: null,
     moods,
-    hours: null,
-  };
-  if (picked.kind === "name-only") {
-    return {
-      ...base,
-      cuisine: "My own spot",
-      city: "Somewhere",
-      address: "",
-      lat: null,
-      lng: null,
-      mi: null,
-    };
-  }
-  const { result } = picked;
-  return {
-    ...base,
-    cuisine: result.cuisine,
-    city: result.city,
-    address: result.address,
-    lat: result.lat,
-    lng: result.lng,
-    glat: result.lat,
-    glng: result.lng,
-    mi: demoMiles(result.lat, result.lng),
-  };
+  });
 }
 
 function LinkSheet({

@@ -7393,3 +7393,58 @@ button.app-toast-action {
 .sources-screen .source-list {
   margin-top: 20px;
 }
+
+/* Revision 1, R3: find a real restaurant to add. */
+.find-new-place-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 8px;
+}
+
+.find-new-place-form .sheet-search-field {
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.find-new-place-search {
+  min-height: 50px;
+  padding: 0 12px;
+}
+
+.find-new-place-search:disabled {
+  opacity: 0.55;
+}
+
+.find-new-place-hint {
+  margin: 14px 2px 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.find-new-place-fallback {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.find-new-place-fallback p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.find-new-place-sheet .link-lookup-results {
+  margin-top: 12px;
+}
+
+.find-new-place-row {
+  margin-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.everywhere-own-spot {
+  width: 100%;
+  margin-top: 9px;
+}

@@ -33,6 +33,7 @@ import {
 } from "../store/visitSearch";
 import BottomSheet from "./BottomSheet";
 import FindMap from "./FindMap";
+import FindNewPlace from "./FindNewPlace";
 import EntryRow from "./shared/EntryRow";
 import Plate from "./shared/Plate";
 import Stamp from "./shared/Stamp";
@@ -324,6 +325,7 @@ function ResultsView({
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [searchEverywhere, setSearchEverywhere] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [showFindNew, setShowFindNew] = useState(false);
   const filters = state.findFilters;
   const visitedIds = useMemo(
     () => new Set(state.visits.map((visit) => visit.placeId)),
@@ -667,6 +669,15 @@ function ResultsView({
                 <button
                   className="primary-button"
                   type="button"
+                  onClick={() => setShowFindNew(true)}
+                  disabled={isAdding || !filters.search.trim()}
+                >
+                  <Search size={18} aria-hidden="true" />
+                  Find a new place
+                </button>
+                <button
+                  className="secondary-button everywhere-own-spot"
+                  type="button"
                   onClick={addOwnPlace}
                   disabled={isAdding || !filters.search.trim()}
                 >
@@ -710,6 +721,20 @@ function ResultsView({
       </main>
       </div>
 
+      {showFindNew && (
+        <FindNewPlace
+          initialQuery={filters.search.trim()}
+          onClose={() => setShowFindNew(false)}
+          onAdded={(place) => {
+            setShowFindNew(false);
+            onOpenPlace(place.id);
+          }}
+          onExisting={(place) => {
+            setShowFindNew(false);
+            onOpenPlace(place.id);
+          }}
+        />
+      )}
       {sheet === "mood" && (
         <MultiPickSheet
           title="Pick a mood"
@@ -780,8 +805,6 @@ export default function FindScreen({
     usePlaces();
   const filters = state.findFilters;
   const [showEmptyAdd, setShowEmptyAdd] = useState(false);
-  const [emptyPlaceName, setEmptyPlaceName] = useState("");
-  const [isAddingEmptyPlace, setIsAddingEmptyPlace] = useState(false);
   const showResults =
     filters.search.trim().length > 0 ||
     filters.moods.length > 0 ||
@@ -806,35 +829,6 @@ export default function FindScreen({
   }, [mode, requestLocation, state.places.length]);
 
   if (state.places.length === 0) {
-    const addEmptyPlace = () => {
-      const name = emptyPlaceName.trim();
-      if (!name || isAddingEmptyPlace) return;
-      setIsAddingEmptyPlace(true);
-      window.setTimeout(() => {
-        const place: Place = {
-          id: `my-spot-${Date.now()}`,
-          name,
-          cuisine: "My own spot",
-          groups: [],
-          city: "Somewhere",
-          address: "",
-          src: [],
-          from: "Added by me",
-          lists: [],
-          google: null,
-          lat: null,
-          lng: null,
-          mi: null,
-          moods: [],
-          hours: null,
-        };
-        dispatch({ type: "addPlace", place });
-        setIsAddingEmptyPlace(false);
-        setShowEmptyAdd(false);
-        onOpenPlace(place.id);
-      }, 600);
-    };
-
     return (
       <div className="screen-content find-screen">
         <Plate
@@ -870,38 +864,17 @@ export default function FindScreen({
           </button>
         </div>
         {showEmptyAdd && (
-          <BottomSheet
-            title="Add a place"
+          <FindNewPlace
             onClose={() => setShowEmptyAdd(false)}
-            footer={
-              <button
-                className="primary-button sheet-done-button"
-                type="button"
-                disabled={!emptyPlaceName.trim() || isAddingEmptyPlace}
-                onClick={addEmptyPlace}
-              >
-                {isAddingEmptyPlace ? (
-                  <LoaderCircle
-                    className="spinner"
-                    size={20}
-                    aria-label="Adding place"
-                  />
-                ) : (
-                  "Add place"
-                )}
-              </button>
-            }
-          >
-            <label className="dish-name-field">
-              <span>Name</span>
-              <input
-                autoFocus
-                value={emptyPlaceName}
-                onChange={(event) => setEmptyPlaceName(event.target.value)}
-                placeholder="Somewhere delicious"
-              />
-            </label>
-          </BottomSheet>
+            onAdded={(place) => {
+              setShowEmptyAdd(false);
+              onOpenPlace(place.id);
+            }}
+            onExisting={(place) => {
+              setShowEmptyAdd(false);
+              onOpenPlace(place.id);
+            }}
+          />
         )}
       </div>
     );
