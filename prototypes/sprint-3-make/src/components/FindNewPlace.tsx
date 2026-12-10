@@ -42,17 +42,23 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 /**
  * R3: find a real restaurant by name on OpenStreetMap and add it, or add it by
  * name when the lookup comes up empty or can't be reached. With a listId, the
- * new place lands on that list.
+ * new place lands on that list. R4: with an initialQuery the lookup starts on
+ * open, so "Search everywhere" shows results with no second tap.
  */
 export default function FindNewPlace({
+  title = "Find a new place",
   initialQuery = "",
   listId,
+  saveOnPick = true,
   onClose,
   onAdded,
   onExisting,
 }: {
+  title?: string;
   initialQuery?: string;
   listId?: string;
+  /** False hands back the new place unsaved, for a flow that saves it itself (the share slip). */
+  saveOnPick?: boolean;
   onClose: () => void;
   onAdded: (place: Place) => void;
   /** A result that is already saved: open it, or put it on the list. */
@@ -60,7 +66,10 @@ export default function FindNewPlace({
 }) {
   const { state, dispatch, positionOf } = usePlaces();
   const [query, setQuery] = useState(initialQuery);
-  const [lookup, setLookup] = useState<LookupState>("idle");
+  // Starts as loading when there's text, so the sheet never flashes its idle hint.
+  const [lookup, setLookup] = useState<LookupState>(
+    initialQuery.trim() ? "loading" : "idle",
+  );
   const [results, setResults] = useState<LookupResult[]>([]);
   const [lookedUp, setLookedUp] = useState("");
   const [addingKey, setAddingKey] = useState<string | null>(null);
@@ -140,6 +149,10 @@ export default function FindNewPlace({
         moods: [],
         lists: listId ? [listId] : [],
       });
+      if (!saveOnPick) {
+        onAdded(place);
+        return;
+      }
       dispatch({
         type: "saveSharedPlace",
         place,
@@ -170,7 +183,7 @@ export default function FindNewPlace({
 
   return (
     <BottomSheet
-      title={listId ? "Find a new place" : "Add a place"}
+      title={title}
       className="find-new-place-sheet"
       onClose={onClose}
     >

@@ -865,6 +865,7 @@ export default function FindScreen({
         </div>
         {showEmptyAdd && (
           <FindNewPlace
+            title="Add a place"
             onClose={() => setShowEmptyAdd(false)}
             onAdded={(place) => {
               setShowEmptyAdd(false);

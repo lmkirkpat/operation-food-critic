@@ -7448,3 +7448,34 @@ button.app-toast-action {
   width: 100%;
   margin-top: 9px;
 }
+
+/* Revision 1, R4: one "Search everywhere" row in every place search. */
+.search-everywhere-row > span {
+  min-width: 0;
+}
+
+.search-everywhere-row > svg,
+.search-everywhere-row > span > svg {
+  flex: 0 0 auto;
+}
+
+.search-everywhere-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.search-everywhere-copy small {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-everywhere-sheet-row {
+  margin-top: 10px;
+}
