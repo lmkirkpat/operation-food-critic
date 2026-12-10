@@ -7412,11 +7412,6 @@ button.app-toast-action {
   margin-top: 12px;
 }
 
-.find-new-place-row {
-  margin-top: 10px;
-  border-top: 1px solid var(--rule);
-}
-
 /* Revision 1, R4: one "Search everywhere" row in every place search. */
 .search-everywhere-row > span {
   min-width: 0;
