@@ -493,7 +493,7 @@ export default function ProfileScreen({
                   <strong>{item.label ?? item.name}</strong>
                   <small>
                     {item.connected
-                      ? `Connected · ${count} places${
+                      ? `Connected · ${count} ${count === 1 ? "place" : "places"}${
                           item.lastImport
                             ? ` · last import ${item.lastImport}`
                             : ""
