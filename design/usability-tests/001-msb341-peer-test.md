@@ -1,8 +1,8 @@
 # Usability test: [date of the test]
 
 **Who:** MSB 341 classmate, my peer-test partner for Sprint 6. Not a target user picked on purpose.
-**Task I gave them:** the six tasks below, from `design/mockups/sprint-3/flow-map.md` › "Suggested
-peer test". [Edit if the class format gave them different tasks or none.]
+**Task I gave them:** none. The course assignment has the tester open the app cold and poke around,
+talking out loud, with no script or task list.
 
 ## What they tested
 
@@ -13,19 +13,10 @@ peer test". [Edit if the class format gave them different tasks or none.]
   saved across reloads.
 - **Link:** [paste the figma.site URL]
 - **Feedback link:** [paste when it arrives]
+- **Compare with:** `002-second-peer-test.md` (Vercel deploy, 2026-12-10).
 - **Earlier link (not tested, for reference):** the Figma wireframe prototype submitted
   2026-11-30,
   https://www.figma.com/proto/ErSgLV2wOBzkWg3BxV3HuG/?node-id=15-38&starting-point-node-id=15%3A38
-
-**Tasks (about 10 minutes):**
-
-1. "You've got restaurants saved all over the place. Get them into the app." (onboarding)
-2. "You can't remember the name of the ramen place you saved. Find it." (search)
-3. "It's Friday, you want somewhere cozy for a date. Find one." (mood, or Lists › Date Night in
-   SLC; which did they pick?)
-4. "You just ate at Asa Ramen. Log it: you loved the tonkotsu, the gyoza were fine." (log a visit)
-5. "Next month: what did you have at Asa Ramen?" (guidebook)
-6. "You see a post about Hide & Seek on Instagram. Save it." (save from Instagram)
 
 ## What I expect, written before the feedback
 
@@ -40,15 +31,15 @@ your own before you open the feedback.]
    about them.
 2. **The rating dial is the moment people remember**, good or bad. They'll either play with the
    knob or not realise it turns. *Wrong if:* the feedback never mentions rating at all.
-3. **Task 3 goes through Find's moods, not Lists.** *Wrong if:* they go to Lists first.
-4. **Save from Instagram (task 6) is the most confusing**, because a share sheet faked in a web
-   page doesn't feel like Instagram. *Wrong if:* they call it fast or obvious.
+3. **They find places through Find's moods, not Lists.** *Wrong if:* they go to Lists first.
+4. **Save from Instagram is the most confusing part, if they find it at all**, because a share
+   sheet faked in a web page doesn't feel like Instagram. *Wrong if:* they call it fast or obvious.
 5. **Onboarding feels too easy to be believable.** 106 places in a few taps, with nothing that
    looks like connecting accounts. *Wrong if:* they don't question how the import works.
 
 ## What they did
 
-[Step by step, per task. Where did they pause? What did they tap that you didn't expect? What
+[Step by step, with times from the recording. Where did they pause? What did they tap that you didn't expect? What
 did they say? Mark each point as **Did** (seen or described doing) or **Said** (opinion).]
 
 ## Where they got stuck
@@ -59,7 +50,7 @@ did they say? Mark each point as **Did** (seen or described doing) or **Said** (
 |---|---|---|---|
 | 1 | Moods read as facts | | |
 | 2 | Dial is memorable | | |
-| 3 | Task 3 via Find | | |
+| 3 | Finds places via moods, not Lists | | |
 | 4 | Save from Instagram most confusing | | |
 | 5 | Onboarding too easy to believe | | |
 

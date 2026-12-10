@@ -1,92 +1,100 @@
-# Usability test: [date of the test]
+# Usability test: 2026-12-10
 
-**Who:** [role or description, not a name; e.g. "MSB 341 classmate, not my Sprint 6 partner"]
-**Task I gave them:** the tasks below. [Edit to match what you actually sent them.]
+**Who:** MSB 341 classmate (not my Sprint 6 partner from test 001), on a laptop browser.
+**Task I gave them:** none. The course assignment has the tester open the app cold and poke around,
+talking out loud, with no script or task list. They recorded it on Loom (about 4 min 48 s).
 
 ## What they tested
 
 - **Prototype:** the Vercel deploy of `prototypes/sprint-3-make/`, git tag `prototype-deploy-1`
   (`629e8cd`), deployed 2026-12-10. It's the build from test 001 (`sprint3-peer-test`) plus the
   Real mode kit, RM0 to RM8b. **Shared changes** (in both modes): Directions open Maps, real dish
-  photos, search finds dishes and notes, installable to the Home Screen, a real street map,
-  and Save from a link. **Real mode only:** the device's clock and location, and logs kept on
-  their phone.
-- **Link:** https://food-critic-prototype.vercel.app (opens in Demo; add `#real` to the end to
-  open in Real mode)
-- **Mode they used:** [Demo / Real / both]. In Real mode they see my 106 places with their own
-  clock and location, so distances only make sense near Utah County.
-- **Device:** [phone or laptop; added to the Home Screen or not]
-- **Feedback link:** [paste when it arrives]
-- **Compare with:** `001-msb341-peer-test.md` (the Make site, Demo only).
-
-**Tasks (about 10 to 15 minutes).** Tasks 1 to 6 are the same as in test 001, so the two tests can
-be compared. Tasks 7 to 9 cover what's new.
-
-1. "You've got restaurants saved all over the place. Get them into the app." (onboarding; Demo)
-2. "You can't remember the name of the ramen place you saved. Find it." (search)
-3. "It's Friday, you want somewhere cozy for a date. Find one." (mood, or Lists › Date Night in
-   SLC; which did they pick?)
-4. "You just ate at Asa Ramen. Log it: you loved the tonkotsu, the gyoza were fine." (log a visit)
-5. "Next month: what did you have at Asa Ramen?" (guidebook, or search "tonkotsu" now that
-   search finds dishes; which did they use?)
-6. "You see a post about a restaurant on Instagram. Save it." (now Save from a link on Find:
-   paste the post's link or caption)
-7. "Show me the saved places near you on a map, and get directions to one." (street map,
-   Directions opening Maps)
-8. "Put the app on your Home Screen." (install; on a phone only)
-9. [Real mode only] "Switch to Real mode in Profile and log somewhere you've actually eaten."
-   (mode switch, real clock and location, logs saved after a reload)
-
-## What I expect, written before the feedback
-
-Write these before reading the feedback, and before test 001's feedback if you can, so neither
-test colours the other. Each one names what would show you're wrong.
-
-[Claude's starting list, from what changed since test 001. Keep, cut or replace each one.]
-
-1. **Save from a link is slower than Instagram's own save button**, the biggest open risk in
-   `CLAUDE.md`. Copying a link, switching apps, finding the key and pasting will feel like a
-   chore. *Wrong if:* they do it without help and call it quick.
-2. **The street map is the most-used new thing.** They'll reach for it on their own during
-   tasks 2 and 3, not only in task 7. *Wrong if:* they only open it when task 7 asks.
-3. **Demo vs Real confuses them** (if they use Real): they won't get why the places are mine,
-   or why everything is far away. *Wrong if:* the mode switch never comes up.
-4. **Dish search goes unnoticed.** In task 5 they'll go to the Guidebook, not search.
-   *Wrong if:* they type a dish name into search.
-5. **The Home Screen icon makes it feel like a real app**, and their feedback is about the app
-   more than the prototype. *Wrong if:* they skip installing it, or it changes nothing.
+  photos, search finds dishes and notes, installable to the Home Screen, a real street map
+  (Find's List / Map toggle), and Save from a link. **Real mode only:** the device's clock and
+  location, and logs kept on the device.
+- **Link:** https://food-critic-prototype.vercel.app (opens in Demo; `#real` opens Real mode)
+- **Mode they used:** Demo, as far as the transcript shows (the default; they never mention
+  Profile or modes).
+- **Recording:** https://www.loom.com/share/a1af6776b9f34437b123cc0f8b0cfbcd
+- **Compare with:** `001-msb341-peer-test.md` (the Make site, Demo only), when it comes back.
+- **Source for this write-up:** Loom's transcript only, read 2026-12-10. The video wasn't watched
+  frame by frame, so taps they didn't say out loud are missing. [Watch it once and add anything
+  the transcript misses.]
 
 ## What they did
 
-[Step by step, per task. Where did they pause? What did they tap that you didn't expect? What
-did they say? Mark each point as **Did** (seen or described doing) or **Said** (opinion). Note
-the mode for each point if they used both.]
+Times are from the recording. **Did** = seen or described doing; **Said** = opinion.
+
+1. **0:01 Welcome.** Read the pitch. **Did:** chose "Start from scratch", not "Bring my saves in",
+   because they didn't know what my saves were. So they skipped the import and the 106 places.
+2. **0:20 Added a place and logged it.** **Did:** added Del Taco, logged a visit, went through the
+   rating ("meh, solid, really good, obsessed"), added a dish (taco, "fine"), noticed they could
+   add a photo, stamped it, and opened it in the Guidebook. No hesitation anywhere in the log flow.
+3. **1:00 Find and Lists.** **Did:** saw "Top rated" and cuisines and expected filters there.
+   Opened Lists, asked what a list is for, then answered themselves (date night spots).
+   **Said:** "I get it. Nice."
+4. **1:18 Tried to add a place to a list.** **Did:** looked for a new place to add and found
+   nothing. **Said** they couldn't find one and had to "make the places myself". In from-scratch
+   there's nothing to pick, and nothing says where new places come from.
+5. **1:59 Guidebook, then Find.** **Said:** Guidebook is "pretty cool"; Find is "basically the
+   home page". Lots of features to try.
+6. **2:19 to 4:48 Wrap-up, all Said:**
+   - Liked: the UI ("really intuitive, pretty simple and straightforward"), and that it feels
+     personal.
+   - Wants a **home page** that guides you and has everything in one place; Find comes close.
+   - Wants an **optional, skippable onboarding tour** of what the app does.
+   - Wants a **map** with suggested places and distances, "like a built-in Google Maps", and to
+     **search Google Maps** to add places.
+   - Wants to **see friends** in the app.
+   - **Import:** at 3:44 they went back to look and saw it said Instagram was connected, though
+     they didn't think they'd connected it. Not sure it imports anything; suggests making sure the
+     import really works, and **explaining why you'd connect Instagram or Notion** and what you
+     get from it.
+   - Suggests working out what imports would cost per user in API calls.
 
 ## Where they got stuck
 
-## Same tasks, two tests
-
-| Task | Test 001 (Make site, Demo) | Test 002 (Vercel, mode: ) |
-|---|---|---|
-| 1 Onboarding | | |
-| 2 Find by name | | |
-| 3 Cozy date spot | | |
-| 4 Log a visit | | |
-| 5 Look back | | |
-| 6 Save from Instagram | | |
+- **Adding a place with nothing saved (1:31).** From scratch, there was no way to find a new
+  restaurant. They decided they'd have to make every place by hand.
+- **What the import does (3:44 to 4:48).** The demo says Instagram is connected without them doing
+  anything, which made them doubt the import, and nothing says what connecting gets you.
+- **The map, by not finding it.** They asked for a map with distances, which Find already has
+  behind the List / Map toggle. They never found it.
 
 ## How my guesses did
 
-| # | Guess | Right / wrong / no signal | Evidence |
+Claude drafted these guesses before the recording came in, and they assumed a scripted test with
+tasks 6 to 9. Lance hadn't reviewed them. With no script, most of them got no signal.
+
+| # | Guess | Result | Evidence |
 |---|---|---|---|
-| 1 | Save from a link is slower than Instagram's save | | |
-| 2 | Street map is the most-used new thing | | |
-| 3 | Demo vs Real confuses them | | |
-| 4 | Dish search goes unnoticed | | |
-| 5 | Home Screen icon makes it feel real | | |
+| 1 | Save from a link is slower than Instagram's save | No signal | Never found or used it |
+| 2 | Street map is the most-used new thing | **Wrong** | Never found it; asked for a map at 3:22 |
+| 3 | Demo vs Real confuses them | No signal | Never opened Profile |
+| 4 | Dish search goes unnoticed | No signal (fits) | Never searched |
+| 5 | Home Screen icon makes it feel real | No signal | Laptop, didn't install |
+
+**What I learned about guessing:** the new features only help if someone finds them without being
+told to look. Three of the six things that changed since test 001 (the map, Save from a link, dish
+search) never came up in an open session.
 
 ## What I am changing because of this
 
-[Each change, the finding it comes from (001, 002 or both), and whether it applies to Demo,
-Real or both. Findings seen in both tests come first. If nothing changes for a finding, say so
-and why.]
+[Draft for Lance to decide on. Each one says where it comes from and whether it's Demo, Real or
+both. The revision round is the next sprint's work.]
+
+1. **Make the map easy to find** (both modes). The tester asked for a map that already exists.
+   Options: open the map as a strong default on Find, or make the toggle much more obvious. Source:
+   3:22.
+2. **From scratch, offer a way to add a real place** (both modes). Make "Search everywhere" or
+   "Save from a link" the obvious first action on the empty Find and the list's "Add a place".
+   This is the same need as the "search Google Maps" ask at 2:59. Source: 1:31, 2:59.
+3. **Explain the import before asking for it** (onboarding, Demo). Say what each source gets you
+   ("your 90 Instagram saves, sorted by mood and distance"), and don't show a source as connected
+   unless the user picked it. Source: 3:44 to 4:48.
+4. **Consider a skippable tour or a home page** that points at Find, Lists, Log and Guidebook.
+   Wait for test 001 before deciding: one person asked for it, and Find may already be the home
+   page they want. Source: 2:19 to 2:49.
+5. **Not changing:** friends (2026-12-10). It's out of scope for a me-first app; note it as a
+   Beli comparison point. Import cost per user (4:18): real, but it belongs to the stack decision
+   (`decisions/003`), not the prototype.
