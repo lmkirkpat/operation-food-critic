@@ -30,9 +30,7 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
 
 ## Current state
 
-- **This sprint's goal:** Sprint 3 = MSB 341 Sprint 6 (`sprints/sprint-3-plan.md`, 2026-11-26
-  to 2026-12-10, ends today): a clickable prototype (onboarding, find, log/rate, guidebook),
-  peer-tested in class, then one revision round.
+- **This sprint's goal:** [between sprints: run `/plan-sprint`]
 - **Progress so far:**
   - 2026-10-26: repo set up from the MSB 341 builder template plus the builder playbook
     (`/new-project`). Private repo `lmkirkpat/operation-food-critic` is `origin`; the course
@@ -65,6 +63,10 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
   - 2026-12-10: peer feedback still pending. Test write-up started with my guesses written
     before the feedback (`design/usability-tests/001-msb341-peer-test.md`). Sprint 3 closes
     today for the class, so the revision round moves to the next sprint.
+  - 2026-12-10: Sprint 3 closed (clickable prototype, peer test, revision round). The prototype
+    was met. Peer test and revision were partly met: the partner's feedback never came, so a
+    second classmate tested the Vercel deploy and revision 1 (R0 to R5) shipped from that
+    (`sprints/sprint-3-review.md`).
 - **Next steps:**
   1. Close Sprint 3 today with `/review-sprint`: prototype done, peer test submitted (feedback
      pending), revision round not started.
