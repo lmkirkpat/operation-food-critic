@@ -7454,7 +7454,7 @@ button.app-toast-action {
 
 /* Results keeps the search box (Find's home hands off on the first letter). */
 .results-search-field {
-  margin: 12px 16px 0;
+  margin: 12px 0 0 16px;
 }
 
 /* Revision 1, R5: restaurants from the map, as you type. */
@@ -7557,4 +7557,57 @@ button.app-toast-action {
 
 .live-results-status {
   padding: 0;
+}
+
+/*
+ * One tile-list pattern (2026-12-10). Tiles in a stack sit 10px apart, so
+ * each tile's 3px drop edge clears the next one. Lists, Guidebook and the
+ * onboarding source list already did; search results, Profile's rows and a
+ * list's Edit sheet sat flush (or at 6px), so the edges overlapped.
+ */
+:root {
+  --tile-gap: 10px;
+}
+
+.live-results {
+  gap: var(--tile-gap);
+}
+
+/* Place searches that stack saved tiles, then map tiles: one gap throughout. */
+.log-search-results,
+.match-search-results,
+.edit-add-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+}
+
+/* Find's saved matches are divider rows, not tiles; the map tiles after them still get the gap. */
+.results-list > .entry-row + :is(.live-results, .search-everywhere-row) {
+  margin-top: var(--tile-gap);
+}
+
+/* The Find a new place sheet and Save from a link: same tiles, same spacing. */
+.link-lookup-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+  padding-top: var(--tile-gap);
+  border-top: 0;
+}
+
+.profile-row + .profile-row,
+.profile-action-row ~ .profile-action-row,
+.edit-list-row + .edit-list-row {
+  margin-top: var(--tile-gap);
+}
+
+/* With no saved matches, map results follow the "Nothing matches" box. */
+.results-list-everywhere {
+  margin-top: 12px;
+}
+
+/* Tiles inside Results draw their 1px ring and 3px edge outside their box; don't clip them. */
+.results-list {
+  overflow: visible;
 }

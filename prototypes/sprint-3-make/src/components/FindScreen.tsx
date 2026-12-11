@@ -633,6 +633,7 @@ function ResultsView({
             {results.length === 0 && visitMatches.length > 0 ? (
               <div className="results-list">{everywhereRow()}</div>
             ) : results.length === 0 ? (
+              <>
               <div className="no-results">
                 <strong>Nothing matches. Loosen a filter?</strong>
                 <button
@@ -642,8 +643,9 @@ function ResultsView({
                 >
                   Clear filters
                 </button>
-                {everywhereRow()}
               </div>
+              {everywhereRow("results-list-everywhere")}
+              </>
             ) : (
               <div className="results-list">
                 {results.map((place) => (
