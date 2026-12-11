@@ -38,6 +38,7 @@ login, which a peer needs. First deployed 2026-12-10 from `629e8cd`, git tag
 | `prototype-deploy-4` | 2026-12-10 | R5: restaurant-only search as you type (Photon), towns give their restaurants, nearest first |
 | `prototype-deploy-5` | 2026-12-10 | R5 fallback: when Photon is down, name search uses Nominatim, near first |
 | `prototype-deploy-6` | 2026-12-10 | One side-padding pattern: 16px inside every card and card-style row (`--card-pad-x`) |
+| `prototype-deploy-7` | 2026-12-10 | One tile-list pattern: 10px between stacked tiles (`--tile-gap`); Results map tiles no longer overflow |
 
 ## Files Figma wrote, kept on purpose
 
