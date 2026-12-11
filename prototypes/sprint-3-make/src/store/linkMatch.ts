@@ -149,9 +149,10 @@ let lastLookupAt = 0;
 
 /**
  * At most one request a second (Nominatim's usage policy). Each call books its
- * slot before waiting, so two calls waiting at once can't fire together.
+ * slot before waiting, so two calls waiting at once can't fire together. Every
+ * Nominatim call in the app goes through this one (R5's town search too).
  */
-async function throttle() {
+export async function throttleNominatim() {
   const slot = Math.max(Date.now(), lastLookupAt + 1000);
   lastLookupAt = slot;
   const wait = slot - Date.now();
@@ -168,7 +169,7 @@ function titleCase(value: string) {
  * Throws on a network error so the caller can offer "save with just the name".
  */
 export async function lookUpPlace(name: string): Promise<LookupResult[]> {
-  await throttle();
+  await throttleNominatim();
   const params = new URLSearchParams({
     format: "jsonv2",
     limit: "5",
