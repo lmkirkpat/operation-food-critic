@@ -37,6 +37,8 @@ export function usePlaceSearch(text: string) {
 
   useEffect(() => {
     if (query.length < SEARCH_MIN_LETTERS) {
+      // Only a search open with text from the start skips the pause.
+      ranOnce.current = true;
       setState({ status: "idle", search: null });
       return;
     }

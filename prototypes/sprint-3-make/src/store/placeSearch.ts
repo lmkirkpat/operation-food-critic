@@ -401,8 +401,9 @@ async function searchTown(
 
 /**
  * Restaurants for the typed text: name matches first, then a town's restaurants
- * (without the ones already listed). Throws only when both lookups fail, so one
- * slow service still leaves the other's answers.
+ * (without the ones already listed). One failed lookup still leaves the other's
+ * answers; it throws when both fail, or when the town lookup failed and nothing
+ * matched by name (so the caller says "can't reach", not "nothing there").
  */
 export async function searchPlaces(
   text: string,
@@ -416,6 +417,9 @@ export async function searchPlaces(
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
   if (named.status === "rejected" && town.status === "rejected") throw named.reason;
   const namedResults = named.status === "fulfilled" ? named.value : [];
+  // Nothing by name and the town lookup failed: say we couldn't reach the
+  // map, not that "provo" has no restaurants.
+  if (namedResults.length === 0 && town.status === "rejected") throw town.reason;
   const namedKeys = new Set(namedResults.map((result) => result.key));
   const townValue = town.status === "fulfilled" ? town.value : null;
   return {
