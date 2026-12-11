@@ -189,6 +189,9 @@ from R4 get it:**
    and Photon gets `lat`/`lon` as a bias. Each result shows its miles, the same way places do.
 5. **Failures.** Slow (over 10 s) or unreachable services fall back to what happens today:
    "Add it by name" stays offered, no dead ends.
+   *Added after deploy-4:* when Photon can't be reached, name search falls back to one
+   throttled Nominatim search (near `here` first, food places only). Town results wait for
+   Photon. Photon was down on 2026-12-10.
 
 **Done looks like:**
 

@@ -349,3 +349,10 @@ Setting an input's value from a script skips the bug that only shows up when you
   Check `git diff --stat` after formatting.
 - **Deploy:** the first deploy returned "retry deploy", and the retry was ready at 20:32.
   Tagged `prototype-deploy-4`.
+- **After the deploy (about 21:00):** the builder, testing Real mode on a phone, got "can't reach
+  the map" for every new name. Photon was refusing every connection, both from this machine and
+  from the web-fetch agent's separate network, so it was down for everyone, not just us. The fix
+  (0489480, tagged `prototype-deploy-5`): name search falls back to Nominatim, near first, food
+  places only. Town results ("provo") need Photon and are skipped while it's down.
+- **Lesson:** a free service with no backup is a single point of failure, even in a prototype.
+  This counts toward the search-provider review in the stack decision.
