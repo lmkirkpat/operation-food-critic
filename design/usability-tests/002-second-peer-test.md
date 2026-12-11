@@ -99,6 +99,15 @@ in Chrome, in Demo and Real.
    reachable from Find's "Search everywhere" and from a list's Edit sheet, which adds the new
    place to that list. With no results or no connection, you can add it by name.
 
+4. **Search everywhere works the same in every place search** (both modes; R4, tag
+   `prototype-deploy-3`). The builder extended fix 3 to the whole app. Find, the Log tab,
+   a list's Edit sheet, onboarding's "Pick another place" and the share demo's "Pick another
+   place" all end with the same "Search everywhere" row. One tap shows real results, and the
+   pick carries on where the search started. While checking it, the cockpit found that Find's
+   Results screen had no search box, so typing on Find's home lost everything after the first
+   letter. That bug dated from the peer-tested build. It's fixed, and the row on the map view
+   now sits above the map.
+
 **Not changing yet:**
 
 - A skippable tour or a home page (2:19 to 2:49): one person, and they also called Find "basically

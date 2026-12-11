@@ -34,6 +34,7 @@ login, which a peer needs. First deployed 2026-12-10 from `629e8cd`, git tag
 |---|---|---|
 | `prototype-deploy-1` | 2026-12-10 | Make build + Real mode kit; seen by peer test 002 |
 | `prototype-deploy-2` | 2026-12-10 | Revision 1 (R0 to R3) from test 002 |
+| `prototype-deploy-3` | 2026-12-10 | R4: Search everywhere in every place search; Results keeps its search box |
 
 ## Files Figma wrote, kept on purpose
 

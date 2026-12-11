@@ -314,3 +314,16 @@ only" made the cockpit's check list obvious.
 **16:51, started:** one background app-builder (Opus) on `main`, applying R4 of
 `design/mockups/sprint-3/revision-1.md`. One agent again: every screen depends on the shared
 `FindNewPlace` change, so it goes first, then the five call sites, each small.
+
+**Finished:** the agent's commits ran 16:53 to 16:55 (clock, from git): 6 commits. The first was a
+shared `SearchEverywhere` row and sheet; then one commit for each of Find, Log, Lists, Onboarding
+and the share demo. It removed Find's and Log's in-between own-spot screens. It found no other
+place searches. Cockpit screen check in Chrome (about 16:58 to 17:12) passed every row of R4's
+table: Find (cubby's to Provo, opens the place page), Log (costa vida orem to LOG-2),
+onboarding (a looked-up pick matched the check and moved to 2 of 7), the share demo (Costa Vida
+as a "New entry" slip), and a list's Edit sheet (5 places to 6). The check also found a bug
+older than R4: Find's Results screen had no search box, so real typing on Find's home kept only the first
+letter. The agent's code review couldn't see that. On the map view, the row also sat off screen.
+Both were fixed in the cockpit (one commit), then redeployed and tagged `prototype-deploy-3`
+(the deploy command returned at 17:20). Lesson: type into the screen with real keystrokes.
+Setting an input's value from a script skips the bug that only shows up when you type.
