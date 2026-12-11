@@ -25,6 +25,7 @@ export default function SearchEverywhere({
   listId,
   saveOnPick,
   className,
+  maxResults = INLINE_RESULTS,
   onAdded,
   onExisting,
 }: {
@@ -32,6 +33,8 @@ export default function SearchEverywhere({
   listId?: string;
   saveOnPick?: boolean;
   className?: string;
+  /** How many live results show inline before "See all" (the map view keeps it short). */
+  maxResults?: number;
   /** A new place, added (or, with saveOnPick false, built and not yet saved). */
   onAdded: (place: Place) => void;
   /** A result that's already one of my places. */
@@ -51,7 +54,7 @@ export default function SearchEverywhere({
   const openSheet = () => setLookingUp(text);
   const search = live.status === "done" ? live.search : null;
   const results = search ? allResults(search) : [];
-  const shown = results.slice(0, INLINE_RESULTS);
+  const shown = results.slice(0, maxResults);
   const firstTownIndex = search ? search.named.length : -1;
 
   const addByNameRow = (line: string) => (

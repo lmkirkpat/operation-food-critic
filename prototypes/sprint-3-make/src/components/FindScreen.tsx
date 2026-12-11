@@ -443,10 +443,11 @@ function ResultsView({
       : filterDistanceLabel(filters.maxDistance);
 
   // R4: a pick from the lookup, new or already saved, opens its place page.
-  const everywhereRow = (className?: string) => (
+  const everywhereRow = (className?: string, maxResults?: number) => (
     <SearchEverywhere
       query={filters.search}
       className={className}
+      maxResults={maxResults}
       onAdded={(place) => onOpenPlace(place.id)}
       onExisting={(place) => onOpenPlace(place.id)}
     />
@@ -594,7 +595,7 @@ function ResultsView({
         {filters.view === "map" ? (
           <>
             {/* Above the map: under it, the row sat off screen on a phone. */}
-            {everywhereRow("search-everywhere-map-row")}
+            {everywhereRow("search-everywhere-map-row", 2)}
             <FindMap places={results} onOpenPlace={onOpenPlace} />
           </>
         ) : (
