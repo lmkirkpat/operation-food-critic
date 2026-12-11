@@ -327,3 +327,25 @@ letter. The agent's code review couldn't see that. On the map view, the row also
 Both were fixed in the cockpit (one commit), then redeployed and tagged `prototype-deploy-3`
 (the deploy command returned at 17:20). Lesson: type into the screen with real keystrokes.
 Setting an input's value from a script skips the bug that only shows up when you type.
+
+## 2026-12-10: revision 1 R5, restaurant-only search as you type (one app-builder subagent)
+
+- **Why one agent:** the work is mostly three shared files (`linkMatch.ts`, `SearchEverywhere.tsx`,
+  `FindNewPlace.tsx`), so a parallel split would collide.
+- **Before sending:** the cockpit checked the providers itself (20:00 to 20:14):
+  - Photon handled partial typing and the food-only filter.
+  - Nominatim's "restaurants in Provo, Utah" returned 40 places.
+  - Overpass had blocked this machine's IP (on public overpass-api.de; the mirrors returned nothing), so it was dropped.
+- **Spec:** 147470c. Agent sent 20:14.
+- **Agent returned:** first commit 20:21, last 20:24 (c13038a to cc486f1), about 10 minutes.
+  It checked all five searches itself in headless Chrome.
+- **Cockpit check (about 20:25 to 20:31), typing with real keystrokes:**
+  - Find "provo" showed Restaurants in Provo, with See all 40.
+  - "walmart" offered only Add by name.
+  - Log "del ta" put the 0.4 mi Orem Del Taco first, and the pick opened LOG-2.
+  - Real "utah" showed restaurants in Utah.
+- **Found:** in the map view, 5 live rows pushed the map off screen. Capped at 2 (36ad5bb).
+- **Lesson:** run oxfmt without the project config, and a whole file gets reformatted.
+  Check `git diff --stat` after formatting.
+- **Deploy:** the first deploy returned "retry deploy", and the retry was ready at 20:32.
+  Tagged `prototype-deploy-4`.

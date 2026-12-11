@@ -108,6 +108,16 @@ in Chrome, in Demo and Real.
    letter. That bug dated from the peer-tested build. It's fixed, and the row on the map view
    now sits above the map.
 
+5. **Search finds restaurants as you type, nearest first** (both modes; R5, tag
+   `prototype-deploy-4`). The builder's call after trying R4: a town name opened a
+   "restaurant" named after the town, and stores or schools could be saved as restaurants.
+   Now every place search shows up to 5 real restaurants as you type, under the saved matches
+   (2 on the map view, so the map stays on screen). A town or state shows restaurants there
+   ("provo" → Restaurants in Provo). Stores, schools and airports never show ("walmart" offers
+   only "Add it by name"). Results run nearest first ("del ta" → the Orem Del Taco at 0.4 mi).
+   Typing uses Photon, since Nominatim's policy rules out search-as-you-type. A closer look at
+   search providers is noted for the stack decision.
+
 **Not changing yet:**
 
 - A skippable tour or a home page (2:19 to 2:49): one person, and they also called Find "basically
