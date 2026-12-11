@@ -7456,3 +7456,44 @@ button.app-toast-action {
 .results-search-field {
   margin: 12px 16px 0;
 }
+
+/* Revision 1, R5: restaurants from the map, as you type. */
+.live-results {
+  display: flex;
+  flex-direction: column;
+}
+
+.live-results-status {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 3px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lookup-group-label {
+  margin: 14px 3px 6px;
+}
+
+.lookup-row:disabled,
+.live-add-row:disabled {
+  opacity: 0.6;
+}
+
+.lookup-miles {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-add-row strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
