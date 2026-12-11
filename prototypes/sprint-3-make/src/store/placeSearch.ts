@@ -335,7 +335,15 @@ async function searchNamed(
     ["limit", String(PHOTON_LIMIT)],
     ...FOOD_AMENITIES.map((value): [string, string] => ["osm_tag", `amenity:${value}`]),
   ]);
-  const json = await getJson<{ features?: PhotonFeature[] }>(url, signal);
+  let json: { features?: PhotonFeature[] };
+  try {
+    json = await getJson<{ features?: PhotonFeature[] }>(url, signal);
+  } catch (error) {
+    if (signal.aborted) throw error;
+    // Photon down (it refused every connection on 2026-12-10): fall back to
+    // one throttled Nominatim search. Whole words only, but nothing breaks.
+    return searchNamedNominatim(text, here, signal);
+  }
   const words = normalizeForMatch(text).split(" ").filter(Boolean);
   const seen = new Set<string>();
   const found: LookupResult[] = [];
@@ -346,6 +354,54 @@ async function searchNamed(
     seen.add(candidate.result.key);
     found.push(candidate.result);
   }
+  return nearestFirst(found, here);
+}
+
+/** Backup for searchNamed when Photon can't be reached: Nominatim, food places only. */
+async function searchNamedNominatim(
+  text: string,
+  here: LatLng | null,
+  signal: AbortSignal,
+): Promise<LookupResult[]> {
+  // Near `here` first (about 35 miles); only if nothing's there, anywhere.
+  if (here) {
+    const near = await nominatimFood(text, here, true, signal);
+    if (near.length > 0) return near;
+  }
+  return nominatimFood(text, here, false, signal);
+}
+
+async function nominatimFood(
+  text: string,
+  here: LatLng | null,
+  bounded: boolean,
+  signal: AbortSignal,
+): Promise<LookupResult[]> {
+  const params = new URLSearchParams({
+    format: "jsonv2",
+    limit: String(TOWN_LIMIT),
+    addressdetails: "1",
+    countrycodes: "us",
+    q: text,
+  });
+  if (here) {
+    const box = [here.lng - 0.5, here.lat + 0.5, here.lng + 0.5, here.lat - 0.5];
+    params.set("viewbox", box.map((n) => n.toFixed(4)).join(","));
+    params.set("bounded", bounded ? "1" : "0");
+  }
+  const places = await getJson<NominatimPlace[]>(
+    `https://nominatim.openstreetmap.org/search?${params}`,
+    signal,
+    true,
+  );
+  const seen = new Set<string>();
+  const found = places
+    .map(fromNominatim)
+    .filter((result): result is LookupResult => {
+      if (!result || seen.has(result.key)) return false;
+      seen.add(result.key);
+      return true;
+    });
   return nearestFirst(found, here);
 }
 
@@ -360,7 +416,13 @@ async function searchTown(
     ["layer", "county"],
     ["layer", "state"],
   ]);
-  const json = await getJson<{ features?: PhotonFeature[] }>(url, signal);
+  let json: { features?: PhotonFeature[] };
+  try {
+    json = await getJson<{ features?: PhotonFeature[] }>(url, signal);
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return null; // Photon down: no town results, name search still answers.
+  }
   const top = json.features?.[0]?.properties;
   if (!top?.name) return null;
   const typed = withoutTrailingState(text);
