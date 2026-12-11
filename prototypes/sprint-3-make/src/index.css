@@ -7497,3 +7497,64 @@ button.app-toast-action {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/*
+ * One side-padding pattern (2026-12-10). Every card, and every row drawn as a
+ * card, keeps 16px inside on the left and right, the same as the 16px screen
+ * gutter. Rows were divider lines with 2-3px sides before the card skin above
+ * gave them edges, so their text sat on the border.
+ * Exceptions on purpose: chips, segmented toggles, icon-only and centred
+ * buttons keep their own padding; image-led cards (Find's map card) inset the
+ * image, not the text; empty states centre their content.
+ */
+:root {
+  --card-pad-x: 16px;
+}
+
+:is(
+    .place-row,
+    .search-everywhere-row,
+    .my-list-row,
+    .profile-row,
+    .profile-action-row,
+    .source-row,
+    .log-place-row,
+    .off-map-row,
+    .edit-list-row,
+    .edit-add-row,
+    .sheet-pick-row,
+    .profile-sheet-row,
+    .match-search-results button,
+    .sheet-new-list-row,
+    .recent-card,
+    .visit-card,
+    .logged-card,
+    .fuzzy-card,
+    .share-found-card,
+    .map-preview-card,
+    .log-guess-card,
+    .date-row,
+    .profile-stats,
+    .search-field,
+    .sheet-search-field,
+    .log-search-bar,
+    .import-source-list > div
+  ) {
+  padding-left: var(--card-pad-x);
+  padding-right: var(--card-pad-x);
+}
+
+/* Keeps its wide right side: a chevron sits there. */
+.guide-visit-card {
+  padding-left: var(--card-pad-x);
+}
+
+/* Section labels and status lines sit on the card edge, like every other eyebrow. */
+.lookup-group-label {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.live-results-status {
+  padding: 0;
+}
