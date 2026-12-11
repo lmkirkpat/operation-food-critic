@@ -72,9 +72,10 @@ one the work actually advanced (no quota). Confirmed 2026-10-26.
      (feedback link, what they did, how my guesses did).
   3. The revision round on the prototype from that feedback, as the next sprint's first goal.
   4. Then (carried from Sprint 2): Beli side-by-side task sets 1 to 4 and write-up, the
-     feature list in `specs/`, then the stack spike and decision (`decisions/003`). Then fill
-     in "Tools and conventions", app-builder's and qa-auditor's "In this repo" sections, and
-     `ownership.json` › `addOnly`.
+     feature list in `specs/`, then the stack spike and decision (`decisions/003`), including a
+     closer look at search providers (the prototype uses Photon for search-as-you-type; it works
+     for now, R5). Then fill in "Tools and conventions", app-builder's and qa-auditor's "In this
+     repo" sections, and `ownership.json` › `addOnly`.
 - **Where to see it:** the Sprint 3 prototype runs locally from `prototypes/sprint-3-make/`
   (see its README); Demo | Real modes. The peer-tested version is Make's published site and
   tag `sprint3-peer-test`. A throwaway prototype, not the app (`decisions/004`).

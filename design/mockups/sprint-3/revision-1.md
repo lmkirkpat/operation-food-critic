@@ -151,3 +151,55 @@ Picking a result then carries on where the search started:
 - [ ] The row looks and reads the same everywhere, and opens the same sheet.
 - [ ] No search ends in a dead end: with no results or no connection, "add by name" is offered.
 - [ ] R1 to R3's checks still pass, and Demo checks that R4 doesn't touch still pass.
+
+---
+
+## R5: search finds restaurants, as you type, nearest first (both modes)
+
+**Added 2026-12-10.** The builder's call, after trying R4: typing a town name opened a
+"restaurant" page named after the town, and any other address on the map (stores, schools,
+airports) could be saved as a restaurant.
+
+**Provider.** Nominatim's usage policy forbids search-as-you-type, so typing moves to **Photon**
+(`photon.komoot.io`, the same OpenStreetMap data, built for typeahead). Checked 2026-12-10:
+"del ta" near Orem returned Del Taco in Orem, Springville and American Fork, food places only.
+Photon is good enough for the prototype; the builder wants to look at search providers in more
+depth later, as part of the stack decision (`decisions/003`).
+
+**What changes, in `lookUpPlace` and the shared `SearchEverywhere` row, so all five searches
+from R4 get it:**
+
+1. **Restaurants only.** Results are limited to OpenStreetMap's food places: `amenity` =
+   restaurant, fast_food, cafe, bar, pub, ice_cream, food_court (Photon `osm_tag` filters, and
+   the same check on anything else that comes back). Stores, schools, airports, offices, roads
+   and addresses never show.
+2. **A town, city, county or state gives restaurants there.** When the typed text matches a
+   place's name (Photon, `layer` = city, county, state), the app runs **one** Nominatim search
+   for "restaurants in <Town>, <State>" (limit 40; one call when typing pauses, never one per
+   keystroke, keeping the 1-a-second throttle) and filters it the same way. The results header
+   says so, for example "Restaurants in Provo". A name that's both a restaurant and a town shows
+   name matches first.
+3. **As you type.** Under the saved matches, up to 5 live results appear about 300 ms after
+   typing stops, with a quiet "Looking…" while they load. Stale answers are dropped (only the
+   latest text's results show). Picking a live result does exactly what picking it in the sheet
+   does today (the R4 table). A "See all" line opens the `FindNewPlace` sheet with every result.
+   The sheet uses the same search as you type.
+4. **Nearest first.** Every result list is sorted by straight-line distance from `here` (Real:
+   the phone's position when Location is on; otherwise and in Demo: `data.origin`, south Orem),
+   and Photon gets `lat`/`lon` as a bias. Each result shows its miles, the same way places do.
+5. **Failures.** Slow (over 10 s) or unreachable services fall back to what happens today:
+   "Add it by name" stays offered, no dead ends.
+
+**Done looks like:**
+
+- [ ] Typing "provo" shows restaurants in Provo (not a place called Provo), nearest first.
+      "utah" shows restaurants in Utah, nearest first.
+- [ ] Typing "del ta" shows Del Taco locations before "del ta" is finished; the closest Orem one
+      is first in Demo.
+- [ ] Typing the name of a store, school or airport (e.g. "walmart", "orem high",
+      "provo airport") shows no results from the map, only "Add it by name".
+- [ ] Results appear without tapping "Search everywhere", in all five R4 searches, and picking
+      one does what the R4 table says.
+- [ ] Fast typing never shows an older query's results, and never sends more than one
+      Nominatim call a second.
+- [ ] R1 to R4's checks still pass.
